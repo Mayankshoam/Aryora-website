@@ -15,6 +15,14 @@ const nextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [
+      {
+        source: "/sapphire-journey",
+        destination: "/sapphire-journey.html",
+      },
+    ];
+  },
 };
 
 module.exports = nextConfig;
