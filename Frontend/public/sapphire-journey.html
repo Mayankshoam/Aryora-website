@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ayor — Sapphire Ring Journey | Light. Legacy. You.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232f5bd6' d='M12 1l3 5-3 5-3-5zM12 13l3 5-3 5-3-5zM1 12l5-3 5 3-5 3zM13 12l5-3 5 3-5 3z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..900&display=block" rel="stylesheet" />
+  <style>
+    :root {
+      --dark: #020610;
+      --light: #F5F0EA; /* Ayor / Miss Jo Signature Cream */
+      --ink: #1A1A1A;   /* Ayor Primary Charcoal */
+      --accent: #1e3a8a; /* Royal Sapphire Accent */
+      --grey: #b9c0cf;
+      --gold: #C09981;  /* Ayor Signature Rose Gold */
+      --gold-hover: #A97B63;
+      --card-bg: #00030e;
+      --body-copy: #4A4A4A; /* Ayor Mid Slate */
+      --s: 1;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: var(--dark);
+      font-family: 'Playfair Display', Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    /* Stage & Sections */
+    .stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    section.sec {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      will-change: transform;
+    }
+
+    .sec--dark {
+      background-color: var(--dark);
+      color: #ffffff;
+    }
+
+    .sec--light {
+      background-color: var(--light);
+      color: var(--ink);
+    }
+
+    .frame {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 900px;
+      transform-origin: 0 0;
+    }
+
+    body.mob .frame {
+      width: 390px;
+      height: 844px;
+    }
+
+    /* Top Layer (Travelling Elements) */
+    .top {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Fixed Nav */
+    .nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 9;
+      height: calc(92px * var(--s));
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .nav-logo {
+      position: absolute;
+      left: calc(46px * var(--s));
+      top: calc(46px * var(--s));
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+      font-size: calc(31px * var(--s));
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      pointer-events: auto;
+      white-space: nowrap;
+    }
+
+    .nav-logo svg {
+      width: 0.85em;
+      height: 0.85em;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      position: absolute;
+      left: 50%;
+      top: calc(46px * var(--s));
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: calc(58px * var(--s));
+      pointer-events: auto;
+    }
+
+    .nav-links a {
+      font-size: calc(20px * var(--s));
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      opacity: 0.82;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .nav-links a:first-child,
+    .nav-links a:hover {
+      opacity: 1;
+    }
+
+    .nav-icons {
+      position: absolute;
+      right: calc(46px * var(--s));
+      top: calc(46px * var(--s));
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: calc(12px * var(--s));
+      pointer-events: auto;
+    }
+
+    .nav-icon-btn {
+      width: calc(40px * var(--s));
+      height: calc(40px * var(--s));
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .nav-icon-btn:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+      border-color: #ffffff;
+    }
+
+    .nav-icon-btn svg {
+      width: 46%;
+      height: 46%;
+      stroke: #ffffff;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    body.mob .nav {
+      height: calc(100px * var(--s));
+    }
+
+    body.mob .nav-logo {
+      left: calc(20px * var(--s));
+      top: calc(32px * var(--s));
+      font-size: calc(21px * var(--s));
+    }
+
+    body.mob .nav-icons {
+      right: calc(20px * var(--s));
+      top: calc(32px * var(--s));
+      gap: calc(8px * var(--s));
+    }
+
+    body.mob .nav-icon-btn {
+      width: calc(30px * var(--s));
+      height: calc(30px * var(--s));
+    }
+
+    body.mob .nav-links {
+      top: calc(70px * var(--s));
+      gap: calc(16px * var(--s));
+    }
+
+    body.mob .nav-links a {
+      font-size: calc(12px * var(--s));
+    }
+
+    /* Section 1 — Hero */
+    .ghost-word {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      top: 128px;
+      text-align: center;
+      font-size: 168px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      background: linear-gradient(180deg, #3a74ff 0%, #2350d8 45%, #17307e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+    }
+
+    body.mob .ghost-word {
+      top: 258px;
+      font-size: 64px;
+    }
+
+    .tagline {
+      position: absolute;
+      left: 1371px;
+      top: 212px;
+      width: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      opacity: 0;
+    }
+
+    .tagline-line {
+      width: 1px;
+      height: 76px;
+      background-color: rgba(255, 255, 255, 0.8);
+    }
+
+    .tagline-text {
+      writing-mode: vertical-rl;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.34em;
+      color: rgba(255, 255, 255, 0.85);
+      white-space: nowrap;
+    }
+
+    body.mob .tagline {
+      left: 366px;
+      top: 300px;
+      gap: 14px;
+    }
+
+    body.mob .tagline-line {
+      height: 46px;
+    }
+
+    body.mob .tagline-text {
+      font-size: 10px;
+      letter-spacing: 0.28em;
+    }
+
+    .scroll-btn {
+      position: absolute;
+      left: 57px;
+      top: 551px;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+      opacity: 0;
+    }
+
+    .scroll-btn:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      border-color: #ffffff;
+    }
+
+    .scroll-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: #ffffff;
+      stroke-width: 1.4;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    body.mob .scroll-btn {
+      left: 20px;
+      top: 560px;
+      width: 46px;
+      height: 46px;
+    }
+
+    body.mob .scroll-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .add-cart-pill {
+      position: absolute;
+      left: 622px;
+      top: 750px;
+      width: 196px;
+      height: 53px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 27px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      color: #ffffff;
+      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+      opacity: 0;
+    }
+
+    .add-cart-pill:hover {
+      background-color: #ffffff;
+      color: var(--dark);
+      border-color: #ffffff;
+    }
+
+    body.mob .add-cart-pill {
+      left: 117px;
+      top: 700px;
+      width: 156px;
+      height: 46px;
+      font-size: 16px;
+    }
+
+    /* Ring 1 (Top Layer) */
+    #ring1 {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1000px;
+      height: 1000px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    #ring1-inner {
+      position: relative;
+      width: 1000px;
+      height: 1000px;
+      opacity: 0;
+      will-change: transform, opacity, filter;
+    }
+
+    #ring1-glow {
+      position: absolute;
+      left: 49.5%;
+      top: 39%;
+      width: 78%;
+      height: 78%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(46, 104, 255, 0.9) 0%,
+        rgba(37, 99, 235, 0.45) 45%,
+        rgba(30, 64, 175, 0.12) 72%,
+        transparent 100%
+      );
+      filter: blur(6px);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    #ring1-refl {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: translateY(30%) scaleY(-0.55);
+      opacity: 0.32;
+      filter: blur(1.5px);
+      -webkit-mask-image: linear-gradient(0deg, #000 0%, transparent 34%);
+      mask-image: linear-gradient(0deg, #000 0%, transparent 34%);
+      pointer-events: none;
+    }
+
+    #ring1-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    /* Section 2 — Ring Box + Headline */
+    .cat-list {
+      position: absolute;
+      left: 57px;
+      top: 196px;
+      font-size: 17px;
+      color: var(--ink);
+    }
+
+    .cat-row {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .cat-row span {
+      width: 200px;
+      white-space: nowrap;
+    }
+
+    .cat-row i {
+      display: block;
+      width: 73px;
+      height: 1px;
+      background-color: rgba(26, 26, 26, 0.55);
+    }
+
+    body.mob .cat-list {
+      left: 22px;
+      top: 404px;
+      font-size: 12px;
+    }
+
+    body.mob .cat-row {
+      height: 32px;
+    }
+
+    body.mob .cat-row span {
+      width: auto;
+    }
+
+    body.mob .cat-row i {
+      display: none;
+    }
+
+    .box-img {
+      position: absolute;
+      left: 108px;
+      top: 24px;
+      width: 888px;
+      height: 888px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    body.mob .box-img {
+      left: 121px;
+      top: 377px;
+      width: 340px;
+      height: 340px;
+    }
+
+    #box-lip {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 888px;
+      height: 888px;
+      object-fit: contain;
+      clip-path: inset(57.6% 0 0 0);
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    body.mob #box-lip {
+      width: 340px;
+      height: 340px;
+    }
+
+    .headline {
+      position: absolute;
+      left: 858px;
+      top: 168px;
+      font-size: 110px;
+      font-weight: 900;
+      line-height: 0.86;
+      letter-spacing: -0.018em;
+      transform: scaleY(1.18);
+      transform-origin: 0 0;
+      white-space: nowrap;
+    }
+
+    .headline .hl-line {
+      display: block;
+      color: var(--grey);
+      opacity: 0;
+      will-change: opacity, color;
+    }
+
+    body.mob .headline {
+      left: 22px;
+      top: 74px;
+      font-size: 60px;
+    }
+
+    /* Section 3 — Two Product Cards */
+    .card {
+      position: absolute;
+      background-color: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 24px;
+      overflow: hidden;
+      will-change: transform, opacity, width, height, left, top, border-radius;
+    }
+
+    #card-royal {
+      left: 58px;
+      top: 40px;
+      width: 649px;
+      height: 820px;
+    }
+
+    #card-oval {
+      left: 734px;
+      top: 40px;
+      width: 647px;
+      height: 820px;
+      cursor: pointer;
+    }
+
+    body.mob #card-royal {
+      left: 16px;
+      top: 24px;
+      width: 358px;
+      height: 392px;
+    }
+
+    body.mob #card-oval {
+      left: 16px;
+      top: 428px;
+      width: 358px;
+      height: 392px;
+    }
+
+    .card-title-block {
+      position: relative;
+      z-index: 2;
+      margin-top: 62px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .card-title-block h3 {
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.05;
+      color: #ffffff;
+    }
+
+    .card-title-block p {
+      margin-top: 22px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5em;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    body.mob .card-title-block {
+      margin-top: 40px;
+    }
+
+    body.mob .card-title-block h3 {
+      font-size: 36px;
+    }
+
+    body.mob .card-title-block p {
+      margin-top: 12px;
+      font-size: 10px;
+      letter-spacing: 0.36em;
+    }
+
+    .card-photo {
+      position: absolute;
+      background-repeat: no-repeat;
+      background-size: 200% 200%;
+      -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+      mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+      pointer-events: none;
+      will-change: transform, opacity, width, height, left, top;
+    }
+
+    .card-photo--halo {
+      background-position: 0 0;
+    }
+
+    .card-photo--oval {
+      background-position: 100% 0;
+    }
+
+    /* Ring 2 (Top Layer) */
+    #ring2 {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1000px;
+      height: 1000px;
+      transform-origin: 0 0;
+      object-fit: contain;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* Section 4 — Ring on the Hand */
+    #hand-wrap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 670.625px;
+      height: 1010px;
+      transform-origin: 0 0;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    body.mob #hand-wrap {
+      width: 371.875px;
+      height: 560px;
+    }
+
+    .hand-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    #hand-ringed {
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .copy-block {
+      position: absolute;
+      left: 820px;
+      top: 288px;
+      width: 420px;
+      color: var(--ink);
+    }
+
+    .copy-block h2 {
+      font-size: 72px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .copy-block p {
+      margin-top: 26px;
+      font-size: 17px;
+      line-height: 1.62;
+      color: var(--body-copy);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .buy-pill {
+      margin-top: 34px;
+      width: 161px;
+      height: 50px;
+      border-radius: 25px;
+      background-color: var(--gold);
+      color: #ffffff;
+      font-size: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: filter 0.25s ease, background-color 0.25s ease;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .buy-pill:hover {
+      filter: brightness(1.08);
+      background-color: var(--gold-hover);
+    }
+
+    .copy-rule {
+      position: absolute;
+      left: 820px;
+      top: 760px;
+      width: 438px;
+      height: 1px;
+      background-color: var(--ink);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    body.mob .copy-block {
+      left: 22px;
+      top: 58px;
+      width: 346px;
+    }
+
+    body.mob .copy-block h2 {
+      font-size: 46px;
+    }
+
+    body.mob .copy-block p {
+      margin-top: 14px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    body.mob .buy-pill {
+      margin-top: 18px;
+      width: 130px;
+      height: 42px;
+      font-size: 15px;
+    }
+
+    body.mob .copy-rule {
+      left: 22px;
+      top: 356px;
+      width: 160px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" id="nav" aria-label="Primary Navigation">
+    <a href="/" class="nav-logo">
+      <svg viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true">
+        <path d="M12 1l3 5-3 5-3-5zM12 13l3 5-3 5-3-5zM1 12l5-3 5 3-5 3zM13 12l5-3 5 3-5 3z" />
+      </svg>
+      <span>Ayor</span>
+    </a>
+
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/shop">Shop</a>
+      <a href="/collections">Collections</a>
+      <a href="/bridal">Bridal</a>
+      <a href="/about">About</a>
+    </div>
+
+    <div class="nav-icons">
+      <a href="/shop" class="nav-icon-btn" aria-label="Search Jewellery">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="16" y1="16" x2="20" y2="20" />
+        </svg>
+      </a>
+      <a href="/account" class="nav-icon-btn" aria-label="My Account">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M5 20c0-3.866 3.134-7 7-7s7 3.134 7 7" />
+        </svg>
+      </a>
+    </div>
+  </nav>
+
+  <main class="stage" id="stage">
+    <!-- Section 1: Hero (dark) -->
+    <section class="sec sec--dark" id="sec0" aria-label="Sapphires Hero">
+      <div class="frame" id="frame0">
+        <div class="ghost-word" id="ghost-word">Sapphires</div>
+
+        <div class="tagline" id="tagline">
+          <div class="tagline-line"></div>
+          <div class="tagline-text">Rare blue sapphires, yours</div>
+        </div>
+
+        <button class="scroll-btn" id="scroll-btn" type="button" aria-label="Scroll to next section">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <polyline points="6 13 12 19 18 13" />
+          </svg>
+        </button>
+
+        <a href="/shop?category=Rings" class="add-cart-pill" id="add-cart-pill">Add to Cart</a>
+      </div>
+    </section>
+
+    <!-- Section 2: Ring Box + Headline (light cream) -->
+    <section class="sec sec--light" id="sec1" aria-label="Brilliance in Blue">
+      <div class="frame" id="frame1">
+        <ul class="cat-list" id="cat-list" style="list-style: none;">
+          <li class="cat-row"><span>Solitaire Rings.</span><i></i></li>
+          <li class="cat-row"><span>Oval Solitaires.</span><i></i></li>
+          <li class="cat-row"><span>Engagement Settings.</span><i></i></li>
+          <li class="cat-row"><span>Tennis Bracelets.</span><i></i></li>
+          <li class="cat-row"><span>Halo Diamond Studs.</span><i></i></li>
+          <li class="cat-row"><span>Solitaire Pendants.</span><i></i></li>
+          <li class="cat-row"><span>Bridal Suites.</span><i></i></li>
+          <li class="cat-row"><span>3D Ring Studio.</span><i></i></li>
+          <li class="cat-row"><span>Everyday Radiance.</span><i></i></li>
+        </ul>
+
+        <img class="box-img" id="box-img" alt="Open navy velvet ring box with sapphire ring" />
+
+        <h1 class="headline" id="headline">
+          <span class="hl-line" data-color="ink">BRILLI</span>
+          <span class="hl-line" data-color="ink">ANCE</span>
+          <span class="hl-line" data-color="accent">IN B</span>
+          <span class="hl-line" data-color="split"><em style="font-style:normal" data-part="accent">LUE</em><em style="font-style:normal" data-part="ink"> FOR</em></span>
+          <span class="hl-line" data-color="ink">YOU.</span>
+        </h1>
+      </div>
+    </section>
+
+    <!-- Section 3: Product Cards (dark) -->
+    <section class="sec sec--dark" id="sec2" aria-label="Sapphire Ring Settings">
+      <div class="frame" id="frame2">
+        <article class="card" id="card-royal">
+          <div class="card-title-block" id="title-royal">
+            <h3>Royal</h3>
+            <p>Halo Setting</p>
+          </div>
+          <div class="card-photo card-photo--halo" id="photo-royal"></div>
+        </article>
+
+        <article
+          class="card"
+          id="card-oval"
+          role="button"
+          tabindex="0"
+          aria-label="Open the Oval Cut ring"
+        >
+          <div class="card-title-block" id="title-oval">
+            <h3>Oval Cut</h3>
+            <p>Oval Setting</p>
+          </div>
+          <div class="card-photo card-photo--oval" id="photo-oval"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 4: Ring on Hand (light cream) -->
+    <section class="sec sec--light" id="sec3" aria-label="Ayor Craftsmanship">
+      <div class="frame" id="frame3">
+        <div id="hand-wrap">
+          <img class="hand-img" id="hand-bare" alt="Female hand" />
+          <img class="hand-img" id="hand-ringed" alt="Female hand wearing sapphire ring" />
+        </div>
+
+        <div class="copy-block">
+          <h2 id="copy-title">Ayor</h2>
+          <p id="copy-para">
+            Light. Legacy. You. Ayor brings together exceptional gemstones and masterly craftsmanship, creating fine jewellery for life's most meaningful moments, hand-set in 18K gold and platinum, made to last forever.
+          </p>
+          <a href="/shop?category=Rings" class="buy-pill" id="buy-pill">Buy now</a>
+        </div>
+
+        <div class="copy-rule" id="copy-rule"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Travelling Elements Layer -->
+  <div class="top" aria-hidden="true">
+    <div class="frame" id="top-frame">
+      <div id="ring1">
+        <div id="ring1-inner">
+          <div id="ring1-glow"></div>
+          <img id="ring1-refl" alt="" />
+          <img id="ring1-img" alt="" />
+        </div>
+      </div>
+
+      <img id="box-lip" alt="" />
+      <img id="ring2" alt="" />
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const proxy = (raw, w) =>
+        `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(raw)}&w=${w}&q=85`;
+
+      const ASSETS = {
+        ring: proxy('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261203_071306_db0908c5-9821-4167-acdf-c83d10a63c3b.png', 1600),
+        box: proxy('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261203_071309_48ab428b-3416-4c44-b14b-0cf58fcfcc3c.png', 1200),
+        oval: proxy('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261203_071344_adcfb36a-362a-4055-8277-1497721376cd.png', 1600),
+        hand: proxy('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261203_071347_bbfb938c-c447-4a02-9eb5-1a5c3faf6864.png', 1360),
+        handBare: proxy('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261203_072005_b65b9504-1e43-4aca-8734-403785619939.png', 1360),
+        cards: proxy('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261203_071159_67ccb5a0-ad81-4e9b-a597-00b76afd2120.png', 2048),
+      };
+
+      // DOM refs
+      const root = document.documentElement;
+      const body = document.body;
+      const nav = document.getElementById('nav');
+      const secs = [
+        document.getElementById('sec0'),
+        document.getElementById('sec1'),
+        document.getElementById('sec2'),
+        document.getElementById('sec3'),
+      ];
+      const frames = [
+        document.getElementById('frame0'),
+        document.getElementById('frame1'),
+        document.getElementById('frame2'),
+        document.getElementById('frame3'),
+        document.getElementById('top-frame'),
+      ];
+
+      const ghostWord = document.getElementById('ghost-word');
+      const tagline = document.getElementById('tagline');
+      const scrollBtn = document.getElementById('scroll-btn');
+      const addCartPill = document.getElementById('add-cart-pill');
+
+      const ring1 = document.getElementById('ring1');
+      const ring1Inner = document.getElementById('ring1-inner');
+      const ring1Glow = document.getElementById('ring1-glow');
+      const ring1Refl = document.getElementById('ring1-refl');
+      const ring1Img = document.getElementById('ring1-img');
+
+      const boxImg = document.getElementById('box-img');
+      const boxLip = document.getElementById('box-lip');
+      const hlLines = Array.from(document.querySelectorAll('#headline .hl-line'));
+      const catRows = Array.from(document.querySelectorAll('#cat-list .cat-row'));
+
+      const cardRoyal = document.getElementById('card-royal');
+      const cardOval = document.getElementById('card-oval');
+      const titleRoyal = document.getElementById('title-royal');
+      const titleOval = document.getElementById('title-oval');
+      const photoRoyal = document.getElementById('photo-royal');
+      const photoOval = document.getElementById('photo-oval');
+
+      const ring2 = document.getElementById('ring2');
+      const handWrap = document.getElementById('hand-wrap');
+      const handBare = document.getElementById('hand-bare');
+      const handRinged = document.getElementById('hand-ringed');
+      const copyTitle = document.getElementById('copy-title');
+      const copyPara = document.getElementById('copy-para');
+      const buyPill = document.getElementById('buy-pill');
+      const copyRule = document.getElementById('copy-rule');
+
+      // Assign image sources
+      ring1Img.src = ASSETS.ring;
+      ring1Refl.src = ASSETS.ring;
+      boxImg.src = ASSETS.box;
+      boxLip.src = ASSETS.box;
+      ring2.src = ASSETS.oval;
+      handBare.src = ASSETS.handBare;
+      handRinged.src = ASSETS.hand;
+      photoRoyal.style.backgroundImage = `url("${ASSETS.cards}")`;
+      photoOval.style.backgroundImage = `url("${ASSETS.cards}")`;
+
+      // Colors for headline interpolation
+      const COL_GREY = [185, 192, 207]; // #b9c0cf
+      const COL_INK = [26, 26, 26];     // #1A1A1A
+      const COL_ACCENT = [30, 58, 138]; // #1e3a8a
+      const mixRgb = (a, b, t) =>
+        `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)},${Math.round(a[1] + (b[1] - a[1]) * t)},${Math.round(a[2] + (b[2] - a[2]) * t)})`;
+
+      // Math helpers
+      const clamp = (v, min = 0, max = 1) => (v < min ? min : v > max ? max : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const sub = (u, a, b) => clamp((u - a) / (b - a));
+      const cubic = (t) => 1 - Math.pow(1 - t, 3);
+      const quad = (t) => 1 - Math.pow(1 - t, 2);
+      const expo = (t) => (t >= 1 ? 1 : t <= 0 ? 0 : 1 - Math.pow(2, -10 * t));
+      const inout = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+      // Layout metrics
+      let vw = window.innerWidth;
+      let vh = window.innerHeight;
+      let isMob = false;
+      let W = 1440;
+      let H = 900;
+      let s = 1;
+      let ox = 0;
+      let oy = 0;
+
+      function computeLayout() {
+        vw = window.innerWidth;
+        vh = window.innerHeight;
+        isMob = vw < 820 || vw < vh * 0.9;
+        body.classList.toggle('mob', isMob);
+        W = isMob ? 390 : 1440;
+        H = isMob ? 844 : 900;
+        s = Math.min(vw / W, vh / H);
+        ox = (vw - W * s) / 2;
+        oy = (vh - H * s) / 2;
+        root.style.setProperty('--s', s.toFixed(6));
+
+        const tf = `translate(${ox}px, ${oy}px) scale(${s})`;
+        for (let i = 0; i < frames.length; i++) {
+          frames[i].style.transform = tf;
+        }
+      }
+
+      // State
+      let pos = 0;
+      let targetStep = 0;
+      let inputEnabled = false;
+      let introDone = false;
+      const SEG_DURS = [1900, 750, 500, 3450]; // ms for 0->1, 1->2, 2->3, 3->4
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function render(p) {
+        pos = clamp(p, 0, 4);
+
+        const uA = clamp(pos);
+        const uB = clamp(pos - 1);
+        const uC = clamp(pos - 2);
+        const uD = clamp(pos - 3);
+
+        const a = cubic(sub(uA, 0, 0.63));
+        const b = cubic(uB);
+        const c = expo(uC);
+        const d = quad(sub(uD, 0, 0.52));
+
+        // Section vertical positions
+        const Y0 = -vh * a;
+        const Y1 = vh * (1 - a) - vh * b;
+        const Y2 = vh * (1 - b) - vh * d;
+        const Y3 = vh * (1 - d);
+        const Ys = [Y0, Y1, Y2, Y3];
+
+        for (let i = 0; i < 4; i++) {
+          const y = Ys[i];
+          if (Math.abs(y) >= vh) {
+            secs[i].style.visibility = 'hidden';
+          } else {
+            secs[i].style.visibility = 'visible';
+            secs[i].style.transform = `translate3d(0, ${y}px, 0)`;
+          }
+        }
+
+        // Nav opacity: visible on hero (fades out first 25% of A), fades back in during C, fades out first 20% of D
+        let navOp = 1;
+        if (pos < 1) {
+          navOp = 1 - sub(uA, 0, 0.25);
+        } else if (pos < 2) {
+          navOp = 0;
+        } else if (pos < 3) {
+          navOp = c;
+        } else {
+          navOp = 1 - sub(uD, 0, 0.2);
+        }
+        if (introDone) {
+          nav.style.opacity = navOp;
+        }
+        nav.style.pointerEvents = navOp > 0.2 ? 'auto' : 'none';
+
+        // Ring 1 & Box Lip (only shown while pos < 2)
+        if (pos < 2) {
+          ring1.style.visibility = 'visible';
+          const r = cubic(sub(uA, 0.03, 0.66));
+
+          const startStoneX = isMob ? 192 : 718;
+          const startStoneY = isMob ? 420 : 470;
+          const startW = isMob ? 347 : 809;
+
+          const boxX = isMob ? 121 : 108;
+          const boxY = isMob ? 377 : 24;
+          const boxW = isMob ? 340 : 888;
+          const sec1FrameY = Y1 / s;
+
+          const targetStoneX = boxX + (1020 / 2048) * boxW;
+          const targetStoneY = boxY + (1059 / 2048) * boxW + sec1FrameY;
+          const targetW = (721 / 1772) * boxW;
+
+          const curStoneX = lerp(startStoneX, targetStoneX, r);
+          const curStoneY = lerp(startStoneY, targetStoneY, r);
+          const curW = lerp(startW, targetW, r);
+
+          const r1x = curStoneX - (1013 / 2048) * curW;
+          const r1y = curStoneY - (800 / 2048) * curW;
+          const r1Scale = curW / 1000;
+          ring1.style.transform = `translate3d(${r1x}px, ${r1y}px, 0) scale(${r1Scale})`;
+
+          if (introDone) {
+            ring1Glow.style.opacity = lerp(1, 0.5, r);
+          }
+          ring1Refl.style.opacity = 0.32 * (1 - sub(r, 0, 0.333));
+
+          // Box front lip
+          boxLip.style.visibility = 'visible';
+          boxLip.style.transform = `translate3d(${boxX}px, ${boxY + sec1FrameY}px, 0)`;
+          boxLip.style.opacity = pos >= 1 ? 1 : sub(r, 0.8, 0.97);
+        } else {
+          ring1.style.visibility = 'hidden';
+          boxLip.style.visibility = 'hidden';
+        }
+
+        // Section 2: Headline & List
+        const hlVis = sub(uA, 0.57, 0.6);
+        for (let i = 0; i < hlLines.length; i++) {
+          const line = hlLines[i];
+          line.style.opacity = hlVis;
+          const tCol = sub(uA, 0.6 + 0.06 * i, 0.76 + 0.06 * i);
+          const mode = line.dataset.color;
+          if (mode === 'ink') {
+            line.style.color = mixRgb(COL_GREY, COL_INK, tCol);
+          } else if (mode === 'accent') {
+            line.style.color = mixRgb(COL_GREY, COL_ACCENT, tCol);
+          } else if (mode === 'split') {
+            const pAcc = line.querySelector('[data-part="accent"]');
+            const pInk = line.querySelector('[data-part="ink"]');
+            pAcc.style.color = mixRgb(COL_GREY, COL_ACCENT, tCol);
+            pInk.style.color = mixRgb(COL_GREY, COL_INK, tCol);
+          }
+        }
+
+        for (let i = 0; i < catRows.length; i++) {
+          const tRow = cubic(sub(uA, 0.66 + 0.02 * i, 0.84 + 0.02 * i));
+          catRows[i].style.opacity = tRow;
+          catRows[i].style.transform = `translate3d(0, ${(1 - tRow) * 14}px, 0)`;
+        }
+
+        // Section 3: Cards & Segment C
+        const c1x = isMob ? 16 : 58;
+        const c1w = isMob ? 358 : 649;
+        cardRoyal.style.transform = `translate3d(${-(c1x + c1w + 40) * c}px, 0, 0)`;
+        cardRoyal.style.opacity = 1 - c;
+
+        // Halo card photo placement
+        const c1h = isMob ? 392 : 820;
+        photoRoyal.style.width = `${c1w}px`;
+        photoRoyal.style.height = `${c1w}px`;
+        photoRoyal.style.left = `${c1w * 0.5 - (516 / 1024) * c1w}px`;
+        photoRoyal.style.top = `${c1h * 0.6 - (644 / 1024) * c1w}px`;
+
+        // Oval card rectangle & photo
+        const c2x = isMob ? 16 : 734;
+        const c2y = isMob ? 428 : 40;
+        const c2w = isMob ? 358 : 647;
+        const c2h = isMob ? 392 : 820;
+
+        const curC2X = lerp(c2x, -ox / s, c);
+        const curC2Y = lerp(c2y, -oy / s, c);
+        const curC2W = lerp(c2w, vw / s, c);
+        const curC2H = lerp(c2h, vh / s, c);
+
+        cardOval.style.left = `${curC2X}px`;
+        cardOval.style.top = `${curC2Y}px`;
+        cardOval.style.width = `${curC2W}px`;
+        cardOval.style.height = `${curC2H}px`;
+        cardOval.style.borderRadius = `${24 * (1 - c)}px`;
+        cardOval.style.borderColor = `rgba(255, 255, 255, ${0.2 * (1 - c)})`;
+        cardOval.style.cursor = pos === 2 ? 'pointer' : 'default';
+
+        const titleFade = 1 - clamp(1.6 * c);
+        titleRoyal.style.opacity = titleFade;
+        titleOval.style.opacity = titleFade;
+
+        const openPhotoSize = isMob ? 430 : 1000;
+        const curPhotoSize = lerp(c2w, openPhotoSize, c);
+        const targetOpenStoneX = isMob ? 195 : 720;
+        const targetOpenStoneY = isMob ? 440 : 470;
+        const curStoneLocalX = lerp(c2w * 0.5, targetOpenStoneX - curC2X, c);
+        const curStoneLocalY = lerp(c2h * 0.6, targetOpenStoneY - curC2Y, c);
+
+        photoOval.style.width = `${curPhotoSize}px`;
+        photoOval.style.height = `${curPhotoSize}px`;
+        photoOval.style.left = `${curStoneLocalX - (490 / 1024) * curPhotoSize}px`;
+        photoOval.style.top = `${curStoneLocalY - (618 / 1024) * curPhotoSize}px`;
+        photoOval.style.opacity = pos > 3 ? 1 - sub(uD, 0, 0.03) : 1;
+
+        // Section 4: Hand, Ring 2 & Copy
+        const finalHandX = isMob ? -10 : -20;
+        const finalHandY = isMob ? 360 : -40;
+        const finalHandH = isMob ? 560 : 1010;
+        const finalHandW = (1360 * finalHandH) / 2048;
+
+        const rHand = cubic(sub(uD, 0.06, 0.5));
+        const e = inout(sub(uD, 0.64, 0.86));
+        const handScale = lerp(0.8, 1, e);
+
+        const finalBCX = finalHandX + (602 / 1360) * finalHandW;
+        const finalBCY = finalHandY + finalHandH;
+        const curBCX = lerp(W / 2, finalBCX, e);
+        const curBCY = finalBCY + (isMob ? 260 : 360) * (1 - rHand);
+
+        const handLocalX = curBCX - (602 / 1360) * finalHandW * handScale;
+        const handLocalY = curBCY - finalHandH * handScale;
+        handWrap.style.transform = `translate3d(${handLocalX}px, ${handLocalY}px, 0) scale(${handScale})`;
+
+        const land = sub(uD, 0.5, 0.56);
+        handRinged.style.opacity = land;
+
+        // Ring 2
+        if (pos > 3) {
+          ring2.style.visibility = 'visible';
+          const startRing2W = openPhotoSize * (676 / 1024) * (2048 / 1732);
+          const handStoneX = handLocalX + (856 / 1360) * (finalHandW * handScale);
+          const handStoneY = handLocalY + (782 / 2048) * (finalHandH * handScale) + Y3 / s;
+          const handStoneW = (80 / 1360) * (finalHandW * handScale);
+          const endRing2W = handStoneW / (700 / 2048);
+
+          const tRing2 = cubic(sub(uD, 0, 0.52));
+          const r2StoneX = lerp(targetOpenStoneX, handStoneX, tRing2);
+          const r2StoneY = lerp(targetOpenStoneY + Y2 / s, handStoneY, tRing2);
+          const r2W = lerp(startRing2W, endRing2W, tRing2);
+
+          const r2x = r2StoneX - (1016 / 2048) * r2W;
+          const r2y = r2StoneY - (997 / 2048) * r2W;
+          ring2.style.transform = `translate3d(${r2x}px, ${r2y}px, 0) scale(${r2W / 1000})`;
+          ring2.style.opacity = Math.min(sub(uD, 0, 0.025), 1 - land);
+        } else {
+          ring2.style.visibility = 'hidden';
+        }
+
+        // Section 4 Copy stagger
+        const tTitle = cubic(sub(uD, 0.8, 0.92));
+        const tPara = cubic(sub(uD, 0.83, 0.95));
+        const tBuy = cubic(sub(uD, 0.86, 0.98));
+        const tRule = cubic(sub(uD, 0.88, 1.0));
+
+        copyTitle.style.opacity = tTitle;
+        copyTitle.style.transform = `translate3d(0, ${(1 - tTitle) * 24}px, 0)`;
+        copyPara.style.opacity = tPara;
+        copyPara.style.transform = `translate3d(0, ${(1 - tPara) * 24}px, 0)`;
+        buyPill.style.opacity = tBuy;
+        buyPill.style.transform = `translate3d(0, ${(1 - tBuy) * 24}px, 0)`;
+        copyRule.style.opacity = tRule;
+        copyRule.style.transform = `translate3d(0, ${(1 - tRule) * 24}px, 0)`;
+      }
+
+      // Linear tween between integer steps
+      let animRaf = 0;
+      let animStart = 0;
+      let animFrom = 0;
+      let animTo = 0;
+      let animDur = 0;
+      let isPlaying = false;
+      let lastStepStart = -Infinity;
+      let queuedDir = 0; // -1, 0, or 1
+
+      function startStep(dir) {
+        const nextTarget = clamp(targetStep + dir, 0, 4);
+        if (nextTarget === targetStep) return;
+
+        const segIdx = dir > 0 ? targetStep : targetStep - 1;
+        targetStep = nextTarget;
+        lastStepStart = performance.now();
+
+        if (prefersReduced) {
+          isPlaying = false;
+          render(targetStep);
+          return;
+        }
+
+        animFrom = pos;
+        animTo = targetStep;
+        animDur = SEG_DURS[segIdx];
+        animStart = performance.now();
+        isPlaying = true;
+        cancelAnimationFrame(animRaf);
+        animRaf = requestAnimationFrame(tick);
+      }
+
+      function tick(now) {
+        const t = clamp((now - animStart) / animDur);
+        render(lerp(animFrom, animTo, t));
+        if (t < 1) {
+          animRaf = requestAnimationFrame(tick);
+        } else {
+          isPlaying = false;
+          render(animTo);
+          tryFlushQueue(now);
+        }
+      }
+
+      function tryFlushQueue(now) {
+        if (!queuedDir) return;
+        const elapsed = now - lastStepStart;
+        if (elapsed >= 1100) {
+          const dir = queuedDir;
+          queuedDir = 0;
+          startStep(dir);
+        } else {
+          setTimeout(() => {
+            if (!isPlaying && queuedDir) {
+              tryFlushQueue(performance.now());
+            }
+          }, 1100 - elapsed + 10);
+        }
+      }
+
+      function requestStep(dir) {
+        if (!inputEnabled) return;
+        if (dir === 0) return;
+
+        const now = performance.now();
+        if (isPlaying || now - lastStepStart < 1100) {
+          queuedDir = dir > 0 ? 1 : -1;
+          return;
+        }
+        startStep(dir > 0 ? 1 : -1);
+      }
+
+      // Wheel input
+      let wheelArmed = true;
+      let wheelIdleTimer = 0;
+      let prevWheelDelta = 0;
+
+      window.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          const absDelta = Math.abs(e.deltaY);
+          const now = performance.now();
+
+          clearTimeout(wheelIdleTimer);
+          wheelIdleTimer = setTimeout(() => {
+            wheelArmed = true;
+            prevWheelDelta = 0;
+          }, 300);
+
+          if (!wheelArmed) {
+            if (
+              absDelta >= 20 &&
+              absDelta > prevWheelDelta * 1.8 &&
+              now - lastStepStart >= 600
+            ) {
+              wheelArmed = true;
+            }
+          }
+
+          if (wheelArmed && absDelta > 4) {
+            wheelArmed = false;
+            requestStep(e.deltaY > 0 ? 1 : -1);
+          }
+
+          prevWheelDelta = absDelta;
+        },
+        { passive: false }
+      );
+
+      // Touch input
+      let touchStartY = 0;
+      window.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length === 1) {
+            touchStartY = e.touches[0].clientY;
+          }
+        },
+        { passive: true }
+      );
+
+      window.addEventListener(
+        'touchmove',
+        (e) => {
+          e.preventDefault();
+        },
+        { passive: false }
+      );
+
+      window.addEventListener(
+        'touchend',
+        (e) => {
+          if (e.changedTouches.length === 1) {
+            const dy = touchStartY - e.changedTouches[0].clientY;
+            if (Math.abs(dy) > 40) {
+              requestStep(dy > 0 ? 1 : -1);
+            }
+          }
+        },
+        { passive: true }
+      );
+
+      // Keyboard input
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          requestStep(1);
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+          e.preventDefault();
+          requestStep(-1);
+        }
+      });
+
+      // Interactive triggers
+      scrollBtn.addEventListener('click', () => {
+        if (!inputEnabled) return;
+        if (pos === 0) requestStep(1);
+      });
+
+      function openOvalCard() {
+        if (!inputEnabled) return;
+        if (pos === 2) requestStep(1);
+      }
+
+      cardOval.addEventListener('click', openOvalCard);
+      cardOval.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openOvalCard();
+        }
+      });
+
+      document.querySelectorAll('a[href="#"]').forEach((link) => {
+        link.addEventListener('click', (e) => e.preventDefault());
+      });
+
+      // Resize
+      window.addEventListener('resize', () => {
+        computeLayout();
+        render(pos);
+      });
+
+      // Intro sequence
+      function commitIntroFinal() {
+        if (introDone) return;
+        introDone = true;
+        inputEnabled = true;
+
+        [nav, tagline, scrollBtn, addCartPill, ghostWord, ring1Inner, ring1Glow].forEach((el) => {
+          el.getAnimations().forEach((a) => a.cancel());
+          el.style.opacity = '1';
+        });
+        ring1Inner.style.transform = 'translateY(0)';
+        ring1Inner.style.filter = 'brightness(1)';
+        ring1Glow.style.transform = 'translate(-50%, -50%) scale(1)';
+        render(pos);
+      }
+
+      function runIntro() {
+        if (prefersReduced) {
+          commitIntroFinal();
+          return;
+        }
+
+        const anims = [
+          nav.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 320,
+            delay: 60,
+            easing: 'ease-out',
+            fill: 'forwards',
+          }),
+          tagline.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 320,
+            delay: 100,
+            easing: 'ease-out',
+            fill: 'forwards',
+          }),
+          scrollBtn.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 320,
+            delay: 140,
+            easing: 'ease-out',
+            fill: 'forwards',
+          }),
+          addCartPill.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 320,
+            delay: 180,
+            easing: 'ease-out',
+            fill: 'forwards',
+          }),
+          ring1Inner.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 170,
+            delay: 450,
+            easing: 'linear',
+            fill: 'forwards',
+          }),
+          ring1Inner.animate(
+            [
+              { transform: 'translateY(8.5%)', filter: 'brightness(0.6)' },
+              { transform: 'translateY(0)', filter: 'brightness(1)' },
+            ],
+            {
+              duration: 620,
+              delay: 600,
+              easing: 'cubic-bezier(0.33, 1, 0.68, 1)',
+              fill: 'forwards',
+            }
+          ),
+          ring1Glow.animate(
+            [
+              { opacity: 0, transform: 'translate(-50%, -50%) scale(0.85)' },
+              { opacity: 1, transform: 'translate(-50%, -50%) scale(1)' },
+            ],
+            {
+              duration: 780,
+              delay: 450,
+              easing: 'cubic-bezier(0.33, 1, 0.68, 1)',
+              fill: 'forwards',
+            }
+          ),
+          ghostWord.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 600,
+            delay: 550,
+            easing: 'ease-out',
+            fill: 'forwards',
+          }),
+        ];
+
+        const failsafe = setTimeout(commitIntroFinal, 2500);
+        Promise.all(anims.map((a) => a.finished)).then(() => {
+          clearTimeout(failsafe);
+          commitIntroFinal();
+        }).catch(() => {
+          clearTimeout(failsafe);
+          commitIntroFinal();
+        });
+      }
+
+      // Boot: wait for fonts & image decodes (max 4 s)
+      computeLayout();
+      render(0);
+
+      const decodePromises = Object.values(ASSETS).map((src) => {
+        const img = new Image();
+        img.src = src;
+        return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+      });
+      const fontsReady = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+      const maxWait = new Promise((res) => setTimeout(res, 4000));
+
+      Promise.race([Promise.all([fontsReady, ...decodePromises]), maxWait]).then(runIntro);
+    })();
+  </script>
+</body>
+</html>
