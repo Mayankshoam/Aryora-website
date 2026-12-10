@@ -24,7 +24,7 @@ import TrustStrip from "@/components/TrustStrip";
 import CategorySection from "@/components/CategorySection";
 import ProductCard from "@/components/ProductCard";
 import BubbleMenu from "@/components/BubbleMenu";
-import DriftWall, { DriftWallItem } from "@/components/DriftWall";
+import Masonry, { MasonryItem } from "@/components/Masonry";
 import InstagramIcon from "@/components/InstagramIcon";
 import { getAllProducts, getBestsellers, getNewArrivals, getSiteConfig, Product } from "@/lib/data";
 
@@ -86,31 +86,32 @@ export default function HomePage() {
   const newArrivals = getNewArrivals(8);
 
   const [activeTab, setActiveTab] = useState<"bestsellers" | "new">("bestsellers");
-  const displayProducts = activeTab === "bestsellers" ? getBestsellers(15) : getNewArrivals(15);
-  const [wallDims, setWallDims] = useState({ columns: 5, tileWidth: 210, tileHeight: 225 });
+  const displayProducts = activeTab === "bestsellers" ? getBestsellers(12) : getNewArrivals(12);
+  const [masonryCols, setMasonryCols] = useState<number>(4);
 
   useEffect(() => {
-    const updateWall = () => {
+    const updateCols = () => {
       const w = window.innerWidth;
-      if (w < 640) {
-        setWallDims({ columns: 3, tileWidth: 132, tileHeight: 155 });
-      } else if (w < 1024) {
-        setWallDims({ columns: 4, tileWidth: 175, tileHeight: 195 });
-      } else {
-        setWallDims({ columns: 5, tileWidth: 215, tileHeight: 230 });
-      }
+      if (w < 640) setMasonryCols(2);
+      else if (w < 1024) setMasonryCols(3);
+      else setMasonryCols(4);
     };
-    updateWall();
-    window.addEventListener("resize", updateWall);
-    return () => window.removeEventListener("resize", updateWall);
+    updateCols();
+    window.addEventListener("resize", updateCols);
+    return () => window.removeEventListener("resize", updateCols);
   }, []);
 
-  const driftItems: DriftWallItem[] = (displayProducts.length >= 10 ? displayProducts : allProducts.slice(0, 15)).map(
-    (product) => ({
-      image: product.images?.[0] || "/products/ring-01-a.jpg",
+  const MASONRY_HEIGHTS = [380, 460, 340, 420, 400, 480, 350, 430, 370, 450, 360, 410];
+  const masonryItems: MasonryItem[] = (displayProducts.length >= 8 ? displayProducts : allProducts.slice(0, 12)).map(
+    (product, idx) => ({
+      id: `${activeTab}-${product.id}`,
+      img: product.images?.[0] || "/products/ring-01-a.jpg",
+      alt: product.name,
+      width: 320,
+      height: MASONRY_HEIGHTS[idx % MASONRY_HEIGHTS.length],
       title: product.name,
-      subtitle: `₹${product.price.toLocaleString("en-IN")} · ${product.purity}`,
-      href: `/product/${product.slug}`,
+      description: `₹${product.price.toLocaleString("en-IN")} · ${product.purity}`,
+      url: `/product/${product.slug}`,
     })
   );
 
@@ -212,28 +213,25 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* 3D Drifting Showcase Wall (React Bits DriftWall) */}
-        <div className="relative w-full h-[460px] sm:h-[540px] md:h-[620px] rounded-3xl bg-gradient-to-b from-[#F5F0EA] via-[#FDFBF9] to-[#F5F0EA] border border-[#DDD8D0] overflow-hidden shadow-sm">
-          <DriftWall
-            items={driftItems}
-            columns={wallDims.columns}
-            tileWidth={wallDims.tileWidth}
-            tileHeight={wallDims.tileHeight}
+        {/* Interactive Masonry Gallery (React Bits Masonry) */}
+        <div className="w-full pt-2">
+          <Masonry
+            key={`${activeTab}-${masonryCols}`}
+            items={masonryItems}
+            columns={masonryCols}
             gap={18}
             radius={16}
-            tilt={14}
-            turn={-12}
-            perspective={1250}
-            depth={110}
-            speed={36}
-            direction="up"
-            variance={0.45}
-            parallax={0.55}
-            pauseOnHover={true}
-            lift={70}
-            fade={0.55}
-            dim={0.92}
-            overlayColor="#1A1A1A"
+            animateFrom="bottom"
+            stagger={0.05}
+            duration={0.6}
+            bounce={0.14}
+            blurToFocus={true}
+            revealOnScroll={true}
+            hoverEffect="zoom"
+            focusOnHover={true}
+            captions="hover"
+            lightbox={true}
+            draggable={true}
           />
         </div>
 
