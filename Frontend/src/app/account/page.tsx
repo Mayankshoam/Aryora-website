@@ -21,25 +21,35 @@ import {
   Sparkles,
   Phone,
   Eye,
+  Ticket,
+  Copy,
+  Check,
 } from "lucide-react";
 import {
   CustomerProfile,
   CustomerInvoice,
+  CustomerCoupon,
   getActiveCustomer,
   loginWithMobile,
   updateCustomerProfile,
   submitCustomerPAN,
   logoutCustomer,
   getCustomerInvoices,
+  getCustomerCoupons,
+  issueWelcomeCoupon,
+  markCouponTorn,
   maskPAN,
   createCustomerInvoice,
 } from "@/lib/customerStore";
+import TearTicket from "@/components/TearTicket";
 import { lookupPincode } from "@/lib/pincode";
 import { BUSINESS_CONFIG } from "@/lib/config/business";
 
 export default function AccountPage() {
   const [customer, setCustomer] = useState<CustomerProfile | null>(null);
-  const [activeTab, setActiveTab] = useState<"profile" | "invoices" | "orders">("profile");
+  const [activeTab, setActiveTab] = useState<"profile" | "coupons" | "invoices" | "orders">("profile");
+  const [coupons, setCoupons] = useState<CustomerCoupon[]>([]);
+  const [copiedCode, setCopiedCode] = useState("");
   const [mobileInput, setMobileInput] = useState("");
   const [loginError, setLoginError] = useState("");
 
@@ -81,12 +91,30 @@ export default function AccountPage() {
         setCity(active.city || "");
         setState(active.state || "Uttar Pradesh");
         setInvoices(getCustomerInvoices(active.customerId));
+        let wallet = getCustomerCoupons(active.mobile);
+        if (wallet.length === 0 && active.hasWelcomeDiscount) {
+          issueWelcomeCoupon(active.mobile);
+          wallet = getCustomerCoupons(active.mobile);
+        }
+        setCoupons(wallet);
+      } else {
+        setCoupons([]);
       }
     };
 
     refreshCustomer();
+    if (typeof window !== "undefined") {
+      const tabParam = new URLSearchParams(window.location.search).get("tab");
+      if (tabParam === "coupons" || tabParam === "invoices" || tabParam === "orders" || tabParam === "profile") {
+        setActiveTab(tabParam);
+      }
+    }
     window.addEventListener("ayor_customer_changed", refreshCustomer);
-    return () => window.removeEventListener("ayor_customer_changed", refreshCustomer);
+    window.addEventListener("ayor_coupons_changed", refreshCustomer);
+    return () => {
+      window.removeEventListener("ayor_customer_changed", refreshCustomer);
+      window.removeEventListener("ayor_coupons_changed", refreshCustomer);
+    };
   }, []);
 
   // Auto-detect City & State when 6-digit PIN code is typed
@@ -338,6 +366,17 @@ export default function AccountPage() {
           </button>
 
           <button
+            onClick={() => setActiveTab("coupons")}
+            className={`w-full text-left px-4 py-3 text-xs uppercase tracking-wider font-medium border rounded-xl flex items-center gap-2.5 transition-all cursor-pointer ${
+              activeTab === "coupons"
+                ? "border-[#0E382B] bg-[#0E382B] text-white shadow-sm"
+                : "border-[#DDD8D0] bg-[#FAF7F2] text-[#444444] hover:text-[#111111]"
+            }`}
+          >
+            <Ticket size={15} /> Coupon Wallet ({coupons.length})
+          </button>
+
+          <button
             onClick={() => setActiveTab("orders")}
             className={`w-full text-left px-4 py-3 text-xs uppercase tracking-wider font-medium border rounded-xl flex items-center gap-2.5 transition-all cursor-pointer ${
               activeTab === "orders"
@@ -360,6 +399,120 @@ export default function AccountPage() {
 
         {/* Tab Content */}
         <div className="lg:col-span-9">
+          {/* TAB: COUPON WALLET */}
+          {activeTab === "coupons" && (
+            <div className="border border-[#DDD8D0] bg-white p-6 md:p-8 rounded-2xl shadow-sm space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#EFEBE4] gap-2">
+                <div>
+                  <h2 className="font-serif text-2xl text-[#111111]">My Coupon Wallet</h2>
+                  <p className="text-xs text-[#666666]">
+                    Personalised privileges locked to your registered mobile number (+91 {customer.mobile}).
+                  </p>
+                </div>
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-[#0E382B] bg-[#FAF7F2] border border-[#E5E0D8] px-3 py-1 rounded-full">
+                  Registered Mobile Only
+                </span>
+              </div>
+
+              {coupons.length === 0 ? (
+                <p className="text-sm text-[#666666]">No coupons in your wallet yet.</p>
+              ) : (
+                <div className="space-y-6">
+                  {coupons.map((c) => (
+                    <div
+                      key={c.code}
+                      className="flex flex-col items-center sm:items-start gap-4 p-4 sm:p-6 bg-[#FAF7F2] border border-[#E5E0D8] rounded-2xl"
+                    >
+                      <TearTicket
+                        image={c.productImage}
+                        imageAlt={c.productTitle}
+                        width={420}
+                        height={200}
+                        stubSize={132}
+                        radius={16}
+                        holes={10}
+                        holeSize={5}
+                        background="#0E382B"
+                        stubBackground="#144636"
+                        color="#FDFBF9"
+                        borderColor="rgba(197, 168, 128, 0.55)"
+                        torn={c.torn}
+                        disabled={c.redeemed}
+                        onTear={() => {
+                          markCouponTorn(c.code);
+                          setCoupons(getCustomerCoupons(customer.mobile));
+                        }}
+                        ariaLabel={`Tear coupon ${c.code}`}
+                        stub={
+                          <div className="flex flex-col items-center justify-center h-full text-center px-2">
+                            <span className="text-[9px] uppercase tracking-[0.2em] text-[#C5A880] font-semibold">
+                              {c.redeemed ? "Redeemed" : c.torn ? "Claimed" : "Tear Here"}
+                            </span>
+                            <span className="font-serif text-2xl text-white font-semibold mt-1">
+                              {c.discountPercent}% OFF
+                            </span>
+                            <span className="text-[9px] text-white/75 mt-1">
+                              Ayor Privilege
+                            </span>
+                          </div>
+                        }
+                      >
+                        <div className="flex flex-col justify-between h-full p-4 text-left">
+                          <div>
+                            <span className="text-[9px] uppercase tracking-[0.22em] text-[#C5A880] font-semibold">
+                              Welcome Privilege · {c.productTitle}
+                            </span>
+                            <p className="font-serif text-xl text-white leading-tight mt-0.5">
+                              {c.discountPercent}% Off First Order
+                            </p>
+                          </div>
+                          <div>
+                            <p className="font-mono text-sm tracking-wider text-[#F5F0EA] bg-black/35 inline-block px-2.5 py-1 rounded border border-[#C5A880]/40">
+                              {c.code}
+                            </p>
+                            <p className="text-[10px] text-white/80 mt-1.5">
+                              Applicable only on registered number: +91 {c.registeredMobile}
+                            </p>
+                          </div>
+                        </div>
+                      </TearTicket>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 w-full pt-1">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(c.code);
+                              setCopiedCode(c.code);
+                              setTimeout(() => setCopiedCode(""), 2000);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDD8D0] bg-white hover:bg-[#1A1A1A] hover:text-white text-xs font-medium text-[#1A1A1A] transition-colors cursor-pointer"
+                          >
+                            {copiedCode === c.code ? <Check size={13} /> : <Copy size={13} />}
+                            <span>{copiedCode === c.code ? "Copied!" : `Copy ${c.code}`}</span>
+                          </button>
+                          {c.redeemed ? (
+                            <span className="text-xs text-[#666666] font-medium">Already redeemed</span>
+                          ) : (
+                            <Link
+                              href="/checkout"
+                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0E382B] hover:bg-[#144636] text-white text-xs uppercase tracking-wider font-medium transition-colors"
+                            >
+                              Apply at Checkout →
+                            </Link>
+                          )}
+                        </div>
+                        <span className="text-[11px] text-[#666666]">
+                          {c.torn ? "Ticket torn & active" : "Drag stub right to tear"}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* TAB 1: PROFILE & MANDATORY PAN KYC */}
           {activeTab === "profile" && (
             <div className="space-y-8">

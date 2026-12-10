@@ -3,8 +3,16 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Sparkles, X, Heart, ShieldCheck, ArrowRight, Volume2, VolumeX, CheckCircle2, Phone, Tag } from "lucide-react";
-import { loginWithMobile, isValidIndianMobile, toggleCustomerWishlist } from "@/lib/customerStore";
+import {
+  loginWithMobile,
+  isValidIndianMobile,
+  toggleCustomerWishlist,
+  issueWelcomeCoupon,
+  markCouponTorn,
+  CustomerCoupon,
+} from "@/lib/customerStore";
 import { useAryoraStore } from "@/lib/store";
+import TearTicket from "@/components/TearTicket";
 
 export default function NamasteWelcome() {
   const [isOpen, setIsOpen] = useState(false);
@@ -14,6 +22,8 @@ export default function NamasteWelcome() {
   const [inputError, setInputError] = useState("");
   const [discountUnlocked, setDiscountUnlocked] = useState(false);
   const [customerId, setCustomerId] = useState("");
+  const [issuedCoupon, setIssuedCoupon] = useState<CustomerCoupon | null>(null);
+  const [ticketTorn, setTicketTorn] = useState(false);
   const [hasPendingWishlist, setHasPendingWishlist] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -76,7 +86,10 @@ export default function NamasteWelcome() {
 
     try {
       const res = loginWithMobile(clean);
+      const coupon = issueWelcomeCoupon(clean);
       setCustomerId(res.customer.customerId);
+      setIssuedCoupon(coupon);
+      setTicketTorn(coupon.torn);
       setDiscountUnlocked(true);
 
       // If triggered by a guest wishlist click, automatically add the pending item
@@ -238,18 +251,76 @@ export default function NamasteWelcome() {
                   </form>
                 </>
               ) : (
-                <div className="bg-white border border-[#E5E0D8] p-3.5 rounded-xl space-y-2 text-center animate-fadeIn">
-                  <div className="w-7 h-7 rounded-full bg-[#0E382B] text-white flex items-center justify-center mx-auto">
-                    <CheckCircle2 size={16} />
+                <div className="space-y-3 animate-fadeIn">
+                  {issuedCoupon && (
+                    <div className="flex flex-col items-center">
+                      <TearTicket
+                        image={issuedCoupon.productImage}
+                        imageAlt={issuedCoupon.productTitle}
+                        width={370}
+                        height={176}
+                        stubSize={114}
+                        radius={14}
+                        holes={9}
+                        holeSize={5}
+                        background="#0E382B"
+                        stubBackground="#144636"
+                        color="#FDFBF9"
+                        borderColor="rgba(197, 168, 128, 0.55)"
+                        torn={ticketTorn}
+                        onTear={() => {
+                          setTicketTorn(true);
+                          markCouponTorn(issuedCoupon.code);
+                        }}
+                        ariaLabel="Tear to claim your 10% welcome coupon"
+                        stub={
+                          <div className="flex flex-col items-center justify-center h-full text-center px-2">
+                            <span className="text-[9px] uppercase tracking-[0.2em] text-[#C5A880] font-semibold">
+                              Tear Here
+                            </span>
+                            <span className="font-serif text-xl text-white font-semibold mt-0.5">
+                              10% OFF
+                            </span>
+                            <span className="text-[9px] text-white/75 mt-1">
+                              Welcome Wallet
+                            </span>
+                          </div>
+                        }
+                      >
+                        <div className="flex flex-col justify-between h-full p-3.5 text-left">
+                          <div>
+                            <span className="text-[9px] uppercase tracking-[0.22em] text-[#C5A880] font-semibold">
+                              Ayor Privilege
+                            </span>
+                            <p className="font-serif text-lg text-white leading-tight mt-0.5">
+                              10% Off First Order
+                            </p>
+                          </div>
+                          <div>
+                            <p className="font-mono text-xs tracking-wider text-[#F5F0EA] bg-black/35 inline-block px-2 py-0.5 rounded border border-[#C5A880]/40">
+                              {issuedCoupon.code}
+                            </p>
+                            <p className="text-[9px] text-white/75 mt-1">
+                              Valid only on +91 {issuedCoupon.registeredMobile}
+                            </p>
+                          </div>
+                        </div>
+                      </TearTicket>
+                      <p className="text-[11px] text-[#0E382B] font-medium mt-1.5 text-center">
+                        {ticketTorn
+                          ? `Coupon ${issuedCoupon.code} torn & saved in your Coupon Wallet!`
+                          : "Drag the stub right to tear & claim · Saved to Coupon Wallet"}
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between text-[11px] text-[#666666] bg-white border border-[#E5E0D8] px-3 py-2 rounded-xl">
+                    <span>Customer ID: <span className="font-mono text-[#0E382B] font-semibold">{customerId}</span></span>
+                    <Link href="/account?tab=coupons" onClick={handleDismiss} className="text-[#8E5B42] underline font-medium">
+                      View Wallet
+                    </Link>
                   </div>
-                  <div>
-                    <p className="text-xs font-medium text-[#111111]">
-                      Welcome Privilege Active
-                    </p>
-                    <p className="text-[11px] text-[#666666] mt-0.5">
-                      10% discount unlocked · Customer ID: <span className="font-mono text-[#0E382B]">{customerId}</span>
-                    </p>
-                  </div>
+
                   <button
                     type="button"
                     onClick={handleEnterStore}
