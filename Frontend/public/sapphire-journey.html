@@ -106,6 +106,10 @@
     }
 
     /* Fixed Nav */
+    body.embed .nav {
+      display: none !important;
+    }
+
     .nav {
       position: fixed;
       inset: 0 0 auto 0;
@@ -995,6 +999,14 @@
       photoRoyal.style.backgroundImage = `url("${ASSETS.cards}")`;
       photoOval.style.backgroundImage = `url("${ASSETS.cards}")`;
 
+      const isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      if (isEmbed) {
+        body.classList.add('embed');
+        document.querySelectorAll('a[href^="/"]').forEach((a) => {
+          a.setAttribute('target', '_top');
+        });
+      }
+
       // Colors for headline interpolation
       const COL_GREY = [185, 192, 207]; // #b9c0cf
       const COL_INK = [26, 26, 26];     // #1A1A1A
@@ -1333,6 +1345,13 @@
         if (!inputEnabled) return;
         if (dir === 0) return;
 
+        if (isEmbed && window.parent && window.parent !== window) {
+          if ((pos <= 0 && dir < 0) || (pos >= 4 && dir > 0)) {
+            window.parent.postMessage({ type: 'ayor_journey_boundary_scroll', dir }, '*');
+            return;
+          }
+        }
+
         const now = performance.now();
         if (isPlaying || now - lastStepStart < 1100) {
           queuedDir = dir > 0 ? 1 : -1;
@@ -1468,42 +1487,51 @@
         render(pos);
       }
 
-      function runIntro() {
+      let introStarted = false;
+
+      function runIntro(forceReplay) {
+        if (introStarted && !forceReplay) return;
+        introStarted = true;
+
         if (prefersReduced) {
           commitIntroFinal();
           return;
         }
+
+        [nav, tagline, scrollBtn, addCartPill, ghostWord, ring1Inner, ring1Glow].forEach((el) => {
+          el.getAnimations().forEach((a) => a.cancel());
+        });
 
         const anims = [
           nav.animate([{ opacity: 0 }, { opacity: 1 }], {
             duration: 320,
             delay: 60,
             easing: 'ease-out',
-            fill: 'forwards',
+            fill: 'both',
           }),
           tagline.animate([{ opacity: 0 }, { opacity: 1 }], {
             duration: 320,
             delay: 100,
             easing: 'ease-out',
-            fill: 'forwards',
+            fill: 'both',
           }),
           scrollBtn.animate([{ opacity: 0 }, { opacity: 1 }], {
             duration: 320,
             delay: 140,
             easing: 'ease-out',
-            fill: 'forwards',
+            fill: 'both',
           }),
           addCartPill.animate([{ opacity: 0 }, { opacity: 1 }], {
             duration: 320,
             delay: 180,
             easing: 'ease-out',
-            fill: 'forwards',
+            fill: 'both',
           }),
           ring1Inner.animate([{ opacity: 0 }, { opacity: 1 }], {
             duration: 170,
-            delay: 450,
+            delay: 250,
             easing: 'linear',
-            fill: 'forwards',
+            fill: 'both',
           }),
           ring1Inner.animate(
             [
@@ -1512,9 +1540,9 @@
             ],
             {
               duration: 620,
-              delay: 600,
+              delay: 380,
               easing: 'cubic-bezier(0.33, 1, 0.68, 1)',
-              fill: 'forwards',
+              fill: 'both',
             }
           ),
           ring1Glow.animate(
@@ -1524,20 +1552,20 @@
             ],
             {
               duration: 780,
-              delay: 450,
+              delay: 250,
               easing: 'cubic-bezier(0.33, 1, 0.68, 1)',
-              fill: 'forwards',
+              fill: 'both',
             }
           ),
           ghostWord.animate([{ opacity: 0 }, { opacity: 1 }], {
             duration: 600,
-            delay: 550,
+            delay: 320,
             easing: 'ease-out',
-            fill: 'forwards',
+            fill: 'both',
           }),
         ];
 
-        const failsafe = setTimeout(commitIntroFinal, 2500);
+        const failsafe = setTimeout(commitIntroFinal, 2000);
         Promise.all(anims.map((a) => a.finished)).then(() => {
           clearTimeout(failsafe);
           commitIntroFinal();
@@ -1547,19 +1575,26 @@
         });
       }
 
-      // Boot: wait for fonts & image decodes (max 4 s)
+      window.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'ayor_replay_intro' && pos === 0) {
+          introDone = false;
+          runIntro(true);
+        }
+      });
+
+      // Boot: preload all assets, wait briefly for hero ring & fonts (max 600 ms) so hero appears immediately
       computeLayout();
       render(0);
 
-      const decodePromises = Object.values(ASSETS).map((src) => {
+      Object.values(ASSETS).forEach((src) => {
         const img = new Image();
         img.src = src;
-        return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
       });
+      const heroReady = ring1Img.decode ? ring1Img.decode().catch(() => {}) : Promise.resolve();
       const fontsReady = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
-      const maxWait = new Promise((res) => setTimeout(res, 4000));
+      const maxWait = new Promise((res) => setTimeout(res, 600));
 
-      Promise.race([Promise.all([fontsReady, ...decodePromises]), maxWait]).then(runIntro);
+      Promise.race([Promise.all([fontsReady, heroReady]), maxWait]).then(() => runIntro(false));
     })();
   </script>
 </body>
