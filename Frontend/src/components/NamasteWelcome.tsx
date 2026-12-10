@@ -44,6 +44,9 @@ export default function NamasteWelcome() {
   const handleDismiss = () => {
     setIsOpen(false);
     sessionStorage.setItem("ayor_welcome_greeted", "true");
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("ayor_welcome_closed"));
+    }
   };
 
   const handleEnterStore = () => {

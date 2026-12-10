@@ -19,7 +19,7 @@ import {
   Palette,
   Heart,
 } from "lucide-react";
-import Hero from "@/components/Hero";
+import SapphireJourneyHero from "@/components/SapphireJourneyHero";
 import TrustStrip from "@/components/TrustStrip";
 import CategorySection from "@/components/CategorySection";
 import ProductCard from "@/components/ProductCard";
@@ -131,8 +131,8 @@ export default function HomePage() {
 
   return (
     <div className="space-y-16 md:space-y-24">
-      {/* 1. HERO BANNER (Miss Jo luxury video hero with terracotta CTA) */}
-      <Hero />
+      {/* 1. HERO BANNER (Ayor Interactive Sapphire Ring Journey) */}
+      <SapphireJourneyHero />
 
       {/* 2. TRUST STRIP (Miss Jo Cream #F5F0EA with Teal-Emerald seals) */}
       <TrustStrip />
