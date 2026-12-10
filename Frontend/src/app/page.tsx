@@ -24,6 +24,7 @@ import TrustStrip from "@/components/TrustStrip";
 import CategorySection from "@/components/CategorySection";
 import ProductCard from "@/components/ProductCard";
 import BubbleMenu from "@/components/BubbleMenu";
+import DriftWall, { DriftWallItem } from "@/components/DriftWall";
 import InstagramIcon from "@/components/InstagramIcon";
 import { getAllProducts, getBestsellers, getNewArrivals, getSiteConfig, Product } from "@/lib/data";
 
@@ -85,50 +86,33 @@ export default function HomePage() {
   const newArrivals = getNewArrivals(8);
 
   const [activeTab, setActiveTab] = useState<"bestsellers" | "new">("bestsellers");
-  const displayProducts = activeTab === "bestsellers" ? bestsellers : newArrivals;
-  const prodScrollRef = useRef<HTMLDivElement>(null);
-  const [isProdPaused, setIsProdPaused] = useState(false);
+  const displayProducts = activeTab === "bestsellers" ? getBestsellers(15) : getNewArrivals(15);
+  const [wallDims, setWallDims] = useState({ columns: 5, tileWidth: 210, tileHeight: 225 });
 
-  // Auto-scroll for Curated Products Carousel
   useEffect(() => {
-    const el = prodScrollRef.current;
-    if (!el) return;
-
-    let lastTime = performance.now();
-    let animId: number;
-
-    const step = (currentTime: number) => {
-      const delta = currentTime - lastTime;
-      lastTime = currentTime;
-
-      if (!isProdPaused && el) {
-        el.scrollLeft += (40 * delta) / 1000;
-        const singleSetWidth = el.scrollWidth / 3;
-        if (el.scrollLeft >= singleSetWidth * 2) {
-          el.scrollLeft -= singleSetWidth;
-        } else if (el.scrollLeft <= 5) {
-          el.scrollLeft += singleSetWidth;
-        }
+    const updateWall = () => {
+      const w = window.innerWidth;
+      if (w < 640) {
+        setWallDims({ columns: 3, tileWidth: 132, tileHeight: 155 });
+      } else if (w < 1024) {
+        setWallDims({ columns: 4, tileWidth: 175, tileHeight: 195 });
+      } else {
+        setWallDims({ columns: 5, tileWidth: 215, tileHeight: 230 });
       }
-
-      animId = requestAnimationFrame(step);
     };
+    updateWall();
+    window.addEventListener("resize", updateWall);
+    return () => window.removeEventListener("resize", updateWall);
+  }, []);
 
-    animId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(animId);
-  }, [isProdPaused]);
-
-  const handleProdManualScroll = (direction: "left" | "right") => {
-    if (prodScrollRef.current) {
-      const cardWidth = 300;
-      prodScrollRef.current.scrollBy({
-        left: direction === "left" ? -cardWidth : cardWidth,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  const repeatedProducts = [...displayProducts, ...displayProducts, ...displayProducts];
+  const driftItems: DriftWallItem[] = (displayProducts.length >= 10 ? displayProducts : allProducts.slice(0, 15)).map(
+    (product) => ({
+      image: product.images?.[0] || "/products/ring-01-a.jpg",
+      title: product.name,
+      subtitle: `₹${product.price.toLocaleString("en-IN")} · ${product.purity}`,
+      href: `/product/${product.slug}`,
+    })
+  );
 
   return (
     <div className="space-y-12 sm:space-y-16 md:space-y-24 overflow-x-hidden">
@@ -228,45 +212,29 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Product Carousel with Auto-Movement and Controls */}
-        <div
-          className="relative group/prod-slider"
-          onMouseEnter={() => setIsProdPaused(true)}
-          onMouseLeave={() => setIsProdPaused(false)}
-          onTouchStart={() => setIsProdPaused(true)}
-          onTouchEnd={() => setIsProdPaused(false)}
-        >
-          {/* Left Arrow Button */}
-          <button
-            type="button"
-            onClick={() => handleProdManualScroll("left")}
-            aria-label="Previous creations"
-            className="absolute -left-2 sm:left-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 text-[#111111] shadow-[0_4px_20px_rgba(0,0,0,0.15)] border border-[#E5E0D8] flex items-center justify-center hover:bg-[#111111] hover:text-white transition-all duration-300 cursor-pointer"
-          >
-            <ChevronLeft size={20} strokeWidth={1.5} />
-          </button>
-
-          <div
-            ref={prodScrollRef}
-            className="flex gap-4 sm:gap-6 overflow-x-auto scroll-smooth pb-4 pt-1 px-1 no-scrollbar select-none"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {repeatedProducts.map((product, idx) => (
-              <div key={`${product.id}-${idx}`} className="w-[230px] sm:w-[260px] md:w-[285px] flex-shrink-0">
-                <ProductCard product={product} />
-              </div>
-            ))}
-          </div>
-
-          {/* Right Arrow Button */}
-          <button
-            type="button"
-            onClick={() => handleProdManualScroll("right")}
-            aria-label="Next creations"
-            className="absolute -right-2 sm:right-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 text-[#111111] shadow-[0_4px_20px_rgba(0,0,0,0.15)] border border-[#E5E0D8] flex items-center justify-center hover:bg-[#111111] hover:text-white transition-all duration-300 cursor-pointer"
-          >
-            <ChevronRight size={20} strokeWidth={1.5} />
-          </button>
+        {/* 3D Drifting Showcase Wall (React Bits DriftWall) */}
+        <div className="relative w-full h-[460px] sm:h-[540px] md:h-[620px] rounded-3xl bg-gradient-to-b from-[#F5F0EA] via-[#FDFBF9] to-[#F5F0EA] border border-[#DDD8D0] overflow-hidden shadow-sm">
+          <DriftWall
+            items={driftItems}
+            columns={wallDims.columns}
+            tileWidth={wallDims.tileWidth}
+            tileHeight={wallDims.tileHeight}
+            gap={18}
+            radius={16}
+            tilt={14}
+            turn={-12}
+            perspective={1250}
+            depth={110}
+            speed={36}
+            direction="up"
+            variance={0.45}
+            parallax={0.55}
+            pauseOnHover={true}
+            lift={70}
+            fade={0.55}
+            dim={0.92}
+            overlayColor="#1A1A1A"
+          />
         </div>
 
         <div className="text-center pt-4">
