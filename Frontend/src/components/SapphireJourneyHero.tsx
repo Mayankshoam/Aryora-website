@@ -50,13 +50,15 @@ export default function SapphireJourneyHero() {
     <section
       ref={sectionRef}
       aria-label="Ayor Sapphire Ring Journey"
-      className="relative w-full h-[calc(100vh-112px)] min-h-[580px] md:min-h-[680px] bg-[#020610] overflow-hidden"
+      className="relative w-full bg-[#020610] overflow-hidden"
+      style={{ height: "calc(100vh - 112px)", minHeight: "580px" }}
     >
       <iframe
         ref={iframeRef}
         src="/sapphire-journey.html?embed=1"
         title="Ayor Sapphire Ring Journey"
         className="w-full h-full border-0 block"
+        style={{ width: "100%", height: "100%", border: 0, display: "block" }}
         allow="autoplay"
       />
 
