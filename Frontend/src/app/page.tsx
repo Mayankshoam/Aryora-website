@@ -23,6 +23,7 @@ import SapphireJourneyHero from "@/components/SapphireJourneyHero";
 import TrustStrip from "@/components/TrustStrip";
 import CategorySection from "@/components/CategorySection";
 import ProductCard from "@/components/ProductCard";
+import BubbleMenu from "@/components/BubbleMenu";
 import InstagramIcon from "@/components/InstagramIcon";
 import { getAllProducts, getBestsellers, getNewArrivals, getSiteConfig, Product } from "@/lib/data";
 
@@ -140,9 +141,9 @@ export default function HomePage() {
       {/* 3. CATEGORY STRIP ("Your favorites, by category.") */}
       <CategorySection />
 
-      {/* 4. CURATED SHOWCASE (Bestsellers & New Arrivals) */}
-      <section className="max-w-content mx-auto px-4 md:px-8 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DDD8D0] pb-3">
+      {/* 4. CURATED SHOWCASE (Bestsellers & New Arrivals with React Bits BubbleMenu) */}
+      <section className="max-w-content mx-auto px-4 md:px-8 space-y-8 relative ayor-bubble-showcase">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DDD8D0] pb-4">
           <div>
             <p className="text-[10px] uppercase tracking-[0.22em] font-semibold text-[#C09981]">
               Curated Masterpieces
@@ -152,15 +153,15 @@ export default function HomePage() {
             </h2>
           </div>
 
-          {/* Tab Selector */}
-          <div className="flex items-center space-x-2">
+          {/* Bubble Pill Selector + React Bits BubbleMenu */}
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => setActiveTab("bestsellers")}
-              className={`px-4 py-2 text-xs uppercase tracking-wider font-medium transition-colors ${
+              className={`px-5 py-2.5 rounded-full text-xs uppercase tracking-wider font-medium shadow-sm transition-all duration-300 hover:scale-105 active:scale-95 -rotate-2 cursor-pointer ${
                 activeTab === "bestsellers"
-                  ? "bg-ink text-white"
-                  : "bg-[#F5F0EA] border border-[#DDD8D0] text-[#4A4A4A] hover:text-ink"
+                  ? "bg-[#0E382B] text-white shadow-md"
+                  : "bg-white border border-[#DDD8D0] text-[#1A1A1A] hover:bg-[#F5F0EA]"
               }`}
             >
               Bestsellers
@@ -168,14 +169,62 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setActiveTab("new")}
-              className={`px-4 py-2 text-xs uppercase tracking-wider font-medium transition-colors ${
+              className={`px-5 py-2.5 rounded-full text-xs uppercase tracking-wider font-medium shadow-sm transition-all duration-300 hover:scale-105 active:scale-95 rotate-2 cursor-pointer ${
                 activeTab === "new"
-                  ? "bg-ink text-white"
-                  : "bg-[#F5F0EA] border border-[#DDD8D0] text-[#4A4A4A] hover:text-ink"
+                  ? "bg-[#0E382B] text-white shadow-md"
+                  : "bg-white border border-[#DDD8D0] text-[#1A1A1A] hover:bg-[#F5F0EA]"
               }`}
             >
               New Arrivals
             </button>
+
+            <BubbleMenu
+              logo={<span className="font-serif text-xs uppercase tracking-[0.18em] text-[#1A1A1A] px-1">Explore</span>}
+              menuAriaLabel="Toggle curated collections bubble menu"
+              menuBg="#FFFFFF"
+              menuContentColor="#1A1A1A"
+              useFixedPosition={false}
+              animationEase="back.out(1.5)"
+              animationDuration={0.48}
+              staggerDelay={0.09}
+              items={[
+                {
+                  label: "bestsellers",
+                  ariaLabel: "Show Bestsellers",
+                  rotation: -7,
+                  onClick: () => setActiveTab("bestsellers"),
+                  hoverStyles: { bgColor: "#0E382B", textColor: "#FFFFFF" },
+                },
+                {
+                  label: "new arrivals",
+                  ariaLabel: "Show New Arrivals",
+                  rotation: 6,
+                  onClick: () => setActiveTab("new"),
+                  hoverStyles: { bgColor: "#C09981", textColor: "#FFFFFF" },
+                },
+                {
+                  label: "solitaires",
+                  href: "/shop?category=Solitaires",
+                  ariaLabel: "Shop Solitaires",
+                  rotation: -5,
+                  hoverStyles: { bgColor: "#1A1A1A", textColor: "#FFFFFF" },
+                },
+                {
+                  label: "bridal",
+                  href: "/bridal",
+                  ariaLabel: "Bridal Suites",
+                  rotation: 7,
+                  hoverStyles: { bgColor: "#8E5B42", textColor: "#FFFFFF" },
+                },
+                {
+                  label: "all creations",
+                  href: "/shop",
+                  ariaLabel: "Explore All Creations",
+                  rotation: -6,
+                  hoverStyles: { bgColor: "#108474", textColor: "#FFFFFF" },
+                },
+              ]}
+            />
           </div>
         </div>
 
