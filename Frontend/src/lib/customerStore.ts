@@ -6,6 +6,18 @@
  */
 
 import { BUSINESS_CONFIG } from "./config/business";
+import { getAllProducts } from "./data";
+
+export interface CustomerCoupon {
+  code: string;              // "AY" + 10-digit mobile, e.g. "AY9876543210"
+  registeredMobile: string;  // 10-digit mobile number; coupon is valid ONLY on this registered number
+  discountPercent: number;   // 10
+  productImage: string;      // Unique product image from Ayor catalog
+  productTitle: string;      // Product name associated with the image
+  torn: boolean;             // Whether customer tore the ticket
+  redeemed: boolean;         // Whether already used on an order
+  createdAt: string;
+}
 
 export interface CustomerProfile {
   customerId: string; // Immutable, e.g. CUST-108245
@@ -82,6 +94,7 @@ const STORAGE_KEY_INVOICES = "ayor_customer_invoices_db";
 const STORAGE_KEY_WISHLIST = "ayor_customer_wishlist_db";
 const STORAGE_KEY_DISCOUNT = "ayor_welcome_discount_active";
 const STORAGE_KEY_AUDIT_LOGS = "ayor_audit_logs_db";
+const STORAGE_KEY_COUPONS = "ayor_customer_coupons_db";
 
 /**
  * Validates 10-digit Indian mobile number format.
@@ -233,6 +246,7 @@ export function loginWithMobile(mobile: string, name?: string): { success: boole
   localStorage.setItem(STORAGE_KEY_ALL_CUSTOMERS, JSON.stringify(allCustomers));
   localStorage.setItem(STORAGE_KEY_CUSTOMER, JSON.stringify(existing));
   localStorage.setItem(STORAGE_KEY_DISCOUNT, "true");
+  issueWelcomeCoupon(cleanMobile);
 
   // Dispatch global event for header and cart updates
   window.dispatchEvent(new Event("ayor_customer_changed"));
@@ -715,5 +729,150 @@ export function logAdminPanView(
     adminUsername,
     ipAddress,
   });
+}
+
+// ============================================================================
+// COUPON WALLET (AY********** locked to registered mobile + unique image)
+// ============================================================================
+
+function readAllCoupons(): CustomerCoupon[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_COUPONS);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeAllCoupons(coupons: CustomerCoupon[]) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(STORAGE_KEY_COUPONS, JSON.stringify(coupons));
+  window.dispatchEvent(new Event("ayor_coupons_changed"));
+}
+
+export function formatWelcomeCouponCode(mobile: string): string {
+  const clean = mobile.replace(/\D/g, "").slice(-10);
+  return `AY${clean}`;
+}
+
+export function issueWelcomeCoupon(mobile: string): CustomerCoupon {
+  const cleanMobile = mobile.replace(/\D/g, "").slice(-10);
+  const code = formatWelcomeCouponCode(cleanMobile);
+
+  const all = readAllCoupons();
+  const existing = all.find((c) => c.registeredMobile === cleanMobile || c.code === code);
+  if (existing) return existing;
+
+  const products = getAllProducts().filter((p) => p.images && p.images.length > 0);
+  const usedImages = new Set(all.map((c) => c.productImage));
+  const unused = products.filter((p) => !usedImages.has(p.images[0]));
+  const pool = unused.length > 0 ? unused : products;
+
+  // Deterministic yet unique index from mobile digits + existing wallet count
+  const seed = cleanMobile
+    .split("")
+    .reduce((acc, ch, i) => acc + ch.charCodeAt(0) * (i + 1), all.length * 31);
+  const picked = pool.length > 0 ? pool[seed % pool.length] : null;
+
+  const coupon: CustomerCoupon = {
+    code,
+    registeredMobile: cleanMobile,
+    discountPercent: 10,
+    productImage: picked ? picked.images[0] : "/products/ring-01-a.jpg",
+    productTitle: picked ? picked.name : "Ayor Signature Solitaire",
+    torn: false,
+    redeemed: false,
+    createdAt: new Date().toISOString(),
+  };
+
+  all.push(coupon);
+  writeAllCoupons(all);
+  return coupon;
+}
+
+export function getCustomerCoupons(mobile?: string): CustomerCoupon[] {
+  const all = readAllCoupons();
+  if (!mobile) {
+    const active = getActiveCustomer();
+    if (!active) return [];
+    return all.filter((c) => c.registeredMobile === active.mobile);
+  }
+  const clean = mobile.replace(/\D/g, "").slice(-10);
+  return all.filter((c) => c.registeredMobile === clean);
+}
+
+export function markCouponTorn(code: string): void {
+  const norm = code.trim().toUpperCase();
+  const all = readAllCoupons();
+  const idx = all.findIndex((c) => c.code === norm);
+  if (idx >= 0 && !all[idx].torn) {
+    all[idx] = { ...all[idx], torn: true };
+    writeAllCoupons(all);
+  }
+}
+
+export function markCouponRedeemed(code: string): void {
+  const norm = code.trim().toUpperCase();
+  const all = readAllCoupons();
+  const idx = all.findIndex((c) => c.code === norm);
+  if (idx >= 0) {
+    all[idx] = { ...all[idx], redeemed: true, torn: true };
+    writeAllCoupons(all);
+  }
+}
+
+export function validateCouponForMobile(
+  code: string,
+  mobile: string
+): { valid: boolean; coupon?: CustomerCoupon; error?: string } {
+  const normCode = code.trim().toUpperCase();
+  const cleanMobile = mobile.replace(/\D/g, "").slice(-10);
+
+  if (!/^AY[6-9]\d{9}$/.test(normCode)) {
+    return {
+      valid: false,
+      error: "Invalid coupon format. Welcome coupons follow the AY********** pattern.",
+    };
+  }
+
+  const embeddedMobile = normCode.slice(2);
+  if (cleanMobile !== embeddedMobile) {
+    return {
+      valid: false,
+      error: "This coupon is valid only on its registered mobile number.",
+    };
+  }
+
+  const all = readAllCoupons();
+  const found = all.find((c) => c.code === normCode);
+  if (!found) {
+    // Allow if the logged-in customer's mobile matches
+    const active = getActiveCustomer();
+    if (active && active.mobile === cleanMobile) {
+      const issued = issueWelcomeCoupon(cleanMobile);
+      return { valid: true, coupon: issued };
+    }
+    return {
+      valid: false,
+      error: "Coupon not found for this registered mobile number.",
+    };
+  }
+
+  if (found.registeredMobile !== cleanMobile) {
+    return {
+      valid: false,
+      error: "This coupon is valid only on its registered mobile number.",
+    };
+  }
+
+  if (found.redeemed) {
+    return {
+      valid: false,
+      error: "This welcome coupon has already been redeemed.",
+    };
+  }
+
+  return { valid: true, coupon: found };
 }
 

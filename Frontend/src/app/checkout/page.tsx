@@ -32,7 +32,11 @@ import {
   hasWelcomeDiscount,
   submitCustomerPAN,
   createCustomerInvoice,
+  getCustomerCoupons,
+  validateCouponForMobile,
+  markCouponRedeemed,
   CustomerProfile,
+  CustomerCoupon,
   maskPAN,
 } from "@/lib/customerStore";
 import { BUSINESS_CONFIG } from "@/lib/config/business";
@@ -60,17 +64,10 @@ export default function CheckoutPage() {
     }
   }, []);
 
-  // Discount & Totals calculation
-  const isDiscountActive = hasWelcomeDiscount() || (customer && customer.hasWelcomeDiscount);
-  const rawSubtotal = cart.reduce((acc, it) => acc + it.product.price * it.quantity, 0);
-  const discountAmount = isDiscountActive ? Math.round(rawSubtotal * 0.1) : 0;
-  const taxableAmount = Math.max(0, rawSubtotal - discountAmount);
-  const gst = Math.round(taxableAmount * 0.03);
-  const finalTotal = taxableAmount + gst;
-
-  // PAN Check
-  const isHighValue = isPanRequiredForAmount(finalTotal);
-  const isPanCompliant = !isHighValue || Boolean(customer?.panVerified);
+  const [couponCodeInput, setCouponCodeInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<CustomerCoupon | null>(null);
+  const [couponError, setCouponError] = useState("");
+  const [walletCoupons, setWalletCoupons] = useState<CustomerCoupon[]>([]);
 
   const [form, setForm] = useState({
     fullName: "",
@@ -83,6 +80,48 @@ export default function CheckoutPage() {
     paymentMethod: "upi" as "cod" | "upi" | "card" | "netbanking",
     utrNumber: "",
   });
+
+  // Load wallet coupons & auto-apply if phone matches registered mobile
+  useEffect(() => {
+    if (customer?.mobile) {
+      const wallet = getCustomerCoupons(customer.mobile).filter((c) => !c.redeemed);
+      setWalletCoupons(wallet);
+      if (wallet.length > 0 && !appliedCoupon) {
+        setAppliedCoupon(wallet[0]);
+        setCouponCodeInput(wallet[0].code);
+      }
+    }
+  }, [customer]);
+
+  // Enforce registered mobile lock whenever checkout phone changes
+  const activeMobileForCoupon = (form.phone || customer?.mobile || "").replace(/\D/g, "").slice(-10);
+  const isCouponMobileMatched =
+    appliedCoupon !== null &&
+    activeMobileForCoupon.length === 10 &&
+    appliedCoupon.registeredMobile === activeMobileForCoupon;
+
+  const isDiscountActive = isCouponMobileMatched;
+  const rawSubtotal = cart.reduce((acc, it) => acc + it.product.price * it.quantity, 0);
+  const discountAmount = isDiscountActive ? Math.round(rawSubtotal * 0.1) : 0;
+  const taxableAmount = Math.max(0, rawSubtotal - discountAmount);
+  const gst = Math.round(taxableAmount * 0.03);
+  const finalTotal = taxableAmount + gst;
+
+  const handleApplyCoupon = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCouponError("");
+    const res = validateCouponForMobile(couponCodeInput, activeMobileForCoupon);
+    if (!res.valid || !res.coupon) {
+      setAppliedCoupon(null);
+      setCouponError(res.error || "Coupon is not valid for this mobile number.");
+      return;
+    }
+    setAppliedCoupon(res.coupon);
+  };
+
+  // PAN Check
+  const isHighValue = isPanRequiredForAmount(finalTotal);
+  const isPanCompliant = !isHighValue || Boolean(customer?.panVerified);
 
   const [isDetectingPin, setIsDetectingPin] = useState(false);
   const [pinDetectedMsg, setPinDetectedMsg] = useState("");
@@ -359,6 +398,10 @@ Please verify the payment and confirm my dispatch!`;
         form.utrNumber
       )}`;
       window.open(waUrl, "_blank");
+    }
+
+    if (appliedCoupon && isCouponMobileMatched) {
+      markCouponRedeemed(appliedCoupon.code);
     }
 
     setOrderComplete(orderRecord);
@@ -952,15 +995,61 @@ Please verify the payment and confirm my dispatch!`;
                 <span>₹{rawSubtotal.toLocaleString("en-IN")}</span>
               </div>
 
-              {discountAmount > 0 && (
+              {discountAmount > 0 && appliedCoupon && (
                 <div className="flex justify-between text-[#0E382B] font-medium bg-[#FAF7F2] px-3 py-2 rounded-xl border border-[#E5E0D8]">
                   <span className="flex items-center gap-1.5">
                     <Sparkles size={12} className="text-[#C09981]" />
-                    <span>Welcome Privilege (10%):</span>
+                    <span>Coupon {appliedCoupon.code} (10%):</span>
                   </span>
                   <span>-₹{discountAmount.toLocaleString("en-IN")}</span>
                 </div>
               )}
+
+              {/* Coupon Wallet / AY********** Code Input */}
+              <div className="pt-2 pb-1 space-y-2">
+                <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Coupon (e.g. AY9876543210)"
+                    value={couponCodeInput}
+                    onChange={(e) => {
+                      setCouponCodeInput(e.target.value.toUpperCase());
+                      if (couponError) setCouponError("");
+                    }}
+                    className="flex-1 bg-[#FAF7F2] border border-[#DDD8D0] px-3 py-2 rounded-lg text-xs font-mono text-[#111111] focus:outline-none focus:border-[#0E382B]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3.5 py-2 rounded-lg bg-[#1A1A1A] hover:bg-[#0E382B] text-white text-[11px] uppercase tracking-wider font-medium transition-colors cursor-pointer"
+                  >
+                    Apply
+                  </button>
+                </form>
+
+                {couponError && (
+                  <p className="text-[11px] text-red-600">{couponError}</p>
+                )}
+
+                {appliedCoupon && !isCouponMobileMatched && (
+                  <p className="text-[11px] text-amber-700">
+                    Coupon {appliedCoupon.code} is locked to registered mobile +91 {appliedCoupon.registeredMobile}. Enter that mobile number in delivery details to apply.
+                  </p>
+                )}
+
+                {walletCoupons.length > 0 && !appliedCoupon && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCouponCodeInput(walletCoupons[0].code);
+                      setAppliedCoupon(walletCoupons[0]);
+                      setCouponError("");
+                    }}
+                    className="text-[11px] text-[#0E382B] underline font-medium cursor-pointer"
+                  >
+                    Use Wallet Coupon: {walletCoupons[0].code} (10% Off)
+                  </button>
+                )}
+              </div>
 
               <div className="flex justify-between">
                 <span>Applicable GST (3%)</span>
