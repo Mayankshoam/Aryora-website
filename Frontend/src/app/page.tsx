@@ -131,7 +131,7 @@ export default function HomePage() {
   const repeatedProducts = [...displayProducts, ...displayProducts, ...displayProducts];
 
   return (
-    <div className="space-y-16 md:space-y-24">
+    <div className="space-y-12 sm:space-y-16 md:space-y-24 overflow-x-hidden">
       {/* 1. HERO BANNER (Ayor Interactive Sapphire Ring Journey) */}
       <SapphireJourneyHero />
 
