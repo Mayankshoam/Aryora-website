@@ -65,7 +65,7 @@ export default function SapphireJourneyHero() {
       <button
         type="button"
         onClick={handleSkipToStore}
-        className="absolute bottom-5 right-5 z-20 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1A1A1A]/75 hover:bg-[#1A1A1A] text-[#FDFBF9] border border-white/25 text-[11px] uppercase tracking-[0.18em] backdrop-blur-sm transition-colors"
+        className="absolute bottom-20 right-4 sm:bottom-20 sm:right-6 z-20 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1A1A1A]/75 hover:bg-[#1A1A1A] text-[#FDFBF9] border border-white/25 text-[11px] uppercase tracking-[0.18em] backdrop-blur-sm transition-colors"
       >
         <span>Explore Collection</span>
         <ChevronDown size={14} />
