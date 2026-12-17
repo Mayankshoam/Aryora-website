@@ -8,7 +8,6 @@ import SizeGuideModal from "@/components/SizeGuideModal";
 import StoreLocatorModal from "@/components/StoreLocatorModal";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import AntiScrapeFirewall from "@/components/AntiScrapeFirewall";
-import ViolinAmbientPlayer from "@/components/ViolinAmbientPlayer";
 import NamasteWelcome from "@/components/NamasteWelcome";
 import AntiTarnishPromoPopup from "@/components/AntiTarnishPromoPopup";
 
@@ -159,7 +158,6 @@ export default function RootLayout({
         <StoreLocatorModal />
         <WhatsAppButton />
         <AntiScrapeFirewall />
-        <ViolinAmbientPlayer />
         <NamasteWelcome />
         <AntiTarnishPromoPopup />
       </body>
