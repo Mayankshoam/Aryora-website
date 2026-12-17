@@ -120,14 +120,7 @@ export default function Header() {
 
   return (
     <>
-      {/* 1. TOP ANNOUNCEMENT STRIP (Miss Jo Luxury Minimal Aesthetic) */}
-      <div className="bg-[#1A1A1A] text-[#FDFBF9] text-[11px] py-2 px-4 text-center tracking-wider font-medium flex items-center justify-center gap-2 border-b border-white/10">
-        <Sparkles size={12} className="text-[#C09981]" />
-        <span>100% IGI-Certified Lab-Grown Diamonds · Complimentary Insured Pan-India Delivery</span>
-        <span className="hidden md:inline text-[#C09981]">· 15-Day Easy Returns</span>
-      </div>
-
-      {/* 2. MAIN HEADER (Ethera Diamonds Reference Layout) */}
+      {/* MAIN HEADER */}
       <header
         className={`sticky top-0 z-40 bg-ivory-pure/95 backdrop-blur-md border-b border-border-subtle transition-shadow duration-300 ${
           isScrolled ? "shadow-sm" : ""
