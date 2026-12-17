@@ -1054,9 +1054,10 @@
       // State
       let pos = 0;
       let targetStep = 0;
-      let inputEnabled = false;
+      let inputEnabled = true;
       let introDone = false;
-      const SEG_DURS = [1900, 750, 500, 3450]; // ms for 0->1, 1->2, 2->3, 3->4
+      const SEG_DURS = [1650, 720, 520, 2800]; // ms for 0->1, 1->2, 2->3, 3->4
+      const STEP_COOLDOWN = 420;
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       function render(p) {
@@ -1314,9 +1315,11 @@
       }
 
       function tick(now) {
-        const t = clamp((now - animStart) / animDur);
-        render(lerp(animFrom, animTo, t));
-        if (t < 1) {
+        const rawT = clamp((now - animStart) / animDur);
+        // Subtle sine-blended smoothing on top of per-segment easing for ultra-fluid 60/120fps motion
+        const smoothT = rawT - 0.04 * Math.sin(2 * Math.PI * rawT);
+        render(lerp(animFrom, animTo, clamp(smoothT)));
+        if (rawT < 1) {
           animRaf = requestAnimationFrame(tick);
         } else {
           isPlaying = false;
@@ -1328,7 +1331,7 @@
       function tryFlushQueue(now) {
         if (!queuedDir) return;
         const elapsed = now - lastStepStart;
-        if (elapsed >= 1100) {
+        if (elapsed >= STEP_COOLDOWN) {
           const dir = queuedDir;
           queuedDir = 0;
           startStep(dir);
@@ -1337,13 +1340,14 @@
             if (!isPlaying && queuedDir) {
               tryFlushQueue(performance.now());
             }
-          }, 1100 - elapsed + 10);
+          }, STEP_COOLDOWN - elapsed + 10);
         }
       }
 
       function requestStep(dir) {
         if (!inputEnabled) return;
         if (dir === 0) return;
+        if (!introDone) commitIntroFinal();
 
         if (isEmbed && window.parent && window.parent !== window) {
           if ((pos <= 0 && dir < 0) || (pos >= 4 && dir > 0)) {
@@ -1353,7 +1357,7 @@
         }
 
         const now = performance.now();
-        if (isPlaying || now - lastStepStart < 1100) {
+        if (isPlaying || now - lastStepStart < STEP_COOLDOWN) {
           queuedDir = dir > 0 ? 1 : -1;
           return;
         }
@@ -1398,13 +1402,16 @@
         { passive: false }
       );
 
-      // Touch input
+      // Touch input (auto-activates immediately while scrolling/swiping on mobile)
       let touchStartY = 0;
+      let touchStepFired = false;
+
       window.addEventListener(
         'touchstart',
         (e) => {
           if (e.touches.length === 1) {
             touchStartY = e.touches[0].clientY;
+            touchStepFired = false;
           }
         },
         { passive: true }
@@ -1414,6 +1421,13 @@
         'touchmove',
         (e) => {
           e.preventDefault();
+          if (e.touches.length === 1 && !touchStepFired) {
+            const dy = touchStartY - e.touches[0].clientY;
+            if (Math.abs(dy) > 20) {
+              touchStepFired = true;
+              requestStep(dy > 0 ? 1 : -1);
+            }
+          }
         },
         { passive: false }
       );
@@ -1421,12 +1435,13 @@
       window.addEventListener(
         'touchend',
         (e) => {
-          if (e.changedTouches.length === 1) {
+          if (!touchStepFired && e.changedTouches.length === 1) {
             const dy = touchStartY - e.changedTouches[0].clientY;
-            if (Math.abs(dy) > 40) {
+            if (Math.abs(dy) > 16) {
               requestStep(dy > 0 ? 1 : -1);
             }
           }
+          touchStepFired = false;
         },
         { passive: true }
       );
