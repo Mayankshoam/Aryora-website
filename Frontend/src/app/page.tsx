@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
   Award,
@@ -23,7 +24,6 @@ import SapphireJourneyHero from "@/components/SapphireJourneyHero";
 import TrustStrip from "@/components/TrustStrip";
 import CategorySection from "@/components/CategorySection";
 import ProductCard from "@/components/ProductCard";
-import BubbleMenu from "@/components/BubbleMenu";
 import Masonry, { MasonryItem } from "@/components/Masonry";
 import InstagramIcon from "@/components/InstagramIcon";
 import { getAllProducts, getBestsellers, getNewArrivals, getSiteConfig, Product } from "@/lib/data";
@@ -126,114 +126,94 @@ export default function HomePage() {
       {/* 3. CATEGORY STRIP ("Your favorites, by category.") */}
       <CategorySection />
 
-      {/* 4. CURATED SHOWCASE (Bestsellers & New Arrivals with React Bits BubbleMenu) */}
-      <section className="max-w-content mx-auto px-4 md:px-8 space-y-8 relative ayor-bubble-showcase">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DDD8D0] pb-4">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.22em] font-semibold text-[#C09981]">
+      {/* 4. CURATED SHOWCASE (Minimalist Aesthetic & Smooth Animations) */}
+      <section className="max-w-content mx-auto px-4 md:px-8 space-y-8 relative">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DDD8D0] pb-4"
+        >
+          <div className="space-y-1">
+            <p className="text-[10px] uppercase tracking-[0.26em] font-semibold text-[#C09981]">
               Curated Masterpieces
             </p>
-            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-light">
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink font-light tracking-[-0.01em]">
               Iconic Designs For Modern Royalty
             </h2>
           </div>
 
-          {/* Bubble Pill Selector + React Bits BubbleMenu */}
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setActiveTab("bestsellers")}
-              className={`px-5 py-2.5 rounded-full text-xs uppercase tracking-wider font-medium shadow-sm transition-all duration-300 hover:scale-105 active:scale-95 -rotate-2 cursor-pointer ${
-                activeTab === "bestsellers"
-                  ? "bg-[#0E382B] text-white shadow-md"
-                  : "bg-white border border-[#DDD8D0] text-[#1A1A1A] hover:bg-[#F5F0EA]"
-              }`}
-            >
-              Bestsellers
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("new")}
-              className={`px-5 py-2.5 rounded-full text-xs uppercase tracking-wider font-medium shadow-sm transition-all duration-300 hover:scale-105 active:scale-95 rotate-2 cursor-pointer ${
-                activeTab === "new"
-                  ? "bg-[#0E382B] text-white shadow-md"
-                  : "bg-white border border-[#DDD8D0] text-[#1A1A1A] hover:bg-[#F5F0EA]"
-              }`}
-            >
-              New Arrivals
-            </button>
+          {/* Minimalist Editorial Underline Tabs */}
+          <div className="flex items-center gap-6 sm:gap-8">
+            {(
+              [
+                { id: "bestsellers", label: "Bestsellers" },
+                { id: "new", label: "New Arrivals" },
+              ] as const
+            ).map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative pb-2 text-[11px] uppercase tracking-[0.22em] font-medium transition-colors duration-300 cursor-pointer ${
+                    isActive ? "text-[#1A1A1A]" : "text-[#7B7B7B] hover:text-[#1A1A1A]"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="curatedTabUnderline"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute left-0 right-0 -bottom-[1px] h-[1.5px] bg-[#1A1A1A]"
+                    />
+                  )}
+                </button>
+              );
+            })}
 
-            <BubbleMenu
-              logo={<span className="font-serif text-xs uppercase tracking-[0.18em] text-[#1A1A1A] px-1">Explore</span>}
-              menuAriaLabel="Toggle curated collections bubble menu"
-              menuBg="#FFFFFF"
-              menuContentColor="#1A1A1A"
-              useFixedPosition={false}
-              animationEase="back.out(1.5)"
-              animationDuration={0.48}
-              staggerDelay={0.09}
-              items={[
-                {
-                  label: "bestsellers",
-                  ariaLabel: "Show Bestsellers",
-                  rotation: -7,
-                  onClick: () => setActiveTab("bestsellers"),
-                  hoverStyles: { bgColor: "#0E382B", textColor: "#FFFFFF" },
-                },
-                {
-                  label: "new arrivals",
-                  ariaLabel: "Show New Arrivals",
-                  rotation: 6,
-                  onClick: () => setActiveTab("new"),
-                  hoverStyles: { bgColor: "#C09981", textColor: "#FFFFFF" },
-                },
-                {
-                  label: "solitaires",
-                  href: "/shop?category=Solitaires",
-                  ariaLabel: "Shop Solitaires",
-                  rotation: -5,
-                  hoverStyles: { bgColor: "#1A1A1A", textColor: "#FFFFFF" },
-                },
-                {
-                  label: "bridal",
-                  href: "/bridal",
-                  ariaLabel: "Bridal Suites",
-                  rotation: 7,
-                  hoverStyles: { bgColor: "#8E5B42", textColor: "#FFFFFF" },
-                },
-                {
-                  label: "all creations",
-                  href: "/shop",
-                  ariaLabel: "Explore All Creations",
-                  rotation: -6,
-                  hoverStyles: { bgColor: "#108474", textColor: "#FFFFFF" },
-                },
-              ]}
-            />
+            <Link
+              href="/shop"
+              className="hidden md:inline-flex items-center gap-1.5 pb-2 text-[11px] uppercase tracking-[0.22em] font-medium text-[#8E5B42] hover:text-[#1A1A1A] transition-colors"
+            >
+              <span>View All</span>
+              <ArrowRight size={12} />
+            </Link>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Interactive Masonry Gallery (React Bits Masonry) */}
-        <div className="w-full pt-2">
-          <Masonry
-            key={`${activeTab}-${masonryCols}`}
-            items={masonryItems}
-            columns={masonryCols}
-            gap={18}
-            radius={16}
-            animateFrom="bottom"
-            stagger={0.05}
-            duration={0.6}
-            bounce={0.14}
-            blurToFocus={true}
-            revealOnScroll={true}
-            hoverEffect="zoom"
-            focusOnHover={true}
-            captions="hover"
-            lightbox={true}
-            draggable={true}
-          />
-        </div>
+        {/* Interactive Masonry Gallery with Smooth Tab Transition */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full pt-2"
+          >
+            <Masonry
+              key={`${activeTab}-${masonryCols}`}
+              items={masonryItems}
+              columns={masonryCols}
+              gap={18}
+              radius={14}
+              animateFrom="bottom"
+              stagger={0.05}
+              duration={0.6}
+              bounce={0.14}
+              blurToFocus={true}
+              revealOnScroll={true}
+              hoverEffect="zoom"
+              focusOnHover={true}
+              captions="hover"
+              lightbox={true}
+              draggable={true}
+            />
+          </motion.div>
+        </AnimatePresence>
 
         <div className="text-center pt-4">
           <Link
