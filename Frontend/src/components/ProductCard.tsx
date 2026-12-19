@@ -3,10 +3,14 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Heart, Sparkles, Check, ShoppingBag, Clock } from "lucide-react";
+import { Heart, ShoppingBag, Clock } from "lucide-react";
 import { Product, formatPriceINR } from "@/lib/data";
 import { useAryoraStore } from "@/lib/store";
-import { calculateDynamicPrice, getDailyMetalRates } from "@/lib/metalRates";
+import {
+  calculateDynamicPrice,
+  DEFAULT_METAL_RATES,
+  getDailyMetalRates,
+} from "@/lib/metalRates";
 import { getActiveCustomer, toggleCustomerWishlist } from "@/lib/customerStore";
 
 interface ProductCardProps {
@@ -37,13 +41,19 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
     isAntiTarnish ? "Anti-Tarnish PVD" : product.metal || "925 Sterling Silver"
   );
   const [isHovered, setIsHovered] = useState(false);
-  const [dynamicPrice, setDynamicPrice] = useState<number>(product.price);
+  const [mounted, setMounted] = useState(false);
+  // Compute initial price deterministically from DEFAULT_METAL_RATES so SSR and client match (no hydration flip)
+  const [dynamicPrice, setDynamicPrice] = useState<number>(() =>
+    isAntiTarnish
+      ? product.price
+      : calculateDynamicPrice(product, DEFAULT_METAL_RATES).finalPrice
+  );
   const { toggleWishlist, isInWishlist, addToCart } = useAryoraStore();
 
-  const wishlisted = isInWishlist(product.slug);
+  const wishlisted = mounted ? isInWishlist(product.slug) : false;
 
-  // Recalculate dynamic price for fine jewellery, BUT Anti-Tarnish items NEVER use gold rate formula!
   useEffect(() => {
+    setMounted(true);
     if (isAntiTarnish) {
       setDynamicPrice(product.price);
       return;
@@ -63,7 +73,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
     return () => window.removeEventListener("ayor_metal_rates_updated", handleRatesUpdate);
   }, [product, isAntiTarnish]);
 
-  const primaryImage = product.images?.[0] || "/products/ring-01-a.svg";
+  const primaryImage = product.images?.[0] || "/products/ring-01-a.jpg";
   const hoverImage = product.images?.[1] || primaryImage;
 
   const isComingSoon = Boolean(product.isComingSoon);
@@ -123,25 +133,33 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
           ) : null}
         </div>
 
-        {/* Wishlist Button */}
+        {/* Wishlist Button — works for both guests and signed-in customers */}
         <button
           type="button"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            const customer = getActiveCustomer();
-            if (!customer) {
-              if (typeof window !== "undefined") {
-                localStorage.setItem("ayor_pending_wishlist_slug", product.slug);
-                window.dispatchEvent(new Event("ayor_replay_welcome"));
-              }
-              return;
-            }
+            const nextLiked = !wishlisted;
             toggleWishlist(product.slug);
-            toggleCustomerWishlist(customer.customerId, product.slug);
+            const customer = getActiveCustomer();
+            if (customer) {
+              toggleCustomerWishlist(customer.customerId, product.slug);
+            }
+            if (typeof window !== "undefined") {
+              fetch("/api/analytics/insights", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  eventType: nextLiked ? "product_like" : "product_unlike",
+                  productSlug: product.slug,
+                  productName: product.name,
+                  category: product.category,
+                }),
+              }).catch(() => null);
+            }
           }}
           aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-          className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all z-10 ${
+          className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981] ${
             wishlisted
               ? "bg-[#C09981] text-white shadow-sm"
               : "bg-white/90 text-[#4A4A4A] hover:text-[#111111] hover:bg-white shadow-2xs"
@@ -182,7 +200,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
       </div>
 
       {/* 2. Product Details */}
-      <div className="p-4 flex flex-col flex-1 justify-between space-y-2.5">
+      <div className="p-4 flex flex-col flex-1 justify-between space-y-2.5 select-none">
         <div className="space-y-1.5">
           {/* Metal Swatches or Anti-Tarnish Badge */}
           {isAntiTarnish ? (
