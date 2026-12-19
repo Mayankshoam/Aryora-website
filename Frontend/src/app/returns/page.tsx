@@ -1,20 +1,16 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
 import {
   RotateCcw,
-  ShieldCheck,
-  Truck,
   Video,
   Clock,
   AlertTriangle,
-  CheckCircle2,
   PackageCheck,
-  FileText,
 } from "lucide-react";
+import { POLICY_CONFIG, SITE_CONFIG, getWhatsAppUrl } from "@/lib/config/site";
 
 export const metadata = {
-  title: "Silver Return, Refund & Exchange Policy",
-  description:
-    "Official 7-day return, refund and exchange policy for AYOR 925 Sterling Silver Jewellery.",
+  title: `${POLICY_CONFIG.returnFullTitle}`,
+  description: `Official ${POLICY_CONFIG.returnWindowDays}-day exchange and full-value moneyback policy for AYOR Fine Jewellery.`,
 };
 
 export default function ReturnsPage() {
@@ -39,13 +35,13 @@ export default function ReturnsPage() {
         {[
           {
             icon: Clock,
-            title: "24–48h Dispatch",
+            title: POLICY_CONFIG.dispatchWindow,
             desc: "Rigorous quality check & secure packaging within 24 to 48 hours.",
           },
           {
             icon: RotateCcw,
-            title: "7-Day Easy Return",
-            desc: "7-day return window for unworn, unused items with tags intact.",
+            title: POLICY_CONFIG.returnShortTitle,
+            desc: `${POLICY_CONFIG.returnWindowDays}-day full-value moneyback or exchange for unworn, unused items with tags intact.`,
           },
           {
             icon: Video,
@@ -54,8 +50,8 @@ export default function ReturnsPage() {
           },
           {
             icon: PackageCheck,
-            title: "48h Fast Refund",
-            desc: "Refund initiated within 48 hours of warehouse inspection.",
+            title: POLICY_CONFIG.refundInitiationWindow,
+            desc: "Full-value refund or exchange initiated within 48 hours of warehouse inspection.",
           },
         ].map((item) => {
           const Icon = item.icon;
@@ -125,11 +121,13 @@ export default function ReturnsPage() {
         <div className="space-y-3 pt-6">
           <h2 className="font-serif text-xl sm:text-2xl text-[#111111] font-medium flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-[#0E382B] text-white text-xs flex items-center justify-center">3</span>
-            <span>Return & Replacement Policy (7-Day Window)</span>
+            <span>{POLICY_CONFIG.returnFullTitle}</span>
           </h2>
           <div className="text-xs sm:text-sm text-[#555555] space-y-2 leading-relaxed">
             <p>
-              We want you to love your AYOR pieces. We offer a <strong>7-Day Return Policy</strong> from the date of physical delivery for unused, unworn items.
+              We want you to love your AYOR pieces. We offer a{" "}
+              <strong>{POLICY_CONFIG.returnWindowDays}-Day Exchange &amp; Full-Value Moneyback Policy</strong>{" "}
+              from the date of physical delivery for unused, unworn items—with zero deductions on full-value returns and exchanges.
             </p>
             <ul className="list-disc pl-5 space-y-1">
               <li>
@@ -191,7 +189,7 @@ export default function ReturnsPage() {
         </div>
         <div className="flex items-center gap-3">
           <a
-            href="https://wa.me/918808828646?text=Hello%20AYOR,%20I%20need%20assistance%20with%20returns%20or%20shipping."
+            href={getWhatsAppUrl("Hello AYOR, I need assistance with an exchange, moneyback return, or shipping.")}
             target="_blank"
             rel="noreferrer"
             className="bg-[#0E382B] text-white px-5 py-2.5 rounded-lg font-semibold uppercase tracking-wider hover:bg-[#144636] transition-colors"
@@ -199,7 +197,7 @@ export default function ReturnsPage() {
             WhatsApp Support
           </a>
           <a
-            href="mailto:ayor.legacy@hotmail.com"
+            href={`mailto:${SITE_CONFIG.contactEmail}`}
             className="border border-[#111111] text-[#111111] px-5 py-2.5 rounded-lg font-semibold uppercase tracking-wider hover:bg-[#111111] hover:text-white transition-colors"
           >
             Email Support

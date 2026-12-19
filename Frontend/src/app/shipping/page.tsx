@@ -1,5 +1,6 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { Truck, ShieldCheck, Clock, MapPin, CheckCircle2 } from "lucide-react";
+import { Truck, ShieldCheck, Clock, MapPin } from "lucide-react";
+import { getWhatsAppUrl } from "@/lib/config/site";
 
 export const metadata = {
   title: "Shipping & Delivery Policy",
@@ -71,7 +72,7 @@ export default function ShippingPage() {
           <p className="text-[#666666]">Contact AYOR dispatch support via WhatsApp or email.</p>
         </div>
         <a
-          href="https://wa.me/918808828646?text=Hello%20AYOR,%20I%20have%20a%20query%20about%20my%20order%20shipment."
+          href={getWhatsAppUrl("Hello AYOR, I have a query about my order shipment.")}
           target="_blank"
           rel="noreferrer"
           className="bg-[#0E382B] text-white px-5 py-2.5 rounded-lg font-semibold uppercase tracking-wider hover:bg-[#144636] transition-colors"

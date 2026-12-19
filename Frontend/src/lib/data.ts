@@ -1,5 +1,6 @@
 import productsData from "../../data/products.json";
 import siteData from "../../data/site.json";
+import { SITE_CONFIG, TRUST_STRIP_ITEMS, POLICY_CONFIG } from "./config/site";
 
 export interface Product {
   id: string;
@@ -127,7 +128,24 @@ export function getNewArrivals(limit = 8): Product[] {
 }
 
 export function getSiteConfig(): SiteConfig {
-  return siteData as SiteConfig;
+  const base = siteData as SiteConfig;
+  return {
+    ...base,
+    brand: {
+      ...base.brand,
+      email: SITE_CONFIG.contactEmail,
+      phone: SITE_CONFIG.phoneDisplay,
+      whatsapp: SITE_CONFIG.whatsappDisplay,
+    },
+    trustStrip: TRUST_STRIP_ITEMS.map((item) => ({ ...item })),
+    footerLinks: {
+      ...base.footerLinks,
+      assurance: [
+        { label: POLICY_CONFIG.returnFullTitle, href: "/returns" },
+        ...base.footerLinks.assurance.slice(1),
+      ],
+    },
+  };
 }
 
 /** Formats an amount into Indian Currency notation, e.g. ₹ 68,500 */

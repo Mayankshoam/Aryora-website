@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import Ring3DViewer from "@/components/ring3d/Ring3DViewer";
 import {
@@ -14,7 +14,8 @@ import {
   INDIAN_RING_SIZES,
 } from "@/components/ring3d/types";
 import { useAryoraStore } from "@/lib/store";
-import { Product } from "@/lib/data";
+import { getProductBySlug, Product } from "@/lib/data";
+import { POLICY_CONFIG } from "@/lib/config/site";
 import {
   Sparkles,
   ShoppingBag,
@@ -332,8 +333,68 @@ export default function CustomizePage() {
 
   // Configuration State
   const [ringConfig, setRingConfig] = useState<RingConfig>(DEFAULT_CONFIG);
+  const [inspiredProduct, setInspiredProduct] = useState<Product | null>(null);
   const [engraving, setEngraving] = useState("");
   const [activeStep, setActiveStep] = useState<number>(1); // 1: Setting, 2: Diamond, 3: Metal & Size, 4: Review
+
+  // Pre-select ring configuration when linked from /shop or product Quick View
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const productSlug = sp.get("product");
+    const sourceProd = productSlug ? getProductBySlug(productSlug) : undefined;
+    if (sourceProd) setInspiredProduct(sourceProd);
+
+    const shapeParam = (sp.get("shape") || sourceProd?.shape || "").toLowerCase();
+    const metalParam = (sp.get("metal") || sourceProd?.metal || "").toLowerCase();
+    const karatParam = sp.get("karat") || sourceProd?.purity || "";
+    const rawCarat = parseFloat(sp.get("carat") || String(sourceProd?.carat || ""));
+
+    const validShapes: DiamondShape[] = [
+      "round",
+      "princess",
+      "oval",
+      "emerald",
+      "cushion",
+      "pear",
+      "radiant",
+      "asscher",
+      "marquise",
+    ];
+    const resolvedShape = validShapes.includes(shapeParam as DiamondShape)
+      ? (shapeParam as DiamondShape)
+      : undefined;
+
+    let resolvedMetal: Metal | undefined;
+    if (metalParam.includes("silver")) resolvedMetal = "silver";
+    else if (metalParam.includes("rose")) resolvedMetal = "rose";
+    else if (metalParam.includes("white")) resolvedMetal = "white";
+    else if (metalParam.includes("yellow") || metalParam.includes("gold")) resolvedMetal = "yellow";
+
+    const resolvedKarat: 14 | 18 | undefined = String(karatParam).includes("14")
+      ? 14
+      : String(karatParam).includes("18")
+      ? 18
+      : undefined;
+
+    let resolvedCarat: number | undefined;
+    if (!Number.isNaN(rawCarat) && rawCarat > 0) {
+      const clamped = Math.min(3.0, Math.max(0.5, rawCarat));
+      resolvedCarat = CARAT_STEPS.reduce((prev, curr) =>
+        Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev
+      );
+    }
+
+    if (resolvedShape || resolvedMetal || resolvedKarat || resolvedCarat) {
+      setRingConfig((prev) => ({
+        ...prev,
+        ...(resolvedShape && { shape: resolvedShape }),
+        ...(resolvedMetal && { metal: resolvedMetal }),
+        ...(resolvedKarat && { karat: resolvedKarat }),
+        ...(resolvedCarat && { carat: resolvedCarat }),
+      }));
+    }
+  }, []);
 
   // Modals
   const [isBreakupOpen, setIsBreakupOpen] = useState(false);
@@ -434,7 +495,7 @@ export default function CustomizePage() {
       price: priceBreakup.finalTotal,
       discountPercent: 0,
       stock: 50,
-      images: ["/site/hero-poster.svg"],
+      images: ["/og/ayor-default.png"],
       description: `Bespoke custom solitaire ring configured online: ${ringTitle}. Crafted in ${metalLabel} (${priceBreakup.metalWeight}g). Ring Size: ${ringSizeLabel}${engraving ? `. Inscription: "${engraving}"` : ""}. Includes physical IGI Solitaire Report & BIS Hallmarking Certificate.`,
       tags: ["Custom", "Solitaire", "Bespoke", "Ring Builder", "Lab Grown"],
       isBestseller: false,
@@ -506,9 +567,26 @@ export default function CustomizePage() {
       </header>
 
       {/* 2. Main Workspace Layout: Sticky 3D Studio on Left, Guided Configurator on Right */}
-      <main className="flex-1 max-w-[1520px] w-full mx-auto grid lg:grid-cols-12 min-h-[calc(100vh-62px)]">
+      <div className="flex-1 max-w-[1520px] w-full mx-auto grid lg:grid-cols-12 min-h-[calc(100vh-62px)]">
         {/* Left Column: Viewport-Pinned 3D Studio Canvas */}
         <section className="lg:col-span-7 p-4 sm:p-6 lg:p-8 flex flex-col justify-between lg:sticky lg:top-[62px] lg:h-[calc(100vh-62px)] bg-[#FAF8F5]">
+          {inspiredProduct && (
+            <div className="mb-3 flex items-center justify-between gap-2 bg-white border border-[#C09981]/50 rounded-xl px-3.5 py-2 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <Sparkles size={13} className="text-[#8E5B42] flex-shrink-0" />
+                <span className="text-[#4A4A4A] truncate">
+                  Pre-configured from{" "}
+                  <strong className="text-[#111111]">{inspiredProduct.name}</strong>
+                </span>
+              </div>
+              <Link
+                href={`/product/${inspiredProduct.slug}`}
+                className="text-[11px] font-semibold text-[#8E5B42] hover:underline flex-shrink-0"
+              >
+                View Original
+              </Link>
+            </div>
+          )}
           <div className="w-full flex-1 flex flex-col justify-center items-center">
             <div className="w-full max-w-[700px] relative">
               <Ring3DViewer config={ringConfig} />
@@ -520,7 +598,11 @@ export default function CustomizePage() {
             {/* Quick Live Spec Indicator */}
             <div className="flex items-center justify-between text-xs text-[#555555] bg-white px-3.5 py-2 rounded-xl border border-[#E5E0D8]">
               <span className="font-medium text-[#111111] line-clamp-1">
-                {ringConfig.carat.toFixed(2)}ct {ringConfig.shape.toUpperCase()} · {ringConfig.karat}KT {ringConfig.metal.toUpperCase()} · SIZE {ringConfig.indianSize}
+                {ringConfig.carat.toFixed(2)}ct {ringConfig.shape.toUpperCase()} ·{" "}
+                {ringConfig.metal === "silver"
+                  ? "925 STERLING SILVER"
+                  : `${ringConfig.karat}KT ${ringConfig.metal.toUpperCase()}`}{" "}
+                · SIZE {ringConfig.indianSize}
               </span>
               <span className="text-[#0E382B] font-semibold flex items-center gap-1 shrink-0">
                 <Check size={12} /> Live Precision CAD
@@ -543,7 +625,7 @@ export default function CustomizePage() {
               </div>
               <div className="flex items-center gap-1.5 bg-[#FAF7F2] p-2 rounded-lg border border-[#EBE5DB]">
                 <RotateCw size={14} className="text-[#0E382B] shrink-0" />
-                <span className="font-medium text-[#222222]">Free 30D Resizing</span>
+                <span className="font-medium text-[#222222]">Lifetime Buyback</span>
               </div>
             </div>
           </div>
@@ -606,7 +688,11 @@ export default function CustomizePage() {
                 {ringTitle}
               </h1>
               <p className="text-xs text-[#666666]">
-                IGI Certified Solitaire · {ringConfig.karat}KT Gold · Handcrafted in Lucknow Atelier
+                IGI Certified Solitaire ·{" "}
+                {ringConfig.metal === "silver"
+                  ? "925 Sterling Silver"
+                  : `${ringConfig.karat}KT Gold`}{" "}
+                · Handcrafted in Lucknow Atelier
               </p>
             </div>
 
@@ -1244,7 +1330,7 @@ export default function CustomizePage() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
 
       {/* 3. Notification Toast when Added to Cart */}
       {addedNotice && (
@@ -1397,7 +1483,7 @@ export default function CustomizePage() {
                 Wrap a narrow strip of paper snugly around your finger base. Mark where the paper overlaps and measure the millimeter length on a ruler. Compare with the circumference above.
               </p>
               <p className="text-[10px] text-[#0E382B] font-medium pt-1">
-                ✓ Free ring resizing offered within 30 days of delivery.
+                ✓ {POLICY_CONFIG.returnFullTitle} &amp; Lifetime Exchange applies on standard pieces.
               </p>
             </div>
 

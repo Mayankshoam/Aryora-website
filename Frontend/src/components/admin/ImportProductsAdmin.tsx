@@ -39,7 +39,7 @@ interface ImportSummary {
   failed: number;
 }
 
-export default function ImportProductsAdmin() {
+export default function ImportProductsAdmin({ adminToken = "" }: { adminToken?: string }) {
   const [file, setFile] = useState<File | null>(null);
   const [zipFile, setZipFile] = useState<File | null>(null);
   const [csvContent, setCsvContent] = useState<string>("");
@@ -79,9 +79,15 @@ export default function ImportProductsAdmin() {
     setCommitResult(null);
 
     try {
+      const token =
+        adminToken ||
+        (typeof window !== "undefined" ? sessionStorage.getItem("ayor_admin_token") || "" : "");
       const res = await fetch("/api/admin/products/import", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           csvText: text,
           autoAdjust: adjust,
@@ -111,9 +117,15 @@ export default function ImportProductsAdmin() {
     setLoading(true);
 
     try {
+      const token =
+        adminToken ||
+        (typeof window !== "undefined" ? sessionStorage.getItem("ayor_admin_token") || "" : "");
       const res = await fetch("/api/admin/products/import", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           csvText: csvContent,
           autoAdjust,
@@ -151,9 +163,15 @@ export default function ImportProductsAdmin() {
     setCommitResult(null);
 
     try {
+      const token =
+        adminToken ||
+        (typeof window !== "undefined" ? sessionStorage.getItem("ayor_admin_token") || "" : "");
       const res = await fetch("/api/admin/products/import", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           mode: "prao_direct_sync",
           autoAdjust: true,

@@ -18,7 +18,7 @@ import {
   Gem,
 } from "lucide-react";
 import { useAryoraStore } from "@/lib/store";
-import { getSiteConfig } from "@/lib/data";
+import { SITE_CONFIG } from "@/lib/config/site";
 
 const CATEGORIES_MENU = [
   {
@@ -68,14 +68,12 @@ const MORE_MENU = [
   { label: "The World of Lab Diamonds", href: "/world-of-lgd", desc: "Chemical, physical & optical equivalence" },
   { label: "Ethical & Sustainable Craft", href: "/sustainability", desc: "Zero earth mining & solar brilliance" },
   { label: "Ring Size & Fitting Guide", href: "/size-guide", desc: "Accurate Indian standard measurements" },
-  { label: "Client FAQ & Dossiers", href: "/faq", desc: "IGI certification, buyback & warranties" },
-  { label: "Contact Customer Support", href: "/contact", desc: "+91 8808828646 · Call & WhatsApp Help" },
-  { label: "🔒 Master Admin Console", href: "/admin", desc: "Daily metal rates, auto-pricing & product editor" },
+  { label: "Client FAQ & Dossiers", href: "/faq", desc: "IGI certification, 7-day exchange & buyback" },
+  { label: "Contact Customer Support", href: "/contact", desc: `${SITE_CONFIG.phoneDisplay} · Call & WhatsApp Help` },
 ];
 
 export default function Header() {
   const pathname = usePathname();
-  const siteConfig = getSiteConfig();
   const {
     getCartCount,
     wishlist,
@@ -84,10 +82,15 @@ export default function Header() {
     openStoreLocator,
   } = useAryoraStore();
 
+  const [mounted, setMounted] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<"categories" | "more" | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Close menus on route change
   useEffect(() => {
@@ -115,8 +118,8 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const cartCount = getCartCount();
-  const wishlistCount = wishlist.length;
+  const cartCount = mounted ? getCartCount() : 0;
+  const wishlistCount = mounted ? wishlist.length : 0;
 
   return (
     <>
@@ -315,10 +318,10 @@ export default function Header() {
                 <Image
                   src="/site/ayor-logo.svg"
                   alt="AYOR Fine Jewellery"
-                  width={144}
-                  height={42}
+                  fill
+                  sizes="144px"
                   priority
-                  className="w-full h-full object-contain group-hover:opacity-85 transition-opacity"
+                  className="object-contain group-hover:opacity-85 transition-opacity"
                 />
               </div>
               <span className="text-[7.5px] md:text-[8.5px] uppercase tracking-[0.34em] text-[#B89B77] font-semibold block pt-1 leading-none">
@@ -328,15 +331,15 @@ export default function Header() {
           </div>
 
           {/* RIGHT: Search, Store/Boutique, Account, Wishlist, Cart */}
-          <div className="flex items-center space-x-3 sm:space-x-4 text-ink">
+          <div className="flex items-center space-x-1 sm:space-x-3.5 text-ink">
             {/* Search Icon */}
             <button
               type="button"
               onClick={openSearch}
               aria-label="Search jewelry catalog"
-              className="p-2 text-ink hover:text-champagne-accessible transition-colors"
+              className="p-2 text-ink hover:text-champagne-accessible transition-colors rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981] focus-visible:ring-offset-2"
             >
-              <Search size={19} strokeWidth={1.5} />
+              <Search size={19} strokeWidth={1.5} aria-hidden="true" />
             </button>
 
             {/* Store / Boutique Locator Icon */}
@@ -345,29 +348,32 @@ export default function Header() {
               onClick={openStoreLocator}
               aria-label="Find Ayor Lucknow Boutique"
               title="Lucknow Boutique Studio"
-              className="p-2 text-ink hover:text-champagne-accessible transition-colors hidden sm:inline-flex"
+              className="p-2 text-ink hover:text-champagne-accessible transition-colors hidden sm:inline-flex rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981] focus-visible:ring-offset-2"
             >
-              <MapPin size={19} strokeWidth={1.5} />
+              <MapPin size={19} strokeWidth={1.5} aria-hidden="true" />
             </button>
 
             {/* User Account Icon */}
             <Link
               href="/account"
               aria-label="User Account"
-              className="p-2 text-ink hover:text-champagne-accessible transition-colors hidden sm:inline-flex"
+              className="p-2 text-ink hover:text-champagne-accessible transition-colors inline-flex rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981] focus-visible:ring-offset-2"
             >
-              <User size={19} strokeWidth={1.5} />
+              <User size={19} strokeWidth={1.5} aria-hidden="true" />
             </Link>
 
             {/* Wishlist Icon with Badge */}
             <Link
               href="/wishlist"
               aria-label={`Wishlist with ${wishlistCount} items`}
-              className="p-2 text-ink hover:text-champagne-accessible transition-colors relative"
+              className="p-2 text-ink hover:text-champagne-accessible transition-colors relative inline-flex rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981] focus-visible:ring-offset-2"
             >
-              <Heart size={19} strokeWidth={1.5} />
+              <Heart size={19} strokeWidth={1.5} aria-hidden="true" />
               {wishlistCount > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 bg-[#B93826] text-ivory text-[9px] font-bold rounded-full flex items-center justify-center leading-none">
+                <span
+                  data-testid="wishlist-badge"
+                  className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 bg-[#B93826] text-ivory text-[9px] font-bold rounded-full flex items-center justify-center leading-none"
+                >
                   {wishlistCount}
                 </span>
               )}
@@ -378,11 +384,11 @@ export default function Header() {
               type="button"
               onClick={openCart}
               aria-label={`Shopping bag with ${cartCount} items`}
-              className="p-2 text-ink hover:text-champagne-accessible transition-colors relative"
+              className="p-2 text-ink hover:text-champagne-accessible transition-colors relative inline-flex rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981] focus-visible:ring-offset-2"
             >
-              <ShoppingBag size={19} strokeWidth={1.5} />
+              <ShoppingBag size={19} strokeWidth={1.5} aria-hidden="true" />
               {cartCount > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 bg-[#C09981] text-white text-[9px] font-bold rounded-full flex items-center justify-center leading-none shadow-sm">
+                <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 bg-[#C09981] text-white text-[9px] font-bold rounded-full flex items-center justify-center leading-none shadow-sm">
                   {cartCount}
                 </span>
               )}
@@ -411,9 +417,9 @@ export default function Header() {
                   <Image
                     src="/site/ayor-logo.svg"
                     alt="AYOR Logo"
-                    width={100}
-                    height={30}
-                    className="w-full h-full object-contain"
+                    fill
+                    sizes="96px"
+                    className="object-contain"
                   />
                 </div>
                 <span className="text-[7px] uppercase tracking-[0.3em] text-[#B89B77] font-semibold pt-0.5">
@@ -479,26 +485,33 @@ export default function Header() {
                   The World of LGD
                 </Link>
                 <Link
+                  href="/account"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-[#111111] font-semibold text-sm"
+                >
+                  My Account &amp; Orders
+                </Link>
+                <Link
+                  href="/wishlist"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-[#111111] font-semibold text-sm"
+                >
+                  Saved Wishlist ({wishlistCount})
+                </Link>
+                <Link
                   href="/about"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block text-ink-muted hover:text-ink"
                 >
                   About Ayor
                 </Link>
-                <Link
-                  href="/admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block text-[#0E382B] font-semibold text-xs pt-1"
-                >
-                  🔒 Master Admin Console
-                </Link>
               </div>
             </div>
 
             <div className="pt-6 border-t border-border-subtle text-xs text-ink-muted space-y-1">
-              <p className="font-semibold text-ink">Customer Care & Support</p>
-              <p>+91 8808828646</p>
-              <p>ayor.legacy@hotmail.com</p>
+              <p className="font-semibold text-ink">Customer Care &amp; Support</p>
+              <p>{SITE_CONFIG.phoneDisplay}</p>
+              <p>{SITE_CONFIG.contactEmail}</p>
             </div>
           </div>
         </div>

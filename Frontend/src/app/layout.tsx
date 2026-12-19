@@ -10,6 +10,8 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import AntiScrapeFirewall from "@/components/AntiScrapeFirewall";
 import NamasteWelcome from "@/components/NamasteWelcome";
 import AntiTarnishPromoPopup from "@/components/AntiTarnishPromoPopup";
+import SiteInsightsTracker from "@/components/SiteInsightsTracker";
+import { SITE_CONFIG, SITE_URL, getAbsoluteUrl } from "@/lib/config/site";
 
 export const viewport: Viewport = {
   themeColor: "#FDFBF9",
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
   },
   description:
     "Ayor is a Lucknow-based fine jewellery brand crafting IGI-certified lab-grown diamond, 18K gold and 92.5 silver pieces for modern India. Light. Legacy. You.",
-  metadataBase: new URL("https://aryora-website-d3sv.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   alternates: {
     canonical: "/",
   },
@@ -37,22 +39,23 @@ export const metadata: Metadata = {
     "92.5 sterling silver diamond jewellery",
     "Ayor legacy",
   ],
-  authors: [{ name: "Ayor Fine Jewellery" }],
-  creator: "Ayor",
-  publisher: "Ayor",
+  authors: [{ name: SITE_CONFIG.brandLegalName }],
+  creator: SITE_CONFIG.brandName,
+  publisher: SITE_CONFIG.brandName,
   openGraph: {
     title: "Ayor — Light. Legacy. You.",
     description:
       "IGI-certified lab-grown diamonds, 18K gold and 92.5 silver jewellery crafted for modern India.",
-    url: "https://aryora-website-d3sv.vercel.app",
-    siteName: "Ayor",
+    url: SITE_URL,
+    siteName: SITE_CONFIG.brandName,
     locale: "en_IN",
     type: "website",
     images: [
       {
-        url: "/site/hero-poster.svg",
+        url: SITE_CONFIG.defaultOgImage,
         width: 1200,
         height: 630,
+        type: "image/jpeg",
         alt: "Ayor Fine Jewellery Collection",
       },
     ],
@@ -62,7 +65,7 @@ export const metadata: Metadata = {
     title: "Ayor — Light. Legacy. You.",
     description:
       "IGI-certified lab-grown diamond & fine gold jewellery for modern India.",
-    images: ["/site/hero-poster.svg"],
+    images: [SITE_CONFIG.defaultOgImage],
   },
   icons: {
     icon: "/site/brand-emblem.svg",
@@ -90,20 +93,20 @@ export default function RootLayout({
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "JewelryStore",
-    name: "Ayor",
-    url: "https://aryora-website-d3sv.vercel.app",
-    logo: "https://aryora-website-d3sv.vercel.app/site/ayor-logo.svg",
+    name: SITE_CONFIG.brandName,
+    url: SITE_URL,
+    logo: getAbsoluteUrl("/site/ayor-logo.png"),
     description:
       "Lucknow-based fine jewellery house crafting IGI-certified lab-grown diamond, 18K gold and 92.5 silver pieces.",
-    telephone: "+91-8808828646",
-    email: "ayor.legacy@hotmail.com",
+    telephone: SITE_CONFIG.phoneDisplay,
+    email: SITE_CONFIG.contactEmail,
     address: {
       "@type": "PostalAddress",
       addressLocality: "Lucknow",
       addressRegion: "Uttar Pradesh",
       addressCountry: "IN",
     },
-    sameAs: ["https://instagram.com/ayorjewellery"],
+    sameAs: [SITE_CONFIG.instagramUrl],
     priceRange: "₹₹₹",
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
@@ -158,6 +161,7 @@ export default function RootLayout({
         <StoreLocatorModal />
         <WhatsAppButton />
         <AntiScrapeFirewall />
+        <SiteInsightsTracker />
         <NamasteWelcome />
         <AntiTarnishPromoPopup />
       </body>

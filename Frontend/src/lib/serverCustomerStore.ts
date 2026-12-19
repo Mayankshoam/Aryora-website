@@ -116,7 +116,7 @@ function ensureSeeded() {
       paymentStatus: "Paid / Confirmed",
       terms: [
         "100% BIS Hallmarked and IGI certified.",
-        "Complimentary 15-day resizing.",
+        "7-day exchange & full-value moneyback policy.",
         "Lucknow jurisdiction only.",
       ],
     },

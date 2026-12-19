@@ -86,19 +86,37 @@ export default function AntiTarnishPromoPopup() {
     }
   }, [pathname, isOpen, config, trackEvent]);
 
-  // 1. Initial 5-Second Timer Trigger
+  // 1. Initial 5-Second Timer Trigger — wait until NamasteWelcome has been greeted/closed so popups never stack
   useEffect(() => {
-    const timer = setTimeout(() => {
-      checkAndOpen();
-    }, POPUP_RULES.INITIAL_DELAY_MS);
+    if (typeof window === "undefined") return;
 
-    return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const schedulePopup = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        checkAndOpen();
+      }, POPUP_RULES.INITIAL_DELAY_MS);
+    };
+
+    const welcomeSeen = sessionStorage.getItem("ayor_welcome_greeted") === "true";
+    if (welcomeSeen) {
+      schedulePopup();
+    } else {
+      window.addEventListener("ayor_welcome_closed", schedulePopup, { once: true });
+    }
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener("ayor_welcome_closed", schedulePopup);
+    };
   }, [checkAndOpen]);
 
-  // 2. Desktop Exit-Intent Trigger
+  // 2. Desktop Exit-Intent Trigger (only if welcome modal is not active)
   useEffect(() => {
     const handleMouseLeave = (e: MouseEvent) => {
-      // Trigger when cursor leaves through the top of the browser window
+      if (typeof window !== "undefined" && sessionStorage.getItem("ayor_welcome_greeted") !== "true") {
+        return;
+      }
       if (e.clientY <= 0) {
         checkAndOpen();
       }
@@ -175,12 +193,17 @@ export default function AntiTarnishPromoPopup() {
           </div>
 
           {/* Floating Jewelry Graphic */}
-          <div className="relative w-28 h-28 sm:w-36 sm:h-36 flex-shrink-0">
+          <div className="relative w-28 h-28 sm:w-36 sm:h-36 flex-shrink-0 rounded-xl overflow-hidden border border-white/20 bg-white/10">
             <Image
-              src={config.imageUrl || "/site/cat-bracelets.svg"}
+              src={
+                config.imageUrl && !config.imageUrl.endsWith(".svg")
+                  ? config.imageUrl
+                  : "/site/cat-bracelets.jpg"
+              }
               alt="Anti-Tarnish Jewellery"
               fill
-              className="object-contain drop-shadow-lg"
+              sizes="144px"
+              className="object-cover drop-shadow-lg"
             />
           </div>
         </div>

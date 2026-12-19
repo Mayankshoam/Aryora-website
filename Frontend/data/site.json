@@ -24,30 +24,30 @@
     },
     "videoDesktop": "/videos/hero-desktop.mp4",
     "videoMobile": "/videos/hero-mobile.mp4",
-    "poster": "/site/hero-poster.svg"
+    "poster": "/og/ayor-default.jpg"
   },
   "trustStrip": [
     {
-      "title": "15 Days Easy Return",
-      "desc": "30-day complimentary ring resizing",
-      "badge": "15 Days",
-      "icon": "RotateCcw"
-    },
-    {
-      "title": "IGI Certified Diamonds",
-      "desc": "Microscopic laser-inscribed dossier",
+      "title": "100% IGI Certified",
+      "desc": "Laser-inscribed independent dossier with every diamond",
       "badge": "100% IGI",
       "icon": "Award"
     },
     {
+      "title": "7-Day Exchange & Moneyback",
+      "desc": "100% full-value moneyback or exchange within 7 days of delivery",
+      "badge": "7 Days",
+      "icon": "RotateCcw"
+    },
+    {
       "title": "Lifetime Exchange & Buyback",
-      "desc": "Guaranteed 100% diamond exchange value",
-      "badge": "Lifetime",
+      "desc": "Guaranteed full-value exchange & buyback policy",
+      "badge": "Full Value",
       "icon": "ShieldCheck"
     },
     {
-      "title": "Hallmarked Gold",
-      "desc": "Govt of India BIS 750 (18K) HUID",
+      "title": "Hallmarked 18K & 925",
+      "desc": "BIS 750 HUID gold & certified 925 sterling silver",
       "badge": "BIS 750",
       "icon": "CheckCircle"
     }
@@ -189,7 +189,7 @@
     ],
     "assurance": [
       {
-        "label": "15-Day Easy Returns & Buyback",
+        "label": "7-Day Exchange & Full-Value Moneyback",
         "href": "/returns"
       },
       {

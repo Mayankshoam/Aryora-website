@@ -178,7 +178,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <RotateCcw size={15} className="text-champagne-accessible flex-shrink-0" />
-                  <span>7-Day Hassle-Free Returns & 30-Day Free Resizing</span>
+                  <span>7-Day Exchange &amp; Full-Value Moneyback Policy</span>
                 </div>
               </div>
             </div>

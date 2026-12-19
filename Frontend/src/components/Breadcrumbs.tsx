@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { SITE_URL, getAbsoluteUrl } from "@/lib/config/site";
 
 export interface BreadcrumbItem {
   label: string;
@@ -15,15 +16,13 @@ export default function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://aryora-website-d3sv.vercel.app",
+        item: SITE_URL,
       },
       ...items.map((item, index) => ({
         "@type": "ListItem",
         position: index + 2,
         name: item.label,
-        item: item.href
-          ? `https://aryora-website-d3sv.vercel.app${item.href}`
-          : undefined,
+        item: item.href ? getAbsoluteUrl(item.href) : undefined,
       })),
     ],
   };
@@ -35,7 +34,7 @@ export default function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <nav aria-label="Breadcrumb" className="py-4">
-        <ol className="flex items-center space-x-2 text-xs text-ink-subtle">
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-subtle">
           <li>
             <Link
               href="/"
@@ -47,7 +46,7 @@ export default function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
           {items.map((item, index) => {
             const isLast = index === items.length - 1;
             return (
-              <li key={index} className="flex items-center space-x-2">
+              <li key={index} className="flex items-center gap-2 min-w-0">
                 <ChevronRight size={12} strokeWidth={1.5} className="opacity-40" />
                 {item.href && !isLast ? (
                   <Link

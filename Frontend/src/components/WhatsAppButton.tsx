@@ -1,11 +1,18 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+import { SITE_CONFIG, getWhatsAppUrl } from "@/lib/config/site";
+
 export default function WhatsAppButton() {
-  const phoneNumber = "918808828646";
-  const defaultMessage = encodeURIComponent(
+  const pathname = usePathname();
+  const whatsappUrl = getWhatsAppUrl(
     "Hello AYOR team, I would like to enquire about your jewellery collection."
   );
-  const whatsappUrl = `https://wa.me/${phoneNumber}?text=${defaultMessage}`;
+
+  // On /customize, keep floating button slightly lifted on mobile/desktop so it never covers the sticky ADD TO CART bar
+  const positionClass = pathname?.startsWith("/customize")
+    ? "bottom-20 right-4 sm:bottom-24 sm:right-6"
+    : "bottom-5 right-4 sm:bottom-6 sm:right-7";
 
   return (
     <aside aria-label="Customer Support">
@@ -13,10 +20,9 @@ export default function WhatsAppButton() {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp (+91 8808828646)"
-        className="fixed bottom-6 right-5 sm:right-7 z-40 flex items-center gap-2.5 bg-[#25D366] text-white px-4 py-3 rounded-full shadow-[0_6px_25px_rgba(37,211,102,0.45)] hover:bg-[#20ba59] hover:shadow-[0_8px_30px_rgba(37,211,102,0.6)] hover:scale-105 transition-all duration-300 group"
+        aria-label={`Chat on WhatsApp (${SITE_CONFIG.whatsappDisplay})`}
+        className={`fixed ${positionClass} z-30 flex items-center gap-2.5 bg-[#25D366] text-white px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-full shadow-[0_6px_25px_rgba(37,211,102,0.4)] hover:bg-[#20ba59] hover:shadow-[0_8px_30px_rgba(37,211,102,0.55)] hover:scale-105 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E382B] focus-visible:ring-offset-2`}
       >
-        {/* Official WhatsApp Icon */}
         <svg
           className="w-5 h-5 fill-white flex-shrink-0"
           viewBox="0 0 24 24"

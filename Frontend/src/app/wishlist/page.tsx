@@ -385,7 +385,7 @@ export default function WishlistPage() {
           <p className="text-[11px] text-[#666666]">Purity stamped and verified by Govt. of India approved hallmarking centers.</p>
         </div>
         <div className="bg-[#FAF7F2] p-4 rounded-xl border border-[#EBE5DC] space-y-1">
-          <p className="font-semibold text-xs text-[#0E382B]">15-Day Complimentary Resizing</p>
+          <p className="font-semibold text-xs text-[#0E382B]">7-Day Exchange &amp; Full-Value Moneyback</p>
           <p className="text-[11px] text-[#666666]">Complimentary door-to-door insured transit across all Indian pin codes.</p>
         </div>
       </div>

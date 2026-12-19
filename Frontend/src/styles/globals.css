@@ -30,6 +30,7 @@
     background-color: #FDFBF9;
     color: #1A1A1A;
     font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: clip;
   }
 
   body {
@@ -42,6 +43,7 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    overflow-x: clip;
   }
 
   /* Accessible focus ring in Miss Jo signature rose gold */
@@ -234,4 +236,60 @@
 
 .animate-namaste-walk-right {
   animation: namasteWalkRight 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards, gentleSway 4s ease-in-out infinite 1.4s;
+}
+
+/* Storefront image & copy deterrence */
+body.ayor-protected-storefront img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+body.ayor-protected-storefront main {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body.ayor-protected-storefront input,
+body.ayor-protected-storefront textarea,
+body.ayor-protected-storefront select,
+body.ayor-protected-storefront [data-allow-copy="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+@media print {
+  body.ayor-protected-storefront {
+    display: none !important;
+  }
+}
+
+/* Dual-thumb range slider styling */
+.ayor-range-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #0E382B;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+.ayor-range-thumb::-moz-range-thumb {
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #0E382B;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+.ayor-range-thumb:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #C09981;
+  outline-offset: 2px;
 }

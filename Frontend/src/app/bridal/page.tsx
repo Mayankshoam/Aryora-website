@@ -6,6 +6,7 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductCard from "@/components/ProductCard";
 import { getAllProducts, Product } from "@/lib/data";
+import { POLICY_CONFIG, SITE_CONFIG, getWhatsAppUrl } from "@/lib/config/site";
 import {
   ShieldCheck,
   Calendar,
@@ -70,8 +71,8 @@ const BRIDAL_FAQS = [
     a: "Yes. Over 60% of our bespoke bridal patrons consult with us virtually from Delhi, Mumbai, Bengaluru, the Middle East, and the USA. We conduct private video styling sessions with live camera showcases of gemstones, sample pieces, and CAD models.",
   },
   {
-    q: "What is your resizing and lifetime buyback policy on bridal jewellery?",
-    a: "We provide 30-day complimentary ring and choker adjustments. All Ayor fine jewellery is protected by our transparent lifetime buyback and exchange policy based on prevailing market gold valuations and 100% diamond exchange credit.",
+    q: "What is your exchange, moneyback and lifetime buyback policy on bridal jewellery?",
+    a: `Standard unworn bridal pieces carry our ${POLICY_CONFIG.returnFullTitle} (${POLICY_CONFIG.returnSummary}). All Ayor fine jewellery is protected by our transparent lifetime buyback and exchange policy based on prevailing market gold valuations and 100% diamond exchange credit.`,
   },
 ];
 
@@ -111,11 +112,9 @@ export default function BridalPage() {
     }
   };
 
-  const whatsappBridalUrl =
-    "https://wa.me/918808828646?text=" +
-    encodeURIComponent(
-      "Hello AYOR team, I would like to book a private consultation for bridal fine jewellery."
-    );
+  const whatsappBridalUrl = getWhatsAppUrl(
+    "Hello AYOR team, I would like to book a private consultation for bridal fine jewellery."
+  );
 
   // Filter curated bridal products
   const allProducts = getAllProducts();
@@ -595,7 +594,7 @@ export default function BridalPage() {
                   className="w-full flex items-center justify-center gap-2.5 bg-ink text-white hover:bg-[#353535] transition-colors py-3.5 px-4 text-xs uppercase tracking-wider font-semibold shadow-sm"
                 >
                   <MessageCircle size={16} />
-                  <span>Chat on WhatsApp (+91 8808828646)</span>
+                  <span>Chat on WhatsApp ({SITE_CONFIG.whatsappDisplay})</span>
                 </a>
 
                 <div className="p-4 bg-ivory-pure border border-border-subtle space-y-2 text-xs text-ink">
@@ -607,10 +606,10 @@ export default function BridalPage() {
                     Available Monday – Saturday, 10:30 AM to 8:00 PM IST
                   </p>
                   <a
-                    href="tel:+918808828646"
+                    href={SITE_CONFIG.phoneHref}
                     className="text-xs font-medium text-ink hover:underline"
                   >
-                    +91 8808828646
+                    {SITE_CONFIG.phoneDisplay}
                   </a>
                 </div>
 

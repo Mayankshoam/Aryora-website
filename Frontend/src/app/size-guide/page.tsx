@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { Check, Phone, ShieldCheck, Ruler } from "lucide-react";
+import { Phone, Ruler } from "lucide-react";
+import { POLICY_CONFIG, getWhatsAppUrl } from "@/lib/config/site";
 
 const SIZES = [
   { size: 4, mm: 14.01 },
@@ -47,8 +46,8 @@ const TIPS = [
     text: "For rings wider than 4mm, we suggest choosing half to one size larger so the band slides comfortably over the knuckle.",
   },
   {
-    title: "Complimentary Resizing",
-    text: "Every Ayor ring includes one free resizing within 30 days of delivery, giving you total peace of mind.",
+    title: POLICY_CONFIG.returnShortTitle,
+    text: `${POLICY_CONFIG.returnSummary}, giving you complete peace of mind if you need a different size.`,
   },
 ];
 
@@ -92,7 +91,7 @@ export default function RingSizeGuidePage() {
           </p>
           <div className="pt-2">
             <a
-              href="https://wa.me/918808828646?text=Hello%20Ayor%2C%20I%20need%20help%20determining%20my%20ring%20size."
+              href={getWhatsAppUrl("Hello Ayor, I need help determining my ring size.")}
               target="_blank"
               rel="noreferrer"
               className="btn-outline text-xs"

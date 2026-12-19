@@ -60,6 +60,7 @@ export default function AccountPage() {
   const [pincode, setPincode] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
+  const [ageGroup, setAgeGroup] = useState("");
   const [profileMsg, setProfileMsg] = useState("");
   const [profileErr, setProfileErr] = useState("");
 
@@ -90,6 +91,9 @@ export default function AccountPage() {
         setPincode(active.pincode || "");
         setCity(active.city || "");
         setState(active.state || "Uttar Pradesh");
+        if (typeof window !== "undefined") {
+          setAgeGroup(localStorage.getItem("ayor_visitor_age_group") || "");
+        }
         setInvoices(getCustomerInvoices(active.customerId));
         let wallet = getCustomerCoupons(active.mobile);
         if (wallet.length === 0 && active.hasWelcomeDiscount) {
@@ -163,6 +167,18 @@ export default function AccountPage() {
         state,
       });
       setCustomer(updated);
+      if (typeof window !== "undefined") {
+        if (ageGroup) {
+          localStorage.setItem("ayor_visitor_age_group", ageGroup);
+          fetch("/api/analytics/insights", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ eventType: "age_group_set", ageGroup }),
+          }).catch(() => null);
+        } else {
+          localStorage.removeItem("ayor_visitor_age_group");
+        }
+      }
       setProfileMsg("Profile updated successfully!");
       setTimeout(() => setProfileMsg(""), 3500);
     } catch (err: any) {
@@ -640,6 +656,28 @@ export default function AccountPage() {
                         placeholder="Auto-detected"
                         className="w-full px-3.5 py-2.5 text-xs border border-[#DDD8D0] bg-stone-100 rounded-lg text-stone-700"
                       />
+                    </div>
+
+                    <div className="space-y-1 sm:col-span-2">
+                      <label
+                        htmlFor="profile-age-group"
+                        className="block text-xs uppercase tracking-wider font-semibold text-[#111111]"
+                      >
+                        Age Group (Optional)
+                      </label>
+                      <select
+                        id="profile-age-group"
+                        value={ageGroup}
+                        onChange={(e) => setAgeGroup(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-xs border border-[#DDD8D0] bg-[#FAF7F2] rounded-lg text-[#111111] focus:outline-none focus:border-[#0E382B]"
+                      >
+                        <option value="">Prefer not to share</option>
+                        <option value="18-24">18–24 years</option>
+                        <option value="25-34">25–34 years</option>
+                        <option value="35-44">35–44 years</option>
+                        <option value="45-54">45–54 years</option>
+                        <option value="55+">55+ years</option>
+                      </select>
                     </div>
                   </div>
 

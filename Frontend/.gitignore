@@ -18,3 +18,9 @@ yarn-error.log*
 # OS
 .DS_Store
 Thumbs.db
+
+# Runtime local analytics/newsletter files
+data/popup-analytics.json
+data/site-insights.json
+data/newsletter-subscribers.json
+

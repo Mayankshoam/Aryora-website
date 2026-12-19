@@ -3,6 +3,7 @@ import Image from "next/image";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductCard from "@/components/ProductCard";
 import { getAllProducts } from "@/lib/data";
+import { getCategoryOgImage } from "@/lib/config/site";
 
 interface Props {
   params: { slug: string };
@@ -16,21 +17,21 @@ const COLLECTION_META: Record<
     title: "Solitaire Collection",
     subtitle: "Timeless Brilliance",
     desc: "Single-stone lab-grown diamonds cut to supreme mathematical proportions. From classic round brilliants to architectural emerald cuts.",
-    heroImage: "/site/cat-solitaires.svg",
+    heroImage: "/site/cat-solitaires.jpg",
     category: "Solitaires",
   },
   everyday: {
     title: "Everyday Luxury",
     subtitle: "Conscious Daily Radiance",
     desc: "Whisper-light pendants, fluid tennis bracelets, and sleek pavé bands designed to elevate everyday rituals.",
-    heroImage: "/site/cat-bracelets.svg",
+    heroImage: "/site/cat-bracelets.jpg",
     category: "Bracelets",
   },
   bridal: {
     title: "Heritage Bridal",
     subtitle: "Awadhi Royal Collection",
     desc: "Regal chokers, layered diamond necklaces, and bespoke bridal suites paying homage to the Nawabi aesthetic of Lucknow.",
-    heroImage: "/site/cat-bridal.svg",
+    heroImage: "/site/cat-bridal.jpg",
     category: "Bridal",
   },
 };
@@ -40,9 +41,20 @@ export async function generateMetadata({ params }: Props) {
     title: "Curated Collection",
     desc: "Discover Ayor curated fine jewellery.",
   };
+  const ogImage = getCategoryOgImage(params.slug);
   return {
-    title: `${meta.title} | Ayor`,
+    title: meta.title,
     description: meta.desc,
+    alternates: { canonical: `/collections/${params.slug}` },
+    openGraph: {
+      title: `${meta.title} | Ayor`,
+      description: meta.desc,
+      images: [{ url: ogImage, width: 1200, height: 630, type: "image/jpeg", alt: meta.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [ogImage],
+    },
   };
 }
 
@@ -52,7 +64,7 @@ export default function CollectionDetailPage({ params }: Props) {
     title: slug.charAt(0).toUpperCase() + slug.slice(1) + " Collection",
     subtitle: "Curated Edition",
     desc: "Handcrafted lab-grown diamond jewellery by Ayor.",
-    heroImage: "/site/hero-poster.svg",
+    heroImage: "/og/shop-all.jpg",
     category: "Rings",
   };
 

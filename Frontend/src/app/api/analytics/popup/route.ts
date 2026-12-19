@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { verifyAdminToken, extractAdminToken } from "@/lib/adminAuth";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 const ANALYTICS_FILE = path.join(process.cwd(), "data", "popup-analytics.json");
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const rate = checkRateLimit(`popup-analytics:${ip}`, { limit: 60, windowMs: 60 * 1000 });
+  if (!rate.success) {
+    return NextResponse.json({ success: false, error: "Rate limit exceeded." }, { status: 429 });
+  }
+
   try {
     const body = await req.json();
     const { event, timestamp = Date.now(), path: currentPath } = body;
@@ -13,11 +21,8 @@ export async function POST(req: NextRequest) {
       event,
       timestamp,
       path: currentPath,
-      userAgent: req.headers.get("user-agent") || "",
-      ip: req.headers.get("x-forwarded-for") || "127.0.0.1",
     };
 
-    // Read or init analytics
     let logs: any[] = [];
     try {
       if (fs.existsSync(ANALYTICS_FILE)) {
@@ -28,7 +33,6 @@ export async function POST(req: NextRequest) {
     }
 
     logs.push(logEntry);
-    // Keep last 1,000 events
     if (logs.length > 1000) logs = logs.slice(-1000);
 
     try {
@@ -46,7 +50,16 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const token = extractAdminToken(req);
+  const auth = verifyAdminToken(token);
+  if (!auth.authorized) {
+    return NextResponse.json(
+      { success: false, error: auth.error || "Unauthorized admin access." },
+      { status: 403 }
+    );
+  }
+
   try {
     let logs: any[] = [];
     if (fs.existsSync(ANALYTICS_FILE)) {
@@ -63,4 +76,3 @@ export async function GET() {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
 }
-

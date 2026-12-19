@@ -485,7 +485,7 @@ export function createCustomerInvoice(params: {
     paymentStatus: "Paid / Confirmed",
     terms: [
       "All jewellery pieces are guaranteed 100% BIS Hallmarked and IGI certified.",
-      "15-day complimentary ring resizing and tamper-proof insured pan-India transit.",
+      "7-day exchange & full-value moneyback policy and tamper-proof insured pan-India transit.",
       "Subject to Lucknow jurisdiction only.",
     ],
   };

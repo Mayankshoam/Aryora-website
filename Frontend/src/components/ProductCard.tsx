@@ -3,15 +3,38 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Heart, Sparkles, Check, ShoppingBag, Clock } from "lucide-react";
+import {
+  Heart,
+  Sparkles,
+  ShoppingBag,
+  Eye,
+  GitCompareArrows,
+  Truck,
+  Images,
+  Check,
+} from "lucide-react";
 import { Product, formatPriceINR } from "@/lib/data";
 import { useAryoraStore } from "@/lib/store";
-import { calculateDynamicPrice, getDailyMetalRates } from "@/lib/metalRates";
+import {
+  calculateDynamicPrice,
+  DEFAULT_METAL_RATES,
+  getDailyMetalRates,
+  isAntiTarnishProduct,
+} from "@/lib/metalRates";
 import { getActiveCustomer, toggleCustomerWishlist } from "@/lib/customerStore";
+import {
+  buildCustomizeUrl,
+  getProductAvailability,
+  getProductBadge,
+  isCustomizableRing,
+} from "@/lib/shopFilter";
 
 interface ProductCardProps {
   product: Product;
   priority?: boolean;
+  onQuickView?: (product: Product) => void;
+  onNavigate?: () => void;
+  onCompareLimit?: () => void;
 }
 
 const METAL_SWATCH_COLORS: Record<string, { bg: string; label: string }> = {
@@ -19,31 +42,43 @@ const METAL_SWATCH_COLORS: Record<string, { bg: string; label: string }> = {
   "Rose Gold": { bg: "#C98A7D", label: "Rose Gold" },
   "White Gold": { bg: "#D9D9D9", label: "White Gold" },
   "925 Sterling Silver": { bg: "#E6E8EA", label: "925 Silver" },
-  "Silver": { bg: "#E6E8EA", label: "Silver" },
+  Silver: { bg: "#E6E8EA", label: "Silver" },
 };
 
-export default function ProductCard({ product, priority = false }: ProductCardProps) {
-  const isAntiTarnish = Boolean(
-    product.isAntiTarnish ||
-    product.waterproof ||
-    product.category?.toLowerCase().includes("anti-tarnish") ||
-    product.subcategory?.toLowerCase().includes("anti-tarnish") ||
-    product.purity?.toLowerCase().includes("pvd") ||
-    product.metal?.toLowerCase().includes("stainless") ||
-    product.tags?.some((t) => typeof t === "string" && t.toLowerCase().includes("anti-tarnish"))
-  );
+export default function ProductCard({
+  product,
+  priority = false,
+  onQuickView,
+  onNavigate,
+  onCompareLimit,
+}: ProductCardProps) {
+  const isAntiTarnish = isAntiTarnishProduct(product);
 
   const [selectedMetal, setSelectedMetal] = useState<string>(
     isAntiTarnish ? "Anti-Tarnish PVD" : product.metal || "925 Sterling Silver"
   );
   const [isHovered, setIsHovered] = useState(false);
-  const [dynamicPrice, setDynamicPrice] = useState<number>(product.price);
-  const { toggleWishlist, isInWishlist, addToCart } = useAryoraStore();
+  const [tapShowSecond, setTapShowSecond] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [dynamicPrice, setDynamicPrice] = useState<number>(() =>
+    isAntiTarnish
+      ? product.price
+      : calculateDynamicPrice(product, DEFAULT_METAL_RATES).finalPrice
+  );
 
-  const wishlisted = isInWishlist(product.slug);
+  const {
+    toggleWishlist,
+    isInWishlist,
+    addToCart,
+    toggleCompare,
+    isInCompare,
+  } = useAryoraStore();
 
-  // Recalculate dynamic price for fine jewellery, BUT Anti-Tarnish items NEVER use gold rate formula!
+  const wishlisted = mounted ? isInWishlist(product.slug) : false;
+  const inCompare = mounted ? isInCompare(product.slug) : false;
+
   useEffect(() => {
+    setMounted(true);
     if (isAntiTarnish) {
       setDynamicPrice(product.price);
       return;
@@ -63,108 +98,165 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
     return () => window.removeEventListener("ayor_metal_rates_updated", handleRatesUpdate);
   }, [product, isAntiTarnish]);
 
-  const primaryImage = product.images?.[0] || "/products/ring-01-a.svg";
-  const hoverImage = product.images?.[1] || primaryImage;
+  const primaryImage = product.images?.[0] || "/products/ring-01-a.jpg";
+  const secondImage = product.images?.[1] || primaryImage;
+  const hasSecondImage = secondImage !== primaryImage;
+  const showSecond = hasSecondImage && (isHovered || tapShowSecond);
 
-  const isComingSoon = Boolean(product.isComingSoon);
+  const availability = getProductAvailability(product);
+  const badge = getProductBadge(product);
+  const customizable = isCustomizableRing(product);
+  const displayName = product.name
+    ? product.name.replace(/\bPRAO\b/gi, "AYOR")
+    : "AYOR Jewellery";
 
-  // Calculate original price if discount exists
-  const originalPrice = product.discountPercent > 0
-    ? Math.round(dynamicPrice / (1 - product.discountPercent / 100))
-    : null;
+  const shortMetalTag = isAntiTarnish
+    ? "Anti-Tarnish PVD"
+    : (product.metal || "").toLowerCase().includes("silver")
+    ? "925 Silver"
+    : product.purity
+    ? `${product.purity} Gold`
+    : product.metal;
 
   return (
-    <div
-      className="group relative flex flex-col bg-white rounded-2xl border border-[#E5E0D8] hover:border-[#C5A880] hover:shadow-lg transition-all duration-500 ease-out overflow-hidden hover:rounded-t-[75px]"
+    <article
+      className="group relative min-w-0 flex flex-col bg-white rounded-2xl border border-[#E5E0D8] hover:border-[#C5A880] hover:shadow-lg transition-all duration-200 ease-out overflow-hidden"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {/* 1. Image Container with Hover Swap on Miss Jo Cream Backplate */}
-      <div className="relative aspect-square w-full bg-[#FAF7F2] overflow-hidden transition-all duration-500 ease-out group-hover:rounded-t-[75px]">
-        <Link href={`/product/${product.slug}`} className="block w-full h-full relative">
+      {/* 1. Image Container with Desktop Hover + Mobile Tap 2nd Image Toggle */}
+      <div className="relative aspect-square w-full bg-[#FAF7F2] overflow-hidden">
+        <Link
+          href={`/product/${product.slug}`}
+          onClick={() => onNavigate?.()}
+          className="block w-full h-full relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981]"
+        >
           <Image
             src={primaryImage}
-            alt={product.name}
+            alt={displayName}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             priority={priority}
-            className={`object-cover transition-opacity duration-300 ${
-              isHovered && hoverImage !== primaryImage ? "opacity-0" : "opacity-100"
+            className={`object-cover transition-opacity duration-200 ${
+              showSecond ? "opacity-0" : "opacity-100"
             }`}
           />
-          {hoverImage !== primaryImage && (
+          {hasSecondImage && (
             <Image
-              src={hoverImage}
-              alt={`${product.name} alternative perspective`}
+              src={secondImage}
+              alt={`${displayName} alternate view`}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className={`object-cover transition-opacity duration-300 absolute inset-0 ${
-                isHovered ? "opacity-100" : "opacity-0"
+              className={`object-cover transition-opacity duration-200 absolute inset-0 ${
+                showSecond ? "opacity-100" : "opacity-0"
               }`}
             />
           )}
         </Link>
 
-        {/* Top Minimalist Badge (At most 1 quiet luxury pill, no cheap discount tags) */}
-        <div className="absolute top-3 left-3 pointer-events-none z-10">
-          {isComingSoon ? (
-            <span className="bg-[#0E382B]/85 backdrop-blur-md text-[#FAF7F2] text-[9px] uppercase tracking-widest font-medium px-2.5 py-1 rounded-full shadow-2xs flex items-center gap-1 border border-white/20">
-              <Clock size={10} />
-              <span>Coming Soon</span>
+        {/* Top-left Status Badge ("Made to order", "Sold out", "New", "Bestseller") */}
+        {badge && (
+          <div className="absolute top-2.5 left-2.5 pointer-events-none z-10">
+            <span
+              className={`backdrop-blur-md text-[9px] uppercase tracking-widest font-semibold px-2.5 py-1 rounded-full shadow-2xs border border-white/20 ${
+                badge.tone === "sold-out"
+                  ? "bg-[#7A2020]/90 text-white"
+                  : badge.tone === "made-to-order"
+                  ? "bg-[#0E382B]/90 text-[#FAF7F2]"
+                  : badge.tone === "bestseller"
+                  ? "bg-[#111111]/85 text-[#FAF7F2]"
+                  : "bg-[#8E5B42]/90 text-white"
+              }`}
+            >
+              {badge.label}
             </span>
-          ) : product.isBestseller ? (
-            <span className="bg-[#111111]/85 backdrop-blur-md text-[#FAF7F2] text-[9px] uppercase tracking-widest font-medium px-2.5 py-1 rounded-full shadow-2xs border border-white/20">
-              Bestseller
-            </span>
-          ) : product.isNew ? (
-            <span className="bg-[#0E382B]/85 backdrop-blur-md text-[#FAF7F2] text-[9px] uppercase tracking-widest font-medium px-2.5 py-1 rounded-full shadow-2xs border border-white/20">
-              Ready to Ship
-            </span>
-          ) : null}
+          </div>
+        )}
+
+        {/* Top-right Action Icons: Wishlist + Quick View */}
+        <div className="absolute top-2.5 right-2.5 z-10 flex flex-col gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const nextLiked = !wishlisted;
+              toggleWishlist(product.slug);
+              const customer = getActiveCustomer();
+              if (customer) {
+                toggleCustomerWishlist(customer.customerId, product.slug);
+              }
+              if (typeof window !== "undefined") {
+                fetch("/api/analytics/insights", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    eventType: nextLiked ? "product_like" : "product_unlike",
+                    productSlug: product.slug,
+                    productName: product.name,
+                    category: product.category,
+                  }),
+                }).catch(() => null);
+              }
+            }}
+            aria-label={
+              wishlisted
+                ? `Remove ${displayName} from wishlist`
+                : `Add ${displayName} to wishlist`
+            }
+            className={`p-2 rounded-full backdrop-blur-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981] ${
+              wishlisted
+                ? "bg-[#C09981] text-white shadow-sm"
+                : "bg-white/90 text-[#4A4A4A] hover:text-[#111111] hover:bg-white shadow-2xs"
+            }`}
+          >
+            <Heart size={14} fill={wishlisted ? "currentColor" : "none"} strokeWidth={1.6} />
+          </button>
+
+          {onQuickView && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onQuickView(product);
+              }}
+              aria-label={`Quick view ${displayName}`}
+              title="Quick View"
+              className="p-2 rounded-full bg-white/90 text-[#4A4A4A] hover:text-[#111111] hover:bg-white backdrop-blur-md shadow-2xs transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981]"
+            >
+              <Eye size={14} strokeWidth={1.6} />
+            </button>
+          )}
         </div>
 
-        {/* Wishlist Button */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const customer = getActiveCustomer();
-            if (!customer) {
-              if (typeof window !== "undefined") {
-                localStorage.setItem("ayor_pending_wishlist_slug", product.slug);
-                window.dispatchEvent(new Event("ayor_replay_welcome"));
-              }
-              return;
-            }
-            toggleWishlist(product.slug);
-            toggleCustomerWishlist(customer.customerId, product.slug);
-          }}
-          aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
-          className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all z-10 ${
-            wishlisted
-              ? "bg-[#C09981] text-white shadow-sm"
-              : "bg-white/90 text-[#4A4A4A] hover:text-[#111111] hover:bg-white shadow-2xs"
-          }`}
-        >
-          <Heart size={15} fill={wishlisted ? "currentColor" : "none"} strokeWidth={1.5} />
-        </button>
+        {/* Mobile / Tap-friendly 2nd image toggle */}
+        {hasSecondImage && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setTapShowSecond((prev) => !prev);
+            }}
+            aria-label={`Toggle alternate photo for ${displayName}`}
+            aria-pressed={tapShowSecond}
+            className="absolute bottom-2.5 left-2.5 z-20 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/90 text-[#353535] hover:bg-white text-[9px] font-semibold shadow-2xs backdrop-blur-md touch-manipulation lg:opacity-0 lg:group-hover:opacity-100 transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981]"
+          >
+            <Images size={11} />
+            <span>{showSecond ? "2/2" : "1/2"}</span>
+          </button>
+        )}
 
-        {/* Quick Add To Bag Pill on Hover */}
-        <div
-          className={`absolute bottom-3 inset-x-3 transition-all duration-200 z-10 ${
-            isHovered ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"
-          }`}
-        >
-          {isComingSoon ? (
-            <Link
-              href={`/product/${product.slug}`}
-              className="w-full py-2.5 rounded-xl bg-[#0E382B]/90 hover:bg-[#0E382B] text-white text-[10px] uppercase tracking-wider font-medium flex items-center justify-center gap-1.5 backdrop-blur-sm transition-colors shadow-sm"
-            >
-              <Clock size={13} />
-              <span>Coming Soon</span>
-            </Link>
-          ) : (
+        {/* Quick Add Pill on Desktop Hover */}
+        {availability.status !== "sold-out" && (
+          <div
+            className={`hidden sm:block absolute bottom-2.5 right-2.5 z-10 transition-all duration-200 ${
+              isHovered
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-1 pointer-events-none"
+            }`}
+          >
             <button
               type="button"
               onClick={(e) => {
@@ -172,95 +264,142 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
                 e.stopPropagation();
                 addToCart(product, 1, product.sizes?.[0] || "One Size", selectedMetal);
               }}
-              className="w-full py-2.5 rounded-xl bg-[#0E382B] hover:bg-[#144636] text-white text-[10px] uppercase tracking-wider font-medium flex items-center justify-center gap-1.5 shadow-md transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-full bg-[#0E382B] hover:bg-[#144636] text-white text-[10px] uppercase tracking-wider font-semibold flex items-center gap-1 shadow-md transition-colors cursor-pointer"
             >
-              <ShoppingBag size={13} />
+              <ShoppingBag size={12} />
               <span>Quick Add</span>
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* 2. Product Details */}
-      <div className="p-4 flex flex-col flex-1 justify-between space-y-2.5">
+      <div className="p-3.5 sm:p-4 flex flex-col flex-1 justify-between space-y-2.5 select-none">
         <div className="space-y-1.5">
-          {/* Metal Swatches or Anti-Tarnish Badge */}
-          {isAntiTarnish ? (
-            <div className="flex items-center gap-1.5 pb-0.5">
-              <span className="text-[10px] text-[#0E382B] font-semibold bg-[#EAF3DE] px-2.5 py-0.5 rounded-full border border-[#C5DDA8]">
-                100% Waterproof · Never Fades
+          {/* Metal Swatches + Metal & Carat Tags */}
+          <div className="flex items-center justify-between gap-1.5 flex-wrap">
+            {!isAntiTarnish ? (
+              <div className="flex items-center space-x-1">
+                {["925 Sterling Silver", "Yellow Gold", "Rose Gold"].map((metal) => {
+                  const meta = METAL_SWATCH_COLORS[metal] || { bg: "#E6E8EA", label: metal };
+                  const isSelected = selectedMetal === metal;
+                  return (
+                    <button
+                      key={metal}
+                      type="button"
+                      onClick={() => setSelectedMetal(metal)}
+                      title={meta.label}
+                      aria-label={`Select ${meta.label}`}
+                      className={`w-3 h-3 rounded-full transition-transform ${
+                        isSelected
+                          ? "ring-2 ring-ink ring-offset-1 scale-110"
+                          : "opacity-75 hover:opacity-100"
+                      }`}
+                      style={{ backgroundColor: meta.bg }}
+                    />
+                  );
+                })}
+              </div>
+            ) : (
+              <span className="text-[9px] font-semibold text-[#0E382B] bg-[#EAF3DE] px-2 py-0.5 rounded-full">
+                Waterproof
               </span>
-            </div>
-          ) : (
-            <div className="flex items-center space-x-1.5 pb-0.5">
-              {["925 Sterling Silver", "Yellow Gold", "Rose Gold"].map((metal) => {
-                const meta = METAL_SWATCH_COLORS[metal] || { bg: "#E6E8EA", label: metal };
-                const isSelected = selectedMetal === metal;
-                return (
-                  <button
-                    key={metal}
-                    type="button"
-                    onClick={() => setSelectedMetal(metal)}
-                    title={meta.label}
-                    aria-label={`Select ${meta.label}`}
-                    className={`w-3.5 h-3.5 rounded-full transition-transform ${
-                      isSelected ? "ring-2 ring-ink ring-offset-1 scale-110" : "opacity-80 hover:opacity-100"
-                    }`}
-                    style={{ backgroundColor: meta.bg }}
-                  />
-                );
-              })}
-              <span className="text-[10px] text-ink-subtle pl-1 font-medium">{product.purity}</span>
-            </div>
-          )}
+            )}
 
-          {/* Product Name */}
-          <h3 className="font-serif text-sm text-[#1A1A1A] leading-snug line-clamp-1 group-hover:text-[#C09981] transition-colors">
-            <Link href={`/product/${product.slug}`}>
-              {product.name ? product.name.replace(/\bPRAO\b/gi, "AYOR") : "AYOR Jewellery"}
+            <div className="flex items-center gap-1 flex-wrap">
+              <span className="text-[9px] uppercase tracking-wider font-semibold text-[#4A4A4A] bg-[#FAF7F2] border border-[#E5E0D8] px-1.5 py-0.5 rounded">
+                {shortMetalTag}
+              </span>
+              {product.carat > 0 && (
+                <span className="text-[9px] font-semibold text-[#8E5B42] bg-[#F9F4F0] border border-[#E7D8CD] px-1.5 py-0.5 rounded">
+                  {product.carat} ct
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Product Name (2 lines for clean scannability) */}
+          <h3 className="font-serif text-sm sm:text-[15px] text-[#1A1A1A] leading-snug line-clamp-2 min-h-[2.4rem] group-hover:text-[#8E5B42] transition-colors">
+            <Link href={`/product/${product.slug}`} onClick={() => onNavigate?.()}>
+              {displayName}
             </Link>
           </h3>
 
-          {/* Specs Subtitle */}
-          <p className="text-[11px] text-[#666666] line-clamp-1">
-            {isAntiTarnish ? (
-              <span>316L Surgical Stainless Steel · Anti-Tarnish PVD</span>
-            ) : (
-              <>
-                {product.weightGrams ? `${product.weightGrams}g ` : ""}
-                {product.metal}
-                {product.stone && product.stone !== "None" ? ` · ${product.stone}` : ""}
-              </>
-            )}
+          {/* Estimated Delivery Time */}
+          <p className="text-[10px] text-[#0E382B] flex items-center gap-1 font-medium">
+            <Truck size={11} className="flex-shrink-0" aria-hidden="true" />
+            <span className="truncate">{availability.deliveryEstimate}</span>
           </p>
         </div>
 
-        {/* Pricing Block */}
-        <div className="pt-2 border-t border-[#F0EBE1] flex items-baseline justify-between flex-wrap gap-1">
-          <div className="flex items-baseline gap-1.5 flex-wrap">
-            <span className="font-serif text-sm font-semibold text-[#111111]">
-              {formatPriceINR(dynamicPrice)}
-            </span>
-            {product.mrp && product.mrp > dynamicPrice ? (
-              <>
-                <span className="line-through text-[11px] text-[#888888]">
-                  ₹{product.mrp.toLocaleString("en-IN")}
+        {/* Pricing + Customize + Compare Row */}
+        <div className="pt-2 border-t border-[#F0EBE1] space-y-2">
+          <div className="flex items-baseline justify-between gap-1 flex-wrap">
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="font-serif text-sm sm:text-base font-semibold text-[#111111]">
+                From {formatPriceINR(dynamicPrice)}
+              </span>
+              {product.mrp && product.mrp > dynamicPrice ? (
+                <span className="line-through text-[10px] text-[#888888]">
+                  {formatPriceINR(product.mrp)}
                 </span>
-                <span className="text-[10px] font-semibold text-[#B93826]">
-                  {Math.round(((product.mrp - dynamicPrice) / product.mrp) * 100)}% OFF
-                </span>
-              </>
-            ) : null}
+              ) : null}
+            </div>
           </div>
-          <span className="text-[10px] text-[#0E382B] font-medium tracking-wide">
-            {isComingSoon
-              ? "Coming Soon"
-              : product.isAntiTarnish || product.tags?.some((t) => t.toLowerCase().includes("anti-tarnish"))
-              ? "Anti-Tarnish"
-              : "925 Pure Silver"}
-          </span>
+
+          <div className="flex items-center justify-between gap-1.5">
+            {customizable ? (
+              <Link
+                href={buildCustomizeUrl(product)}
+                onClick={() => onNavigate?.()}
+                className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-[#C09981] bg-[#FAF7F2] hover:bg-[#0E382B] hover:border-[#0E382B] hover:text-white text-[#8E5B42] text-[10px] font-semibold transition-colors truncate"
+              >
+                <Sparkles size={11} className="flex-shrink-0" />
+                <span className="truncate">Customize this ring</span>
+              </Link>
+            ) : availability.status !== "sold-out" ? (
+              <button
+                type="button"
+                onClick={() =>
+                  addToCart(product, 1, product.sizes?.[0] || "One Size", selectedMetal)
+                }
+                className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg border border-[#DDD8D0] bg-[#FAF7F2] hover:bg-[#0E382B] hover:border-[#0E382B] hover:text-white text-[#111111] text-[10px] font-semibold transition-colors cursor-pointer"
+              >
+                <ShoppingBag size={11} className="flex-shrink-0" />
+                <span>Add to Bag</span>
+              </button>
+            ) : (
+              <Link
+                href={`/product/${product.slug}`}
+                onClick={() => onNavigate?.()}
+                className="flex-1 inline-flex items-center justify-center py-1.5 px-2 rounded-lg border border-[#DDD8D0] text-[#555555] text-[10px] font-semibold"
+              >
+                View Details
+              </Link>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                const res = toggleCompare(product.slug);
+                if (res.limitReached) {
+                  onCompareLimit?.();
+                }
+              }}
+              aria-pressed={inCompare}
+              aria-label={inCompare ? `Remove ${displayName} from compare` : `Compare ${displayName}`}
+              className={`px-2 py-1.5 rounded-lg border text-[10px] font-semibold inline-flex items-center gap-1 transition-colors flex-shrink-0 cursor-pointer ${
+                inCompare
+                  ? "bg-[#0E382B] border-[#0E382B] text-white"
+                  : "bg-white border-[#DDD8D0] text-[#555555] hover:border-[#111111] hover:text-[#111111]"
+              }`}
+            >
+              {inCompare ? <Check size={11} /> : <GitCompareArrows size={11} />}
+              <span className="hidden sm:inline">{inCompare ? "Added" : "Compare"}</span>
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

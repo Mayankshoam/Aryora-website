@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CONTACT_EMAIL } from "@/lib/config/site";
 
 export async function POST(request: Request) {
   try {
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
     // If SMTP environment variables are configured, dispatch real email
     const smtpHost = process.env.SMTP_HOST;
     const smtpUser = process.env.SMTP_USER;
-    const adminEmail = process.env.ADMIN_NOTIFY_EMAIL || "ayorjewellery@gmail.com";
+    const adminEmail = process.env.ADMIN_NOTIFY_EMAIL || CONTACT_EMAIL;
 
     return NextResponse.json({
       success: true,

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { Mail, Phone, MapPin, MessageCircle, Check } from "lucide-react";
+import { SITE_CONFIG, getWhatsAppUrl } from "@/lib/config/site";
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -68,8 +69,8 @@ export default function ContactPage() {
                 <Phone size={18} className="text-champagne-accessible flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="font-medium text-ink">Call & WhatsApp Support</p>
-                  <a href="tel:+918808828646" className="hover:text-ink underline">
-                    +91 8808828646
+                  <a href={SITE_CONFIG.phoneHref} className="hover:text-ink underline">
+                    {SITE_CONFIG.phoneDisplay}
                   </a>
                 </div>
               </div>
@@ -78,8 +79,8 @@ export default function ContactPage() {
                 <Mail size={18} className="text-champagne-accessible flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="font-medium text-ink">Email Correspondence</p>
-                  <a href="mailto:ayor.legacy@hotmail.com" className="hover:text-ink underline">
-                    ayor.legacy@hotmail.com
+                  <a href={`mailto:${SITE_CONFIG.contactEmail}`} className="hover:text-ink underline">
+                    {SITE_CONFIG.contactEmail}
                   </a>
                 </div>
               </div>
@@ -87,7 +88,7 @@ export default function ContactPage() {
 
             <div className="pt-4 border-t border-border-subtle">
               <a
-                href="https://wa.me/918808828646?text=Hello%20Ayor%2C%20I%20would%20like%20to%20speak%20with%20your%20jewellery%20team."
+                href={getWhatsAppUrl("Hello Ayor, I would like to speak with your jewellery team.")}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-primary w-full text-xs flex items-center justify-center gap-2"
