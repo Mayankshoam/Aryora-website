@@ -866,7 +866,9 @@ const CircularCarousel = ({
           <img
             className="circular-carousel__photo"
             src={item.src}
-            alt=""
+            alt={strip === 0 && !back ? item.alt || item.title || "Fine jewellery category" : ""}
+            loading={index > 1 ? "lazy" : "eager"}
+            fetchPriority={index === 0 ? "high" : undefined}
             draggable={false}
             decoding="async"
             style={photoStyle}

@@ -32,12 +32,10 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   keywords: [
-    "lab grown diamond jewellery Lucknow",
-    "IGI certified lab diamonds",
-    "custom engagement rings India",
-    "ethical gold jewellery",
-    "92.5 sterling silver diamond jewellery",
-    "Ayor legacy",
+    "Ayor fine jewellery",
+    "IGI lab-grown diamonds",
+    "18K BIS gold",
+    "925 Sterling Silver",
   ],
   authors: [{ name: SITE_CONFIG.brandLegalName }],
   creator: SITE_CONFIG.brandName,
@@ -92,14 +90,22 @@ export default function RootLayout({
 }) {
   const organizationJsonLd = {
     "@context": "https://schema.org",
-    "@type": "JewelryStore",
-    name: SITE_CONFIG.brandName,
+    "@type": "Organization",
+    name: SITE_CONFIG.brandLegalName,
+    alternateName: SITE_CONFIG.brandName,
     url: SITE_URL,
     logo: getAbsoluteUrl("/site/ayor-logo.png"),
     description:
-      "Lucknow-based fine jewellery house crafting IGI-certified lab-grown diamond, 18K gold and 92.5 silver pieces.",
-    telephone: SITE_CONFIG.phoneDisplay,
+      "Lucknow-based fine jewellery house crafting IGI-certified lab-grown diamond, 18K gold and 925 Sterling Silver pieces.",
     email: SITE_CONFIG.contactEmail,
+    telephone: SITE_CONFIG.phoneDisplay,
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: SITE_CONFIG.phoneDisplay,
+      contactType: "customer service",
+      areaServed: "IN",
+      availableLanguage: ["English", "Hindi"],
+    },
     address: {
       "@type": "PostalAddress",
       addressLocality: "Lucknow",
@@ -107,19 +113,20 @@ export default function RootLayout({
       addressCountry: "IN",
     },
     sameAs: [SITE_CONFIG.instagramUrl],
-    priceRange: "₹₹₹",
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-      ],
-      opens: "11:00",
-      closes: "20:00",
+  };
+
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_CONFIG.brandName,
+    url: SITE_URL,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
     },
   };
 
@@ -136,6 +143,12 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(organizationJsonLd),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteJsonLd),
           }}
         />
       </head>
