@@ -67,7 +67,7 @@ const products = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "products.js
 const smartSearch = loadTsModule("@/lib/smartSearch");
 const shopFilter = loadTsModule("@/lib/shopFilter");
 
-// 1. Query: "ring under 15000" -> budget intent parsed cleanly and priced <= 15000
+// 1. Query: "ring under 15000" -> budget intent parsed cleanly, priced <= 15000, zero earrings false substring hits
 const budgetOut = smartSearch.runSmartSearch(products, "ring under 15000");
 assert.equal(budgetOut.budgetIntent.maxPrice, 15000, "Budget parser must extract maxPrice 15000");
 assert(budgetOut.results.length >= 1, "Expected rings under 15000 in catalog");
@@ -76,8 +76,23 @@ for (const p of budgetOut.results) {
     shopFilter.getEffectivePrice(p) <= 15000,
     `Returned product ${p.name} exceeds budget ceiling 15000`
   );
+  assert.notEqual(
+    p.category.toLowerCase(),
+    "earrings",
+    `"ring" search must not match Earrings substring: ${p.name}`
+  );
 }
-console.log(`✔ [Budget Intent]: "ring under 15000" returned ${budgetOut.results.length} matching rings <= ₹15,000.`);
+console.log(`✔ [Budget Intent]: "ring under 15000" returned ${budgetOut.results.length} matching items <= ₹15,000 with 0 Earring false matches.`);
+
+// Verify price-high & price-desc sorting
+const descSorted = shopFilter.filterAndSortProducts(budgetOut.results, {
+  ...shopFilter.normalizeShopParams({}),
+  sort: "price-high",
+});
+assert(
+  shopFilter.getEffectivePrice(descSorted[0]) >= shopFilter.getEffectivePrice(descSorted[descSorted.length - 1]),
+  "price-high must sort descending"
+);
 
 // 2. Typo tolerance: "soliter ring" and "dimond earing"
 const typoSoliter = smartSearch.runSmartSearch(products, "soliter ring");
@@ -104,6 +119,12 @@ for (const q of ["asdfgh", "pizza", "xyz123"]) {
   assert.equal(out.isNoMatchEvent, true, `No-match query "${q}" must emit search_no_match`);
   assert(out.honestHeading.includes(`"${q}"`), "Fallback heading must state query had no exact match honestly");
   assert(out.fallbackPicks.length >= 4, `Fallback picks for "${q}" must be non-empty`);
+  for (const fb of out.fallbackPicks) {
+    assert(
+      shopFilter.getEffectivePrice(fb) <= out.accessibleCeiling,
+      `Fallback pick ${fb.name} (${shopFilter.getEffectivePrice(fb)}) exceeded accessible Q1 ceiling (${out.accessibleCeiling})`
+    );
+  }
 }
 const emptyOut = smartSearch.runSmartSearch(products, "");
 assert.equal(emptyOut.shouldNoIndex, true);

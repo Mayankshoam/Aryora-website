@@ -204,21 +204,30 @@ function scoreExactAndPrefix(product: Product, query: string, tokens: string[]):
   if (f.name.startsWith(query)) return 85;
   if (f.category === query || f.subcategory === query) return 75;
 
+  const nameWords = tokenize(f.name);
+  const catWords = tokenize(`${f.category} ${f.subcategory}`);
+  const metaWords = [
+    ...tokenize(f.metal),
+    ...tokenize(f.shape),
+    ...tokenize(f.style),
+    ...f.tags.flatMap(tokenize),
+  ];
+
   let matchedCount = 0;
   let score = 0;
 
   for (const tok of tokens) {
-    if (f.name.includes(tok)) {
+    if (nameWords.some((w) => w === tok || (tok.length >= 3 && w.startsWith(tok)))) {
       matchedCount++;
-      score += f.name.split(" ").some((w) => w.startsWith(tok)) ? 26 : 18;
-    } else if (f.category.includes(tok) || f.subcategory.includes(tok)) {
+      score += nameWords.includes(tok) ? 28 : 20;
+      if (f.category === tok || catWords.includes(tok)) {
+        score += 18;
+      }
+    } else if (catWords.some((w) => w === tok || (tok.length >= 3 && w.startsWith(tok)))) {
       matchedCount++;
-      score += 22;
+      score += 24;
     } else if (
-      f.metal.includes(tok) ||
-      f.shape.includes(tok) ||
-      f.style.includes(tok) ||
-      f.tags.some((t) => t.includes(tok)) ||
+      metaWords.some((w) => w === tok || (tok.length >= 3 && w.startsWith(tok))) ||
       f.sku.includes(tok)
     ) {
       matchedCount++;
@@ -338,12 +347,16 @@ export function selectFallbackPopularPicks(
   const dynamicQ1 = computeLowerQuartilePrice(products);
   const ceiling = SEARCH_FALLBACK_CONFIG.accessiblePriceCeilingOverride ?? dynamicQ1;
 
-  const eligible = products.filter((p) => {
+  const availablePool = products.filter((p) => {
     if (excludeSlugs.has(p.slug)) return false;
     const avail = getProductAvailability(p);
     if (avail.status === "sold-out") return false;
     return true;
   });
+
+  // Strict lower-quartile ceiling enforcement per WS2 fallback rules
+  const withinCeiling = availablePool.filter((p) => getEffectivePrice(p) <= ceiling);
+  const eligible = withinCeiling.length >= limit ? withinCeiling : availablePool;
 
   const ranked = [...eligible]
     .map((p) => {

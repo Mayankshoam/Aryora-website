@@ -99,8 +99,10 @@ export default function ProductCard({
     return () => window.removeEventListener("ayor_metal_rates_updated", handleRatesUpdate);
   }, [product, isAntiTarnish]);
 
-  const primaryImage = product.images?.[0] || "/products/ring-01-a.jpg";
-  const secondImage = product.images?.[1] || primaryImage;
+  const [imgSrcError, setImgSrcError] = useState(false);
+  const rawPrimary = product.images?.[0] || "/products/ring-01-a.jpg";
+  const primaryImage = imgSrcError ? "/site/cat-rings.jpg" : rawPrimary;
+  const secondImage = imgSrcError ? primaryImage : product.images?.[1] || primaryImage;
   const hasSecondImage = secondImage !== primaryImage;
   const showSecond = hasSecondImage && (isHovered || tapShowSecond);
 
@@ -138,6 +140,7 @@ export default function ProductCard({
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             priority={priority}
+            onError={() => setImgSrcError(true)}
             className={`object-cover transition-opacity duration-200 ${
               showSecond ? "opacity-0" : "opacity-100"
             }`}

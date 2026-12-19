@@ -1,4 +1,4 @@
-import { getAllProducts, getBestsellers, getNewArrivals, getSiteConfig } from "@/lib/data";
+import { getAllProducts, getSiteConfig, type Product } from "@/lib/data";
 import { getEffectivePrice } from "@/lib/shopFilter";
 import { getVisibleTestimonials } from "@/data/testimonials";
 import HomePageClient, { type SignatureSuiteCard } from "@/components/HomePageClient";
@@ -10,11 +10,48 @@ function computeMinPrice(items: { price: number }[], fallback: number): number {
   return Math.min(...items.map((p) => p.price).filter((n) => n > 0)) || fallback;
 }
 
+/**
+ * Picks up to `limit` diverse items across categories so carousels / tabs
+ * never repeat 8 items from a single sub-category or mirror another tab.
+ */
+function pickDiverseCurated(pool: Product[], excludeSlugs: Set<string>, limit = 8): Product[] {
+  const candidates = pool.filter((p) => !excludeSlugs.has(p.slug));
+  const picked: Product[] = [];
+  const usedCategories = new Set<string>();
+
+  // Pass 1: one representative per distinct category
+  for (const p of candidates) {
+    if (picked.length >= limit) break;
+    const catKey = (p.category || "").toLowerCase();
+    if (!usedCategories.has(catKey)) {
+      picked.push(p);
+      usedCategories.add(catKey);
+    }
+  }
+  // Pass 2: fill remaining slots without duplicates
+  for (const p of candidates) {
+    if (picked.length >= limit) break;
+    if (!picked.some((x) => x.slug === p.slug)) {
+      picked.push(p);
+    }
+  }
+  return picked;
+}
+
 export default function HomePage() {
   const siteConfig = getSiteConfig();
   const allProducts = getAllProducts();
-  const bestsellers = getBestsellers(8);
-  const newArrivals = getNewArrivals(8);
+  const bestsellers = pickDiverseCurated(
+    allProducts.filter((p) => p.isBestseller),
+    new Set(),
+    8
+  );
+  const bestsellerSlugs = new Set(bestsellers.map((p) => p.slug));
+  const newArrivals = pickDiverseCurated(
+    allProducts.filter((p) => p.isNew),
+    bestsellerSlugs,
+    8
+  );
 
   const solitairesPool = allProducts
     .filter((p) => p.category.toLowerCase() === "solitaires" || p.style?.toLowerCase() === "solitaire")

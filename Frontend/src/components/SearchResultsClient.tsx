@@ -48,9 +48,9 @@ interface SearchResultsClientProps {
 
 const SORT_CHOICES = [
   { id: "relevance", label: "Best Match" },
-  { id: "price-asc", label: "Price: Low to High" },
-  { id: "price-desc", label: "Price: High to Low" },
-  { id: "bestsellers", label: "Bestsellers" },
+  { id: "price-low", label: "Price: Low to High" },
+  { id: "price-high", label: "Price: High to Low" },
+  { id: "bestseller", label: "Bestsellers" },
   { id: "newest", label: "Newest" },
 ];
 

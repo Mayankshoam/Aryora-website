@@ -458,16 +458,16 @@ export function filterAndSortProducts(
   });
 
   const sorted = [...filtered];
-  if (params.sort === "price-low") {
+  if (params.sort === "price-low" || params.sort === "price-asc") {
     return sorted.sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b));
   }
-  if (params.sort === "price-high") {
+  if (params.sort === "price-high" || params.sort === "price-desc") {
     return sorted.sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a));
   }
   if (params.sort === "newest") {
     return sorted.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
   }
-  if (params.sort === "bestseller") {
+  if (params.sort === "bestseller" || params.sort === "bestsellers") {
     return sorted.sort((a, b) => (b.isBestseller ? 1 : 0) - (a.isBestseller ? 1 : 0));
   }
   return sorted;

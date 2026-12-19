@@ -20,6 +20,7 @@ assert(heroSrc.includes('href="/shop?category=rings"') && heroSrc.includes("Shop
 assert(heroSrc.includes('href="/customize"') && heroSrc.includes("Design Your Ring"), "Hero secondary CTA must be Design Your Ring -> /customize");
 assert(heroSrc.includes("priority"), "Hero poster Image must set priority for LCP optimization");
 assert.equal(pageSrc.includes("use client"), false, "src/app/page.tsx must render SSR (not 'use client')");
+assert(pageSrc.includes("pickDiverseCurated") && pageSrc.includes("bestsellerSlugs"), "Homepage Bestsellers and New Arrivals tabs must display distinct sets");
 assert.equal(pageSrc.includes("SapphireJourneyHero") || homeClientSrc.includes("SapphireJourneyHero"), false, "Homepage must not render SapphireJourneyHero iframe");
 assert(fs.existsSync(path.join(ROOT, "src", "app", "loading.tsx")), "src/app/loading.tsx skeleton loader must exist");
 console.log("✔ [Hero & SSR]: LCP Hero CTAs, SSR page.tsx, loading skeleton, and zero Sapphire iframe verified.");
