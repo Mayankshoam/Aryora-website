@@ -10,6 +10,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import AntiScrapeFirewall from "@/components/AntiScrapeFirewall";
 import NamasteWelcome from "@/components/NamasteWelcome";
 import AntiTarnishPromoPopup from "@/components/AntiTarnishPromoPopup";
+import SiteInsightsTracker from "@/components/SiteInsightsTracker";
 import { SITE_CONFIG, SITE_URL, getAbsoluteUrl } from "@/lib/config/site";
 
 export const viewport: Viewport = {
@@ -160,6 +161,7 @@ export default function RootLayout({
         <StoreLocatorModal />
         <WhatsAppButton />
         <AntiScrapeFirewall />
+        <SiteInsightsTracker />
         <NamasteWelcome />
         <AntiTarnishPromoPopup />
       </body>

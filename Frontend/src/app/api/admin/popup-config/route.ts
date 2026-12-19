@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
 import { DEFAULT_POPUP_CONFIG, AntiTarnishPopupConfig } from "@/lib/antiTarnishConfig";
+import { verifyAdminToken, extractAdminToken } from "@/lib/adminAuth";
 
 const CONFIG_FILE = path.join(process.cwd(), "data", "anti-tarnish-popup.json");
 
@@ -23,6 +24,15 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const token = extractAdminToken(req);
+  const auth = verifyAdminToken(token);
+  if (!auth.authorized) {
+    return NextResponse.json(
+      { success: false, error: auth.error || "Unauthorized admin access." },
+      { status: 403 }
+    );
+  }
+
   try {
     const newConfig = await req.json();
     const merged = { ...getStoredConfig(), ...newConfig };
@@ -41,4 +51,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, error: err.message }, { status: 400 });
   }
 }
-

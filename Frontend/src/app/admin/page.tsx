@@ -30,6 +30,7 @@ import {
   ShoppingBag,
   FileText,
   UploadCloud,
+  BarChart3,
 } from "lucide-react";
 import {
   getStoredCustomers,
@@ -52,10 +53,8 @@ import CustomerKycAdmin from "@/components/admin/CustomerKycAdmin";
 import InvoicesAdmin from "@/components/admin/InvoicesAdmin";
 import ImportProductsAdmin from "@/components/admin/ImportProductsAdmin";
 import PopupManagerAdmin from "@/components/admin/PopupManagerAdmin";
+import AdminInsightsPanel from "@/components/admin/AdminInsightsPanel";
 import { CustomerInvoice } from "@/lib/customerStore";
-
-const MASTER_PIN = "ayor2026";
-const MASTER_PIN_ALT = "880882";
 
 export default function MasterAdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -68,8 +67,8 @@ export default function MasterAdminPage() {
 
   // Active Master Tab
   const [activeTab, setActiveTab] = useState<
-    "CUSTOMERS" | "INVOICES" | "RATES" | "CATALOGUE" | "ORDERS" | "IMPORT" | "POPUP"
-  >("CUSTOMERS");
+    "INSIGHTS" | "CUSTOMERS" | "INVOICES" | "RATES" | "CATALOGUE" | "ORDERS" | "IMPORT" | "POPUP"
+  >("INSIGHTS");
 
   // Invoice to view/reprint across tabs
   const [viewingInvoice, setViewingInvoice] = useState<CustomerInvoice | null>(null);
@@ -92,13 +91,13 @@ export default function MasterAdminPage() {
 
   // Initialize
   useEffect(() => {
-    // Check session
+    // Check session (require signed server token)
     const auth = sessionStorage.getItem("ayor_master_authenticated");
     const storedToken = sessionStorage.getItem("ayor_admin_token");
     const storedUser = sessionStorage.getItem("ayor_admin_username");
-    if (auth === "true") {
+    if (auth === "true" && storedToken) {
       setIsAuthenticated(true);
-      if (storedToken) setAdminToken(storedToken);
+      setAdminToken(storedToken);
       if (storedUser) setAdminUsername(storedUser);
     }
     setRates(getDailyMetalRates());
@@ -116,7 +115,7 @@ export default function MasterAdminPage() {
     const cleanPin = pinInput.trim();
 
     try {
-      // 1. Try Authenticating via Protected Admin API with Rate Limiting
+      // Authenticate strictly via Protected Server Admin API with Rate Limiting
       const res = await fetch("/api/admin/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -125,7 +124,7 @@ export default function MasterAdminPage() {
 
       const data = await res.json();
 
-      if (res.ok && data.success && data.role === "admin") {
+      if (res.ok && data.success && data.role === "admin" && data.token) {
         setIsAuthenticated(true);
         setAdminToken(data.token);
         setAdminUsername(cleanUser);
@@ -137,29 +136,9 @@ export default function MasterAdminPage() {
         return;
       }
 
-      // Fallback check for direct client access with valid PIN
-      if (cleanPin === MASTER_PIN || cleanPin === MASTER_PIN_ALT) {
-        setIsAuthenticated(true);
-        setAdminUsername(cleanUser);
-        sessionStorage.setItem("ayor_master_authenticated", "true");
-        sessionStorage.setItem("ayor_admin_username", cleanUser);
-        sessionStorage.setItem("ayor_admin_role", "admin");
-        setPinInput("");
-        return;
-      }
-
       setPinError(data.error || "Invalid Admin credentials or unauthorized role.");
     } catch {
-      // Fallback in offline/sandbox mode
-      if (cleanPin === MASTER_PIN || cleanPin === MASTER_PIN_ALT) {
-        setIsAuthenticated(true);
-        sessionStorage.setItem("ayor_master_authenticated", "true");
-        sessionStorage.setItem("ayor_admin_username", cleanUser);
-        sessionStorage.setItem("ayor_admin_role", "admin");
-        setPinInput("");
-      } else {
-        setPinError("Invalid Master Access PIN / Credentials.");
-      }
+      setPinError("Unable to verify administrator credentials. Please try again.");
     } finally {
       setLoginLoading(false);
     }
@@ -326,7 +305,7 @@ export default function MasterAdminPage() {
                   setPinInput(e.target.value);
                   setPinError("");
                 }}
-                placeholder="Enter PIN (e.g. ayor2026)"
+                placeholder="Enter administrator password"
                 className="w-full h-11 px-3.5 bg-[#FAF7F2] border border-[#DDD8D0] rounded-lg text-sm text-[#111111] focus:outline-none focus:border-[#0E382B] transition-colors"
                 autoFocus
                 required
@@ -346,10 +325,6 @@ export default function MasterAdminPage() {
               <Unlock size={14} />
               <span>{loginLoading ? "Verifying Role & Session..." : "Sign In to Admin Console"}</span>
             </button>
-
-            <p className="text-[11px] text-center text-[#888888]">
-              Default Admin Key: <code className="bg-[#FAF7F2] px-1 py-0.5 rounded font-mono">ayor2026</code> (Username: <code className="bg-[#FAF7F2] px-1 py-0.5 rounded font-mono">admin@ayor.in</code>)
-            </p>
           </form>
         </div>
       </div>
@@ -366,8 +341,8 @@ export default function MasterAdminPage() {
             <Image
               src="/site/ayor-logo-white.svg"
               alt="AYOR"
-              width={80}
-              height={24}
+              fill
+              sizes="80px"
               className="object-contain"
             />
           </div>
@@ -402,6 +377,19 @@ export default function MasterAdminPage() {
       {/* LUXURY ADMIN TABS NAVIGATION */}
       <div className="bg-white border-b border-[#DDD8D0] sticky top-0 z-30 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 flex items-center gap-2 overflow-x-auto py-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab("INSIGHTS")}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
+              activeTab === "INSIGHTS"
+                ? "bg-[#0E382B] text-white shadow-xs"
+                : "text-[#666666] hover:text-[#111111] hover:bg-[#FAF7F2]"
+            }`}
+          >
+            <BarChart3 size={14} className={activeTab === "INSIGHTS" ? "text-[#C5A880]" : ""} />
+            <span>Insights &amp; Analytics</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setActiveTab("CUSTOMERS")}
@@ -496,6 +484,9 @@ export default function MasterAdminPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 pt-6 space-y-8">
+        {/* TAB 0: VISITOR INSIGHTS (LOCATION, TIME, AGE GROUP, MOST LIKED PRODUCT) */}
+        {activeTab === "INSIGHTS" && <AdminInsightsPanel adminToken={adminToken} />}
+
         {/* TAB 1: CUSTOMERS & KYC VAULT */}
         {activeTab === "CUSTOMERS" && (
           <CustomerKycAdmin
@@ -1113,14 +1104,14 @@ export default function MasterAdminPage() {
         {/* TAB 6: BULK PRODUCT IMPORT */}
         {activeTab === "IMPORT" && (
           <section className="bg-white border border-[#DDD8D0] rounded-2xl p-6 sm:p-8 shadow-sm">
-            <ImportProductsAdmin />
+            <ImportProductsAdmin adminToken={adminToken} />
           </section>
         )}
 
         {/* TAB 7: PROMOTIONAL POP-UP MANAGER */}
         {activeTab === "POPUP" && (
           <section className="bg-white border border-[#DDD8D0] rounded-2xl p-6 sm:p-8 shadow-sm">
-            <PopupManagerAdmin />
+            <PopupManagerAdmin adminToken={adminToken} />
           </section>
         )}
 

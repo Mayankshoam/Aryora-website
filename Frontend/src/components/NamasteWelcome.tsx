@@ -19,6 +19,7 @@ export default function NamasteWelcome() {
   const [hasEntered, setHasEntered] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [mobileNumber, setMobileNumber] = useState("");
+  const [ageGroup, setAgeGroup] = useState("");
   const [inputError, setInputError] = useState("");
   const [discountUnlocked, setDiscountUnlocked] = useState(false);
   const [customerId, setCustomerId] = useState("");
@@ -107,10 +108,40 @@ export default function NamasteWelcome() {
     }
   };
 
+  // Escape closes welcome modal
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") handleDismiss();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
+
+  const handleSelectAgeGroup = (group: string) => {
+    const next = ageGroup === group ? "" : group;
+    setAgeGroup(next);
+    if (typeof window !== "undefined") {
+      if (next) {
+        localStorage.setItem("ayor_visitor_age_group", next);
+        fetch("/api/analytics/insights", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ eventType: "age_group_set", ageGroup: next }),
+        }).catch(() => null);
+      } else {
+        localStorage.removeItem("ayor_visitor_age_group");
+      }
+    }
+  };
+
   if (!isOpen) return null;
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="namaste-welcome-title"
       className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 transition-all duration-700 ${
         hasEntered ? "opacity-0 pointer-events-none scale-105" : "opacity-100"
       }`}
@@ -191,7 +222,10 @@ export default function NamasteWelcome() {
             </div>
 
             <div className="space-y-0.5">
-              <h2 className="font-serif text-2xl sm:text-3xl text-[#111111] font-normal leading-tight">
+              <h2
+                id="namaste-welcome-title"
+                className="font-serif text-2xl sm:text-3xl text-[#111111] font-normal leading-tight"
+              >
                 Welcome to <span className="text-[#0E382B] font-semibold">AYOR</span>
               </h2>
               <p className="text-[11px] uppercase tracking-[0.2em] text-[#C5A880] font-medium">
@@ -225,7 +259,12 @@ export default function NamasteWelcome() {
                       <div className="bg-white border border-[#E5E0D8] px-3 py-2 rounded-xl text-xs font-medium text-[#111111]">
                         🇮🇳 +91
                       </div>
+                      <label htmlFor="namaste-mobile-input" className="sr-only">
+                        10-digit Indian mobile number
+                      </label>
                       <input
+                        id="namaste-mobile-input"
+                        name="mobileNumber"
                         type="tel"
                         maxLength={10}
                         placeholder="Enter 10-digit mobile number"
@@ -237,6 +276,28 @@ export default function NamasteWelcome() {
                         className="flex-1 bg-white border border-[#E5E0D8] px-3.5 py-2 rounded-xl text-xs text-[#111111] focus:outline-none focus:border-[#0E382B] transition-colors"
                         required
                       />
+                    </div>
+
+                    <div className="space-y-1">
+                      <span className="text-[10px] text-[#666666] block">
+                        Your age group (optional — helps tailor recommendations)
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {["18-24", "25-34", "35-44", "45-54", "55+"].map((grp) => (
+                          <button
+                            key={grp}
+                            type="button"
+                            onClick={() => handleSelectAgeGroup(grp)}
+                            className={`px-2 py-0.5 rounded-full text-[10px] border transition-colors ${
+                              ageGroup === grp
+                                ? "bg-[#0E382B] text-white border-[#0E382B]"
+                                : "bg-white text-[#555555] border-[#E5E0D8] hover:border-[#0E382B]"
+                            }`}
+                          >
+                            {grp}
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
                     {inputError && <p className="text-[11px] text-red-600">{inputError}</p>}

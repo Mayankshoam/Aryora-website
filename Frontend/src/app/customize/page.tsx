@@ -507,7 +507,7 @@ export default function CustomizePage() {
       </header>
 
       {/* 2. Main Workspace Layout: Sticky 3D Studio on Left, Guided Configurator on Right */}
-      <main className="flex-1 max-w-[1520px] w-full mx-auto grid lg:grid-cols-12 min-h-[calc(100vh-62px)]">
+      <div className="flex-1 max-w-[1520px] w-full mx-auto grid lg:grid-cols-12 min-h-[calc(100vh-62px)]">
         {/* Left Column: Viewport-Pinned 3D Studio Canvas */}
         <section className="lg:col-span-7 p-4 sm:p-6 lg:p-8 flex flex-col justify-between lg:sticky lg:top-[62px] lg:h-[calc(100vh-62px)] bg-[#FAF8F5]">
           <div className="w-full flex-1 flex flex-col justify-center items-center">
@@ -1245,7 +1245,7 @@ export default function CustomizePage() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
 
       {/* 3. Notification Toast when Added to Cart */}
       {addedNotice && (

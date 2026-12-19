@@ -20,7 +20,7 @@ import {
   AntiTarnishPopupConfig,
 } from "@/lib/antiTarnishConfig";
 
-export default function PopupManagerAdmin() {
+export default function PopupManagerAdmin({ adminToken = "" }: { adminToken?: string }) {
   const [config, setConfig] = useState<AntiTarnishPopupConfig>(DEFAULT_POPUP_CONFIG);
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -32,6 +32,10 @@ export default function PopupManagerAdmin() {
 
   // Load configuration and analytics
   useEffect(() => {
+    const token =
+      adminToken ||
+      (typeof window !== "undefined" ? sessionStorage.getItem("ayor_admin_token") || "" : "");
+
     fetch("/api/admin/popup-config")
       .then((res) => res.json())
       .then((data) => {
@@ -41,7 +45,9 @@ export default function PopupManagerAdmin() {
       })
       .catch(() => null);
 
-    fetch("/api/analytics/popup")
+    fetch("/api/analytics/popup", {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.counts) {
@@ -49,7 +55,7 @@ export default function PopupManagerAdmin() {
         }
       })
       .catch(() => null);
-  }, []);
+  }, [adminToken]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,9 +63,15 @@ export default function PopupManagerAdmin() {
     setSaved(false);
 
     try {
+      const token =
+        adminToken ||
+        (typeof window !== "undefined" ? sessionStorage.getItem("ayor_admin_token") || "" : "");
       const res = await fetch("/api/admin/popup-config", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(config),
       });
       const data = await res.json();

@@ -8,6 +8,7 @@ import {
   autoAdjustAntiTarnishPrice,
 } from "@/lib/antiTarnishConfig";
 import { Product } from "@/lib/data";
+import { verifyAdminToken, extractAdminToken } from "@/lib/adminAuth";
 
 const DATA_JSON_PATH = path.join(process.cwd(), "data", "products.json");
 const FRONTEND_JSON_PATH = path.join(process.cwd(), "Frontend", "data", "products.json");
@@ -223,6 +224,15 @@ function validateImportRows(
 }
 
 export async function POST(req: NextRequest) {
+  const token = extractAdminToken(req);
+  const auth = verifyAdminToken(token);
+  if (!auth.authorized) {
+    return NextResponse.json(
+      { success: false, error: auth.error || "Unauthorized admin access." },
+      { status: 403 }
+    );
+  }
+
   try {
     const body = await req.json();
     const {
@@ -260,7 +270,7 @@ export async function POST(req: NextRequest) {
           const { price, mrp } = autoAdjustAntiTarnishPrice(rawPrice, rawMrp);
 
           const images = (item.images || []).map((img: any) => img.src);
-          if (images.length === 0) images.push("/site/cat-bracelets.svg");
+          if (images.length === 0) images.push("/site/cat-bracelets.jpg");
 
           const cleanType = item.product_type || "Jewellery";
           const tags = Array.isArray(item.tags)
@@ -391,7 +401,7 @@ export async function POST(req: NextRequest) {
 
         const imageList = row.image_urls
           ? row.image_urls.split(/[,|]/).map((s) => s.trim()).filter(Boolean)
-          : ["/site/cat-bracelets.svg"];
+          : ["/site/cat-bracelets.jpg"];
 
         const tagList = row.tags
           ? row.tags.split(/[,|]/).map((s) => s.trim()).filter(Boolean)

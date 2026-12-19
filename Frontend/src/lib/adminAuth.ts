@@ -1,12 +1,28 @@
 /**
  * Admin Authentication & Signed URL / Token Utilities
  * Enforces role checks ('admin' only) and signs short-lived PAN inspection tokens.
+ * Credentials and signing secrets come strictly from environment variables.
  */
 
 import crypto from "crypto";
 
-const ADMIN_SECRET = process.env.ADMIN_JWT_SECRET || "ayor_master_secret_key_luxury_atelier_2026";
-const ADMIN_VALID_PASSWORDS = ["ayor2026", "880882", process.env.ADMIN_PASSWORD].filter(Boolean) as string[];
+declare global {
+  // eslint-disable-next-line no-var
+  var __ayorDevAdminSecret: string | undefined;
+}
+
+function getSigningSecret(): string {
+  if (process.env.ADMIN_JWT_SECRET && process.env.ADMIN_JWT_SECRET.trim().length >= 16) {
+    return process.env.ADMIN_JWT_SECRET.trim();
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("ADMIN_JWT_SECRET must be configured in production environment variables.");
+  }
+  if (!globalThis.__ayorDevAdminSecret) {
+    globalThis.__ayorDevAdminSecret = crypto.randomBytes(32).toString("hex");
+  }
+  return globalThis.__ayorDevAdminSecret;
+}
 
 export interface AdminPayload {
   role: "admin";
@@ -22,11 +38,15 @@ export interface PanSignedTokenPayload {
   exp: number; // Unix timestamp
 }
 
-/**
- * Creates an HMAC signature for a string payload
- */
 function signPayload(payloadStr: string): string {
-  return crypto.createHmac("sha256", ADMIN_SECRET).update(payloadStr).digest("hex");
+  return crypto.createHmac("sha256", getSigningSecret()).update(payloadStr).digest("hex");
+}
+
+function constantTimeMatch(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
 }
 
 /**
@@ -36,14 +56,26 @@ export function authenticateAdminCredentials(
   identifier: string,
   secretKey: string
 ): { success: boolean; token?: string; error?: string } {
+  const configuredPassword = process.env.ADMIN_PASSWORD?.trim();
+  if (!configuredPassword) {
+    return {
+      success: false,
+      error: "Admin login is not configured on this server. Set ADMIN_PASSWORD in environment variables.",
+    };
+  }
+
   const cleanId = identifier.trim().toLowerCase();
-  const validUsers = ["admin", "admin@ayor.in", "master@ayorjewellery.com", "ayor"];
+  const allowedUsersRaw = process.env.ADMIN_ALLOWED_USERS || "admin,admin@ayor.in,master@ayorjewellery.com,ayor";
+  const validUsers = allowedUsersRaw
+    .split(",")
+    .map((u) => u.trim().toLowerCase())
+    .filter(Boolean);
 
   if (!validUsers.includes(cleanId)) {
     return { success: false, error: "Invalid admin username or email address." };
   }
 
-  if (!ADMIN_VALID_PASSWORDS.includes(secretKey)) {
+  if (!constantTimeMatch(secretKey.trim(), configuredPassword)) {
     return { success: false, error: "Invalid Master Admin PIN / Password." };
   }
 
@@ -79,14 +111,14 @@ export function verifyAdminToken(tokenString?: string | null): {
     return { authorized: false, error: "Malformed authorization token." };
   }
 
-  const [payloadB64, signature] = parts;
-  const expectedSig = signPayload(payloadB64);
-
-  if (signature !== expectedSig) {
-    return { authorized: false, error: "Invalid signature. Access denied." };
-  }
-
   try {
+    const [payloadB64, signature] = parts;
+    const expectedSig = signPayload(payloadB64);
+
+    if (!constantTimeMatch(signature, expectedSig)) {
+      return { authorized: false, error: "Invalid signature. Access denied." };
+    }
+
     const payload: AdminPayload = JSON.parse(
       Buffer.from(payloadB64, "base64url").toString("utf8")
     );
@@ -157,14 +189,14 @@ export function verifyPanSignedToken(
     return { valid: false, error: "Invalid token structure." };
   }
 
-  const [payloadB64, signature] = parts;
-  const expectedSig = signPayload(payloadB64);
-
-  if (signature !== expectedSig) {
-    return { valid: false, error: "Invalid signature on PAN signed token." };
-  }
-
   try {
+    const [payloadB64, signature] = parts;
+    const expectedSig = signPayload(payloadB64);
+
+    if (!constantTimeMatch(signature, expectedSig)) {
+      return { valid: false, error: "Invalid signature on PAN signed token." };
+    }
+
     const payload: PanSignedTokenPayload = JSON.parse(
       Buffer.from(payloadB64, "base64url").toString("utf8")
     );
@@ -183,4 +215,3 @@ export function verifyPanSignedToken(
     return { valid: false, error: "Corrupted signed token payload." };
   }
 }
-

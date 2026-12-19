@@ -235,3 +235,29 @@
 .animate-namaste-walk-right {
   animation: namasteWalkRight 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards, gentleSway 4s ease-in-out infinite 1.4s;
 }
+
+/* Storefront image & copy deterrence */
+body.ayor-protected-storefront img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+body.ayor-protected-storefront main {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body.ayor-protected-storefront input,
+body.ayor-protected-storefront textarea,
+body.ayor-protected-storefront select,
+body.ayor-protected-storefront [data-allow-copy="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+@media print {
+  body.ayor-protected-storefront {
+    display: none !important;
+  }
+}
