@@ -30,6 +30,7 @@
     background-color: #FDFBF9;
     color: #1A1A1A;
     font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: clip;
   }
 
   body {
@@ -42,6 +43,7 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    overflow-x: clip;
   }
 
   /* Accessible focus ring in Miss Jo signature rose gold */

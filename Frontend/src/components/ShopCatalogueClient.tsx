@@ -303,7 +303,7 @@ export default function ShopCatalogueClient({
     setActiveParams(next);
     const query = buildQueryString(next);
     const target = query ? `/shop?${query}` : "/shop";
-    window.history.replaceState(null, "", target);
+    router.replace(target, { scroll: false });
   };
 
   const handleRetry = async () => {
@@ -637,7 +637,7 @@ export default function ShopCatalogueClient({
 
   return (
     <>
-      <div className="max-w-content mx-auto px-4 md:px-8 py-5 md:py-8 space-y-5">
+      <div className="max-w-content mx-auto px-4 md:px-8 py-5 md:py-8 space-y-5 overflow-x-clip">
         {/* 1. Breadcrumbs */}
         <Breadcrumbs
           items={
@@ -669,7 +669,7 @@ export default function ShopCatalogueClient({
         {/* 4. Instant Search Box + Result Count + Desktop Sort */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 py-3 border-y border-border-subtle">
           {/* Search box with instant suggestions */}
-          <div ref={searchContainerRef} className="relative flex-1 max-w-md">
+          <div ref={searchContainerRef} className="relative z-40 flex-1 min-w-0 max-w-md">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -699,7 +699,7 @@ export default function ShopCatalogueClient({
                   if (e.key === "Escape") setSearchFocused(false);
                 }}
                 placeholder="Search rings, solitaires, 18K gold, oval..."
-                className="w-full h-10 pl-9 pr-9 rounded-xl border border-[#DDD8D0] bg-white text-xs text-[#111111] placeholder:text-[#7B7B7B] focus:outline-none focus:border-[#0E382B]"
+                className="w-full h-10 pl-9 pr-9 rounded-xl border border-[#DDD8D0] bg-white text-xs text-[#111111] placeholder:text-[#7B7B7B] focus:outline-none focus:border-[#0E382B] [&::-webkit-search-cancel-button]:appearance-none"
               />
               {searchInput && (
                 <button
@@ -808,7 +808,7 @@ export default function ShopCatalogueClient({
         </div>
 
         {/* 5. Mobile Sticky Filter & Sort Bar */}
-        <div className="lg:hidden sticky top-[72px] z-20 -mx-4 px-4 py-2.5 bg-ivory-pure/95 backdrop-blur-md border-b border-border-subtle flex items-center gap-2.5 shadow-2xs">
+        <div className="lg:hidden sticky top-[72px] z-20 -mx-4 px-4 py-2.5 bg-ivory-pure/95 backdrop-blur-md border-b border-border-subtle flex items-center gap-2.5 shadow-2xs min-w-0 overflow-hidden">
           <button
             type="button"
             onClick={() => setMobileFilterOpen(true)}
@@ -893,7 +893,7 @@ export default function ShopCatalogueClient({
           </aside>
 
           {/* PRODUCT CATALOGUE GRID + LOAD MORE */}
-          <div className="lg:col-span-9 space-y-8">
+          <div className="lg:col-span-9 min-w-0 space-y-8">
             {loadError ? (
               <div
                 role="alert"
@@ -976,7 +976,7 @@ export default function ShopCatalogueClient({
           onClick={() => setMobileFilterOpen(false)}
         >
           <div
-            className="w-full max-h-[86vh] bg-ivory-pure rounded-t-3xl flex flex-col shadow-2xl overflow-hidden"
+            className="w-full max-w-full max-h-[86vh] bg-ivory-pure rounded-t-3xl flex flex-col shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Drag Handle + Sheet Header */}

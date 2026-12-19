@@ -269,7 +269,10 @@ export default function QuickViewModal({
               )}
 
               <p className="text-xs text-[#555555] line-clamp-3 leading-relaxed">
-                {product.description}
+                {(product.description || "").replace(
+                  /The image\s+\S+\.(?:jpg|jpeg|png|webp)\s+showcases\s+/gi,
+                  "This design showcases "
+                )}
               </p>
             </div>
 

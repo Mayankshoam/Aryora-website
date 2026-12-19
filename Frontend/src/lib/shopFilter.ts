@@ -201,7 +201,24 @@ export function buildCustomizeUrl(product: Product): string {
     "asscher",
     "marquise",
   ];
-  if (supportedShapes.includes(shapeLower)) {
+  const explicitCutNames = [
+    "princess",
+    "oval",
+    "emerald",
+    "cushion",
+    "pear",
+    "radiant",
+    "asscher",
+    "marquise",
+  ];
+  const haystack = `${product.name || ""} ${(product.tags || []).join(" ")}`.toLowerCase();
+  const inferredCut = explicitCutNames.find((cut) =>
+    new RegExp(`\\b${cut}\\b`, "i").test(haystack)
+  );
+
+  if (inferredCut && (!shapeLower || shapeLower === "round" || shapeLower === "contemporary")) {
+    params.set("shape", inferredCut);
+  } else if (supportedShapes.includes(shapeLower)) {
     params.set("shape", shapeLower);
   }
 

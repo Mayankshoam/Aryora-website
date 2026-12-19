@@ -598,7 +598,11 @@ export default function CustomizePage() {
             {/* Quick Live Spec Indicator */}
             <div className="flex items-center justify-between text-xs text-[#555555] bg-white px-3.5 py-2 rounded-xl border border-[#E5E0D8]">
               <span className="font-medium text-[#111111] line-clamp-1">
-                {ringConfig.carat.toFixed(2)}ct {ringConfig.shape.toUpperCase()} · {ringConfig.karat}KT {ringConfig.metal.toUpperCase()} · SIZE {ringConfig.indianSize}
+                {ringConfig.carat.toFixed(2)}ct {ringConfig.shape.toUpperCase()} ·{" "}
+                {ringConfig.metal === "silver"
+                  ? "925 STERLING SILVER"
+                  : `${ringConfig.karat}KT ${ringConfig.metal.toUpperCase()}`}{" "}
+                · SIZE {ringConfig.indianSize}
               </span>
               <span className="text-[#0E382B] font-semibold flex items-center gap-1 shrink-0">
                 <Check size={12} /> Live Precision CAD
@@ -684,7 +688,11 @@ export default function CustomizePage() {
                 {ringTitle}
               </h1>
               <p className="text-xs text-[#666666]">
-                IGI Certified Solitaire · {ringConfig.karat}KT Gold · Handcrafted in Lucknow Atelier
+                IGI Certified Solitaire ·{" "}
+                {ringConfig.metal === "silver"
+                  ? "925 Sterling Silver"
+                  : `${ringConfig.karat}KT Gold`}{" "}
+                · Handcrafted in Lucknow Atelier
               </p>
             </div>
 

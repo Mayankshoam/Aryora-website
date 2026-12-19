@@ -120,7 +120,7 @@ export default function ProductCard({
 
   return (
     <article
-      className="group relative flex flex-col bg-white rounded-2xl border border-[#E5E0D8] hover:border-[#C5A880] hover:shadow-lg transition-all duration-200 ease-out overflow-hidden"
+      className="group relative min-w-0 flex flex-col bg-white rounded-2xl border border-[#E5E0D8] hover:border-[#C5A880] hover:shadow-lg transition-all duration-200 ease-out overflow-hidden"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -241,7 +241,7 @@ export default function ProductCard({
             }}
             aria-label={`Toggle alternate photo for ${displayName}`}
             aria-pressed={tapShowSecond}
-            className="absolute bottom-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/90 text-[#353535] hover:bg-white text-[9px] font-semibold shadow-2xs backdrop-blur-md lg:opacity-0 lg:group-hover:opacity-100 transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981]"
+            className="absolute bottom-2.5 left-2.5 z-20 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/90 text-[#353535] hover:bg-white text-[9px] font-semibold shadow-2xs backdrop-blur-md touch-manipulation lg:opacity-0 lg:group-hover:opacity-100 transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981]"
           >
             <Images size={11} />
             <span>{showSecond ? "2/2" : "1/2"}</span>

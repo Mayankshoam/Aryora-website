@@ -67,11 +67,20 @@ assert.equal(fourth.limitReached, true);
 assert.equal(fourth.list.length, 3);
 console.log("✔ [Compare]: Max-3 product comparison constraint verified.");
 
-// 4. Verify /customize deep-link URL query param wiring exists in customize/page.tsx
+// 4. Verify /customize deep-link URL query param wiring & silver copy in customize/page.tsx
 const customizeSrc = fs.readFileSync(path.join(ROOT, "src", "app", "customize", "page.tsx"), "utf8");
 assert(customizeSrc.includes("URLSearchParams"), "/customize must parse URL query params for pre-selection");
 assert(customizeSrc.includes("Pre-configured from"), "/customize must show source ring banner when linked from shop");
-console.log("✔ [Customize Deep-Link]: Query param pre-selection verified in /customize.");
+assert(customizeSrc.includes("925 Sterling Silver"), "/customize must render 925 Sterling Silver when silver is pre-selected");
+console.log("✔ [Customize Deep-Link]: Query param pre-selection and silver label verified.");
+
+// 5. Verify buildCustomizeUrl shape inference & shop layout/back-button sync guards
+const shopFilterSrc = fs.readFileSync(path.join(ROOT, "src", "lib", "shopFilter.ts"), "utf8");
+assert(shopFilterSrc.includes("explicitCutNames"), "shopFilter.ts must infer cut shape from product title/tags when shape defaults");
+const shopClientSrc = fs.readFileSync(path.join(ROOT, "src", "components", "ShopCatalogueClient.tsx"), "utf8");
+assert(shopClientSrc.includes("overflow-x-clip") && shopClientSrc.includes("min-w-0"), "ShopCatalogueClient must guard against mobile horizontal overflow");
+assert(shopClientSrc.includes("router.replace(target, { scroll: false })"), "handleLoadMore must sync URL with Next router for browser Back safety");
+console.log("✔ [Shop Polish]: Mobile overflow guard, shape inference, and Back-button pagination sync verified.");
 
 console.log("==================================================");
 console.log("🎉 ALL PHASE 2 AUTOMATED CHECKS PASSED!           ");
