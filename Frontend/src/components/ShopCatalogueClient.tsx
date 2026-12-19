@@ -211,6 +211,7 @@ export default function ShopCatalogueClient({
   const canonicalCategory = findCanonicalLabel(CATEGORY_OPTIONS, activeParams.category);
 
   return (
+    <>
     <div className="max-w-content mx-auto px-4 md:px-8 py-6 md:py-10 space-y-6">
       {/* 1. Breadcrumbs */}
       <Breadcrumbs
@@ -423,7 +424,9 @@ export default function ShopCatalogueClient({
         </div>
       </div>
 
-      {/* MOBILE FILTER DRAWER (z-[70] clears sticky header z-40 cleanly) */}
+      </div>
+
+      {/* MOBILE FILTER DRAWER (outside space-y-6 so top:0 has zero margin offset, z-[70] above sticky header) */}
       {mobileFilterOpen && (
         <div
           role="dialog"
@@ -550,7 +553,7 @@ export default function ShopCatalogueClient({
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 

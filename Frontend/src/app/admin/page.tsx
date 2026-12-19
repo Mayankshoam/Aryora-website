@@ -258,7 +258,7 @@ export default function MasterAdminPage() {
   // 1. PIN LOGIN SCREEN
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#FDFBF9] flex items-center justify-center px-4 py-16">
+      <div className="min-h-[75vh] bg-[#FDFBF9] flex items-center justify-center px-4 py-12 sm:py-16">
         <div className="max-w-md w-full bg-white border border-[#DDD8D0] shadow-xl rounded-2xl p-8 space-y-6">
           <div className="text-center space-y-2">
             <div className="w-14 h-14 mx-auto rounded-full bg-[#0E382B]/10 text-[#0E382B] flex items-center justify-center">
@@ -278,11 +278,17 @@ export default function MasterAdminPage() {
 
           <form onSubmit={handleLogin} className="space-y-4 pt-2">
             <div>
-              <label className="block text-xs uppercase tracking-wider font-semibold text-[#111111] mb-1.5">
+              <label
+                htmlFor="admin-username-input"
+                className="block text-xs uppercase tracking-wider font-semibold text-[#111111] mb-1.5"
+              >
                 Admin Username / Email
               </label>
               <input
+                id="admin-username-input"
+                name="username"
                 type="text"
+                autoComplete="username"
                 value={usernameInput}
                 onChange={(e) => {
                   setUsernameInput(e.target.value);
@@ -295,11 +301,17 @@ export default function MasterAdminPage() {
             </div>
 
             <div>
-              <label className="block text-xs uppercase tracking-wider font-semibold text-[#111111] mb-1.5">
+              <label
+                htmlFor="admin-password-input"
+                className="block text-xs uppercase tracking-wider font-semibold text-[#111111] mb-1.5"
+              >
                 Administrator PIN / Password
               </label>
               <input
+                id="admin-password-input"
+                name="password"
                 type="password"
+                autoComplete="current-password"
                 value={pinInput}
                 onChange={(e) => {
                   setPinInput(e.target.value);
@@ -307,7 +319,6 @@ export default function MasterAdminPage() {
                 }}
                 placeholder="Enter administrator password"
                 className="w-full h-11 px-3.5 bg-[#FAF7F2] border border-[#DDD8D0] rounded-lg text-sm text-[#111111] focus:outline-none focus:border-[#0E382B] transition-colors"
-                autoFocus
                 required
               />
               {pinError && (
