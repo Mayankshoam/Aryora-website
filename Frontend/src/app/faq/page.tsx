@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { ChevronDown, MessageCircle, Phone, Mail } from "lucide-react";
+import { ChevronDown, MessageCircle, Mail } from "lucide-react";
+import { POLICY_CONFIG, SITE_CONFIG, getWhatsAppUrl } from "@/lib/config/site";
 
 interface QA {
   q: string;
@@ -59,15 +60,15 @@ const CATEGORIES: Category[] = [
     ],
   },
   {
-    title: "Returns, Resizing & Warranty",
+    title: "Exchange, Moneyback & Warranty",
     items: [
       {
-        q: "What is Ayor's return and exchange policy?",
-        a: "We offer a 7-day hassle-free return policy on standard unworn catalogue items in their original presentation packaging. Bespoke engraved or custom-fabricated pieces are not eligible for direct return, but carry our lifetime exchange and transparent buyback guarantee.",
+        q: "What is Ayor's exchange and moneyback policy?",
+        a: `We offer a ${POLICY_CONFIG.returnFullTitle} (${POLICY_CONFIG.returnSummary}) on standard unworn catalogue items in their original presentation packaging with tags and IGI dossier intact. Bespoke engraved or custom-fabricated pieces carry our lifetime exchange and transparent full-value buyback guarantee.`,
       },
       {
-        q: "Do you offer complimentary ring resizing?",
-        a: "Yes. Every ring includes one complimentary resizing within 30 days of delivery. Simply reach out to our customer care team on WhatsApp and we will coordinate return collection.",
+        q: "What if my ring size isn't quite right?",
+        a: `If a standard catalogue ring does not fit as expected, you can exchange it for another size or claim a full-value moneyback within ${POLICY_CONFIG.returnWindowDays} days of delivery (unworn, tags and presentation box intact). Reach out to our care team on WhatsApp to schedule insured pickup.`,
       },
       {
         q: "What does the 6-Month Manufacturing Warranty cover?",
@@ -121,7 +122,7 @@ export default function FaqPage() {
             Frequently Asked Questions
           </h1>
           <p className="text-sm text-ink-muted leading-relaxed">
-            Everything you need to know about our IGI-certified lab-grown diamonds, shipping insurance, resizing, and craftsmanship standards.
+            Everything you need to know about our IGI-certified lab-grown diamonds, shipping insurance, 7-day exchange &amp; full-value moneyback policy, and craftsmanship standards.
           </p>
         </div>
 
@@ -188,15 +189,15 @@ export default function FaqPage() {
               </p>
               <div className="flex flex-wrap gap-4 pt-2">
                 <a
-                  href="https://wa.me/918808828646"
+                  href={getWhatsAppUrl("Hello Ayor, I have a question about your fine jewellery.")}
                   target="_blank"
                   rel="noreferrer"
                   className="btn-primary text-xs flex items-center gap-2"
                 >
-                  <MessageCircle size={15} /> WhatsApp +91 8808828646
+                  <MessageCircle size={15} /> WhatsApp {SITE_CONFIG.whatsappDisplay}
                 </a>
                 <a
-                  href="mailto:ayor.legacy@hotmail.com"
+                  href={`mailto:${SITE_CONFIG.contactEmail}`}
                   className="btn-outline text-xs flex items-center gap-2"
                 >
                   <Mail size={15} /> Email Support

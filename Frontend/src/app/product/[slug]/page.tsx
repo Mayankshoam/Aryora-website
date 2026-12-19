@@ -33,6 +33,7 @@ import {
 import { useAryoraStore } from "@/lib/store";
 import { calculateDynamicPrice, getDailyMetalRates, MetalRates } from "@/lib/metalRates";
 import { getActiveCustomer, toggleCustomerWishlist } from "@/lib/customerStore";
+import { POLICY_CONFIG, getAbsoluteUrl, getWhatsAppUrl } from "@/lib/config/site";
 
 export default function ProductDetailPage() {
   const params = useParams<{ slug: string }>();
@@ -208,17 +209,17 @@ export default function ProductDetailPage() {
   };
 
   const handleWhatsAppEnquiry = () => {
-    const text = encodeURIComponent(
+    const url = getWhatsAppUrl(
       `Hello AYOR team, I would like to enquire about ${product.name} (SKU: ${product.sku || product.id}, Plating: ${selectedPlating}, Carat: ${selectedCarat}ct). Please share details and customization options.`
     );
-    window.open(`https://wa.me/918808828646?text=${text}`, "_blank");
+    window.open(url, "_blank");
   };
 
   const handleVideoConsultation = () => {
-    const text = encodeURIComponent(
+    const url = getWhatsAppUrl(
       `Hello AYOR team, I would like to book a WhatsApp Video Call to view ${product.name} (SKU: ${product.sku || product.id}) live.`
     );
-    window.open(`https://wa.me/918808828646?text=${text}`, "_blank");
+    window.open(url, "_blank");
   };
 
   const handleAddToCart = () => {
@@ -243,9 +244,7 @@ export default function ProductDetailPage() {
     "@context": "https://schema.org/",
     "@type": "Product",
     name: product.name,
-    image: productImages.map(
-      (img) => `https://aryora-website-d3sv.vercel.app${img}`
-    ),
+    image: productImages.map((img) => getAbsoluteUrl(img)),
     description: product.description,
     sku: product.sku || product.id,
     mpn: product.sku || product.id,
@@ -255,7 +254,7 @@ export default function ProductDetailPage() {
     },
     offers: {
       "@type": "Offer",
-      url: `https://aryora-website-d3sv.vercel.app/product/${product.slug}`,
+      url: getAbsoluteUrl(`/product/${product.slug}`),
       priceCurrency: "INR",
       price: currentPrice,
       itemCondition: "https://schema.org/NewCondition",
@@ -578,16 +577,24 @@ export default function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    const customer = getActiveCustomer();
-                    if (!customer) {
-                      if (typeof window !== "undefined") {
-                        localStorage.setItem("ayor_pending_wishlist_slug", product.slug);
-                        window.dispatchEvent(new Event("ayor_replay_welcome"));
-                      }
-                      return;
-                    }
+                    const nextLiked = !inWishlist;
                     toggleWishlist(product.slug);
-                    toggleCustomerWishlist(customer.customerId, product.slug);
+                    const customer = getActiveCustomer();
+                    if (customer) {
+                      toggleCustomerWishlist(customer.customerId, product.slug);
+                    }
+                    if (typeof window !== "undefined") {
+                      fetch("/api/analytics/insights", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          eventType: nextLiked ? "product_like" : "product_unlike",
+                          productSlug: product.slug,
+                          productName: product.name,
+                          category: product.category,
+                        }),
+                      }).catch(() => null);
+                    }
                   }}
                   aria-label={
                     inWishlist ? "Remove from wishlist" : "Add to wishlist"
@@ -684,8 +691,8 @@ export default function ProductDetailPage() {
               </div>
               <div className="space-y-1">
                 <RotateCcw size={18} className="mx-auto text-[#108474]" />
-                <p className="font-semibold text-[#1A1A1A]">15-Day</p>
-                <p className="text-[9px]">Easy Return</p>
+                <p className="font-semibold text-[#1A1A1A]">{POLICY_CONFIG.returnWindowDays}-Day</p>
+                <p className="text-[9px]">Exchange &amp; Moneyback</p>
               </div>
               <div className="space-y-1">
                 <ShieldCheck size={18} className="mx-auto text-[#108474]" />
@@ -891,7 +898,7 @@ export default function ProductDetailPage() {
                   }
                   className="w-full py-4 flex items-center justify-between text-left text-xs uppercase tracking-wider font-semibold text-[#111111]"
                 >
-                  <span>Shipping &amp; 7-Day Returns</span>
+                  <span>Shipping &amp; {POLICY_CONFIG.returnShortTitle}</span>
                   <ChevronDown
                     size={16}
                     className={`transition-transform ${
@@ -908,10 +915,10 @@ export default function ProductDetailPage() {
                       • <strong>Complimentary Insured Courier:</strong> 100% transit-insured domestic delivery via BlueDart Apex and BVC Logistics.
                     </p>
                     <p>
-                      • <strong>7-Day Easy Returns:</strong> Hassle-free return policy for unused, unworn pieces in original tamper-evident presentation box.
+                      • <strong>{POLICY_CONFIG.returnFullTitle}:</strong> {POLICY_CONFIG.returnSummary} ({POLICY_CONFIG.returnEligibility})
                     </p>
                     <p>
-                      • <strong>Fast 48h Refund:</strong> Direct refunds initiated within 48 hours of inspection to original payment source.
+                      • <strong>Fast {POLICY_CONFIG.refundInitiationWindow}:</strong> Full-value refunds or exchanges initiated within 48 hours of inspection to original payment source.
                     </p>
                   </div>
                 )}

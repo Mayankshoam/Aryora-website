@@ -1,16 +1,17 @@
 "use client";
 
 import { useAryoraStore } from "@/lib/store";
-import { X, MapPin, Phone, Clock, Calendar, MessageCircle } from "lucide-react";
+import { X, MapPin, Phone, Clock, MessageCircle } from "lucide-react";
+import { SITE_CONFIG, getWhatsAppUrl } from "@/lib/config/site";
 
 export default function StoreLocatorModal() {
   const { isStoreLocatorOpen, closeStoreLocator } = useAryoraStore();
 
   if (!isStoreLocatorOpen) return null;
 
-  const whatsappAppointmentUrl =
-    "https://wa.me/918808828646?text=" +
-    encodeURIComponent("Hello Ayor Boutique, I would like to book a private studio visit in Lucknow.");
+  const whatsappAppointmentUrl = getWhatsAppUrl(
+    "Hello Ayor Boutique, I would like to book a private studio visit in Lucknow."
+  );
 
   return (
     <div
@@ -57,8 +58,8 @@ export default function StoreLocatorModal() {
 
             <div className="flex items-center gap-3">
               <Phone size={16} className="text-[#C09981] flex-shrink-0" />
-              <a href="tel:+918808828646" className="text-xs text-ink hover:underline font-medium">
-                +91 8808828646
+              <a href={SITE_CONFIG.phoneHref} className="text-xs text-ink hover:underline font-medium">
+                {SITE_CONFIG.phoneDisplay}
               </a>
             </div>
 

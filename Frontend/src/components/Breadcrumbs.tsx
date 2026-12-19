@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { SITE_URL, getAbsoluteUrl } from "@/lib/config/site";
 
 export interface BreadcrumbItem {
   label: string;
@@ -15,15 +16,13 @@ export default function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: "https://aryora-website-d3sv.vercel.app",
+        item: SITE_URL,
       },
       ...items.map((item, index) => ({
         "@type": "ListItem",
         position: index + 2,
         name: item.label,
-        item: item.href
-          ? `https://aryora-website-d3sv.vercel.app${item.href}`
-          : undefined,
+        item: item.href ? getAbsoluteUrl(item.href) : undefined,
       })),
     ],
   };

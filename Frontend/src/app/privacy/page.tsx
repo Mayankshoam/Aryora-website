@@ -1,4 +1,5 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { SITE_CONFIG } from "@/lib/config/site";
 
 export const metadata = {
   title: "Privacy Policy",
@@ -44,10 +45,10 @@ export default function PrivacyPage() {
           <h2 className="font-serif text-xl text-ink">4. Customer Data Requests</h2>
           <p>
             You may request an update or deletion of your personal contact records at any time by contacting our support team at{" "}
-            <a href="mailto:ayor.legacy@hotmail.com" className="text-ink underline">
-              ayor.legacy@hotmail.com
+            <a href={`mailto:${SITE_CONFIG.contactEmail}`} className="text-ink underline">
+              {SITE_CONFIG.contactEmail}
             </a>{" "}
-            or WhatsApp +91 8808828646.
+            or WhatsApp {SITE_CONFIG.whatsappDisplay}.
           </p>
         </section>
       </div>

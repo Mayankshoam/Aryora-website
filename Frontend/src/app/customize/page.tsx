@@ -15,6 +15,7 @@ import {
 } from "@/components/ring3d/types";
 import { useAryoraStore } from "@/lib/store";
 import { Product } from "@/lib/data";
+import { POLICY_CONFIG } from "@/lib/config/site";
 import {
   Sparkles,
   ShoppingBag,
@@ -434,7 +435,7 @@ export default function CustomizePage() {
       price: priceBreakup.finalTotal,
       discountPercent: 0,
       stock: 50,
-      images: ["/site/hero-poster.svg"],
+      images: ["/og/ayor-default.png"],
       description: `Bespoke custom solitaire ring configured online: ${ringTitle}. Crafted in ${metalLabel} (${priceBreakup.metalWeight}g). Ring Size: ${ringSizeLabel}${engraving ? `. Inscription: "${engraving}"` : ""}. Includes physical IGI Solitaire Report & BIS Hallmarking Certificate.`,
       tags: ["Custom", "Solitaire", "Bespoke", "Ring Builder", "Lab Grown"],
       isBestseller: false,
@@ -543,7 +544,7 @@ export default function CustomizePage() {
               </div>
               <div className="flex items-center gap-1.5 bg-[#FAF7F2] p-2 rounded-lg border border-[#EBE5DB]">
                 <RotateCw size={14} className="text-[#0E382B] shrink-0" />
-                <span className="font-medium text-[#222222]">Free 30D Resizing</span>
+                <span className="font-medium text-[#222222]">Lifetime Buyback</span>
               </div>
             </div>
           </div>
@@ -1397,7 +1398,7 @@ export default function CustomizePage() {
                 Wrap a narrow strip of paper snugly around your finger base. Mark where the paper overlaps and measure the millimeter length on a ruler. Compare with the circumference above.
               </p>
               <p className="text-[10px] text-[#0E382B] font-medium pt-1">
-                ✓ Free ring resizing offered within 30 days of delivery.
+                ✓ {POLICY_CONFIG.returnFullTitle} &amp; Lifetime Exchange applies on standard pieces.
               </p>
             </div>
 
