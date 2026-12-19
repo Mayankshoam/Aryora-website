@@ -169,7 +169,27 @@ export function editDistance(a: string, b: string): number {
   return dp[m][n];
 }
 
-function getSearchableFields(product: Product) {
+interface SearchableFields {
+  name: string;
+  category: string;
+  subcategory: string;
+  metal: string;
+  shape: string;
+  style: string;
+  tags: string[];
+  sku: string;
+  nameWords: string[];
+  catWords: string[];
+  metaWords: string[];
+  combinedWords: string[];
+}
+
+const fieldsCache = new WeakMap<Product, SearchableFields>();
+
+function getSearchableFields(product: Product): SearchableFields {
+  const cached = fieldsCache.get(product);
+  if (cached) return cached;
+
   const name = normalizeText(product.name || "");
   const category = normalizeText(product.category || "");
   const subcategory = normalizeText(product.subcategory || "");
@@ -178,21 +198,33 @@ function getSearchableFields(product: Product) {
   const style = normalizeText(product.style || "");
   const tags = (product.tags || []).map((t) => normalizeText(t)).filter(Boolean);
   const sku = normalizeText(product.id || "");
+  const nameWords = tokenize(name);
+  const catWords = [...tokenize(category), ...tokenize(subcategory)];
+  const metaWords = [
+    ...tokenize(metal),
+    ...tokenize(shape),
+    ...tokenize(style),
+    ...tags.flatMap(tokenize),
+  ];
   const combinedWords = Array.from(
-    new Set(
-      [
-        ...tokenize(name),
-        ...tokenize(category),
-        ...tokenize(subcategory),
-        ...tokenize(metal),
-        ...tokenize(shape),
-        ...tokenize(style),
-        ...tags.flatMap(tokenize),
-        sku,
-      ].filter(Boolean)
-    )
+    new Set([...nameWords, ...catWords, ...metaWords, sku].filter(Boolean))
   );
-  return { name, category, subcategory, metal, shape, style, tags, sku, combinedWords };
+  const computed: SearchableFields = {
+    name,
+    category,
+    subcategory,
+    metal,
+    shape,
+    style,
+    tags,
+    sku,
+    nameWords,
+    catWords,
+    metaWords,
+    combinedWords,
+  };
+  fieldsCache.set(product, computed);
+  return computed;
 }
 
 function scoreExactAndPrefix(product: Product, query: string, tokens: string[]): number {
@@ -204,14 +236,7 @@ function scoreExactAndPrefix(product: Product, query: string, tokens: string[]):
   if (f.name.startsWith(query)) return 85;
   if (f.category === query || f.subcategory === query) return 75;
 
-  const nameWords = tokenize(f.name);
-  const catWords = tokenize(`${f.category} ${f.subcategory}`);
-  const metaWords = [
-    ...tokenize(f.metal),
-    ...tokenize(f.shape),
-    ...tokenize(f.style),
-    ...f.tags.flatMap(tokenize),
-  ];
+  const { nameWords, catWords, metaWords } = f;
 
   let matchedCount = 0;
   let score = 0;

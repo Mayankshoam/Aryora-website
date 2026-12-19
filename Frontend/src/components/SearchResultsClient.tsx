@@ -308,6 +308,8 @@ export default function SearchResultsClient({
               ))}
 
               <select
+                id="search-metal-filter"
+                name="metal"
                 aria-label="Filter search results by metal"
                 value={metalFilter}
                 onChange={(e) => {
@@ -328,6 +330,7 @@ export default function SearchResultsClient({
               </label>
               <select
                 id="search-sort-select"
+                name="sort"
                 value={sortBy}
                 onChange={(e) => {
                   setSortBy(e.target.value);
@@ -430,7 +433,7 @@ export default function SearchResultsClient({
         {/* Never a Dead End: Required 3 Helpful CTAs */}
         <section className="bg-[#0E382B] text-white rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-xl">
-            <h2 className="font-serif text-2xl font-light">
+            <h2 className="font-serif text-2xl font-light text-white">
               Looking for a custom cut, weight, or gift recommendation?
             </h2>
             <p className="text-xs sm:text-sm text-white/80">
