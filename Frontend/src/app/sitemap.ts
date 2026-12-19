@@ -1,14 +1,16 @@
 import { MetadataRoute } from "next";
 import { getAllProducts } from "@/lib/data";
+import { SITE_URL } from "@/lib/config/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = "https://aryora-website-d3sv.vercel.app";
+  const base = SITE_URL;
   const products = getAllProducts();
 
   const staticRoutes = [
     "",
     "/shop",
     "/collections",
+    "/collections/anti-tarnish",
     "/bridal",
     "/customize",
     "/size-guide",

@@ -159,7 +159,7 @@ export default function AntiTarnishCollectionPage() {
         {/* Decorative Floating Accent */}
         <div className="absolute right-6 -bottom-6 w-56 h-56 md:w-80 md:h-80 opacity-15 pointer-events-none hidden md:block">
           <Image
-            src="/site/cat-bracelets.svg"
+            src="/site/cat-bracelets.jpg"
             alt="Anti-Tarnish Jewellery"
             fill
             className="object-contain"

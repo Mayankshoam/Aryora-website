@@ -24,7 +24,7 @@
     },
     "videoDesktop": "/videos/hero-desktop.mp4",
     "videoMobile": "/videos/hero-mobile.mp4",
-    "poster": "/site/hero-poster.svg"
+    "poster": "/og/ayor-default.jpg"
   },
   "trustStrip": [
     {

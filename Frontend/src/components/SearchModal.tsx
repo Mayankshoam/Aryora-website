@@ -159,7 +159,7 @@ export default function SearchModal() {
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 pb-4">
                   {results.slice(0, 8).map((product) => {
-                    const img = product.images?.[0] || "/products/ring-01-a.svg";
+                    const img = product.images?.[0] || "/products/ring-01-a.jpg";
                     return (
                       <Link
                         key={product.id}

@@ -316,12 +316,17 @@ export default function PopupManagerAdmin() {
                   Shine That Never Fades.
                 </p>
               </div>
-              <div className="relative w-24 h-24 flex-shrink-0">
+              <div className="relative w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden">
                 <Image
-                  src={config.imageUrl || "/site/cat-bracelets.svg"}
+                  src={
+                    config.imageUrl && !config.imageUrl.endsWith(".svg")
+                      ? config.imageUrl
+                      : "/site/cat-bracelets.jpg"
+                  }
                   alt="Preview"
                   fill
-                  className="object-contain"
+                  sizes="96px"
+                  className="object-cover"
                 />
               </div>
             </div>

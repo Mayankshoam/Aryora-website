@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { getAbsoluteUrl } from "@/lib/config/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -13,6 +14,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/"],
       },
     ],
-    sitemap: "https://aryora-website-d3sv.vercel.app/sitemap.xml",
+    sitemap: getAbsoluteUrl("/sitemap.xml"),
   };
 }

@@ -99,3 +99,28 @@ export function getAbsoluteUrl(path = "/"): string {
 export function getWhatsAppUrl(message: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER_RAW}?text=${encodeURIComponent(message)}`;
 }
+
+const CATEGORY_OG_IMAGES: Record<string, string> = {
+  all: "/og/shop-all.jpg",
+  rings: "/og/cat-rings.jpg",
+  earrings: "/og/cat-earrings.jpg",
+  pendants: "/og/cat-pendants.jpg",
+  necklaces: "/og/cat-necklaces.jpg",
+  bracelets: "/og/cat-bracelets.jpg",
+  mangalsutras: "/og/cat-mangalsutras.jpg",
+  "anklets & payal": "/og/cat-anklets.jpg",
+  anklets: "/og/cat-anklets.jpg",
+  solitaires: "/og/cat-solitaires.jpg",
+  solitaire: "/og/cat-solitaires.jpg",
+  bridal: "/og/cat-bridal.jpg",
+  everyday: "/og/cat-bracelets.jpg",
+  "anti-tarnish": "/og/cat-anti-tarnish.jpg",
+  "anti-tarnish jewellery": "/og/cat-anti-tarnish.jpg",
+};
+
+export function getCategoryOgImage(category?: string): string {
+  if (!category) return "/og/shop-all.jpg";
+  const key = category.trim().toLowerCase();
+  return CATEGORY_OG_IMAGES[key] || "/og/shop-all.jpg";
+}
+

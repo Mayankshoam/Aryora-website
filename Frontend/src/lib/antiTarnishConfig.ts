@@ -85,7 +85,7 @@ export const DEFAULT_POPUP_CONFIG: AntiTarnishPopupConfig = {
   badge: "Waterproof Everyday Luxury",
   ctaText: "Shop Now",
   ctaLink: "/collections/anti-tarnish",
-  imageUrl: "/site/cat-bracelets.svg",
+  imageUrl: "/site/cat-bracelets.jpg",
 };
 
 // 3. Pop-up Frequency & Trigger Rules

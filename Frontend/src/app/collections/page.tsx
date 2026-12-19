@@ -14,21 +14,21 @@ const COLLECTIONS = [
     slug: "solitaire",
     tag: "Timeless Brilliance",
     desc: "Single-stone lab-grown diamonds cut to supreme mathematical proportions. From classic round brilliants to architectural emerald cuts.",
-    image: "/site/cat-solitaires.svg",
+    image: "/site/cat-solitaires.jpg",
   },
   {
     name: "Heritage Bridal",
     slug: "bridal",
     tag: "Awadhi Royal Collection",
     desc: "Regal chokers, layered diamond necklaces, and bespoke bridal suites paying homage to the Nawabi aesthetic of Lucknow.",
-    image: "/site/cat-bridal.svg",
+    image: "/site/cat-bridal.jpg",
   },
   {
     name: "Modern Everyday Radiance",
     slug: "everyday",
     tag: "Conscious Daily Luxury",
     desc: "Whisper-light pendants, fluid tennis bracelets, and sleek pavé bands designed to elevate everyday rituals.",
-    image: "/site/cat-bracelets.svg",
+    image: "/site/cat-bracelets.jpg",
   },
 ];
 
