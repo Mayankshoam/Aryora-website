@@ -3,8 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Check, Mail, Phone, MapPin, Award, RotateCcw, ShieldCheck, Truck, CreditCard } from "lucide-react";
+import { ArrowRight, Check, Mail, Phone, MapPin, Award, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import InstagramIcon from "@/components/InstagramIcon";
+import { POLICY_CONFIG, SITE_CONFIG, TRUST_STRIP_ITEMS } from "@/lib/config/site";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const POPULAR_SEARCHES = [
   { label: "Solitaire Engagement Rings", href: "/shop?category=Solitaires" },
@@ -20,31 +23,44 @@ const POPULAR_SEARCHES = [
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
-  const [errorMsg, setErrorMsg] = useState("");
+  const [feedbackMsg, setFeedbackMsg] = useState("");
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !email.includes("@")) {
-      setErrorMsg("Please enter a valid email address.");
+    const cleaned = email.trim().toLowerCase();
+    if (!cleaned || !EMAIL_REGEX.test(cleaned)) {
+      setFeedbackMsg("Please enter a valid email address.");
       setStatus("error");
       return;
     }
 
     setStatus("sending");
-    setErrorMsg("");
+    setFeedbackMsg("");
 
     try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/leads/newsletter`, {
+      const res = await fetch("/api/leads/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ emailId: email }),
-      }).catch(() => null);
+        body: JSON.stringify({ emailId: cleaned }),
+      });
 
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setFeedbackMsg(
+          data.error || "Unable to complete subscription right now. Please try again."
+        );
+        setStatus("error");
+        return;
+      }
+
+      setFeedbackMsg(
+        data.message || "Welcome to The Ayor Circle. We look forward to sharing our journey."
+      );
       setStatus("done");
       setEmail("");
     } catch {
-      setStatus("done");
-      setEmail("");
+      setFeedbackMsg("Network error while subscribing. Please check your connection and try again.");
+      setStatus("error");
     }
   };
 
@@ -57,32 +73,32 @@ export default function Footer() {
             <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#108474] border border-[#DDD8D0] shadow-sm">
               <Award size={18} strokeWidth={1.5} />
             </div>
-            <p className="font-serif text-sm font-medium text-ink">100% IGI Certified</p>
-            <p className="text-[11px] text-ink-muted">Independent dossier with every jewel</p>
+            <p className="font-serif text-sm font-medium text-ink">{TRUST_STRIP_ITEMS[0].title}</p>
+            <p className="text-[11px] text-ink-muted">{TRUST_STRIP_ITEMS[0].desc}</p>
           </div>
 
           <div className="space-y-1.5 flex flex-col items-center">
             <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#108474] border border-[#DDD8D0] shadow-sm">
               <RotateCcw size={18} strokeWidth={1.5} />
             </div>
-            <p className="font-serif text-sm font-medium text-ink">15-Day Easy Returns</p>
-            <p className="text-[11px] text-ink-muted">30-day free ring resizing</p>
+            <p className="font-serif text-sm font-medium text-ink">{TRUST_STRIP_ITEMS[1].title}</p>
+            <p className="text-[11px] text-ink-muted">{TRUST_STRIP_ITEMS[1].desc}</p>
           </div>
 
           <div className="space-y-1.5 flex flex-col items-center">
             <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#108474] border border-[#DDD8D0] shadow-sm">
               <ShieldCheck size={18} strokeWidth={1.5} />
             </div>
-            <p className="font-serif text-sm font-medium text-ink">Lifetime Buyback</p>
-            <p className="text-[11px] text-ink-muted">Guaranteed exchange policy</p>
+            <p className="font-serif text-sm font-medium text-ink">{TRUST_STRIP_ITEMS[2].title}</p>
+            <p className="text-[11px] text-ink-muted">{TRUST_STRIP_ITEMS[2].desc}</p>
           </div>
 
           <div className="space-y-1.5 flex flex-col items-center">
             <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#108474] border border-[#DDD8D0] shadow-sm">
               <Truck size={18} strokeWidth={1.5} />
             </div>
-            <p className="font-serif text-sm font-medium text-ink">Free Insured Transit</p>
-            <p className="text-[11px] text-ink-muted">Pan-India doorstep delivery</p>
+            <p className="font-serif text-sm font-medium text-ink">{POLICY_CONFIG.insuredShippingTitle}</p>
+            <p className="text-[11px] text-ink-muted">{POLICY_CONFIG.insuredShippingSummary}</p>
           </div>
         </div>
 
@@ -136,23 +152,29 @@ export default function Footer() {
           <div className="lg:col-span-6">
             <form onSubmit={handleSubscribe} className="max-w-md w-full space-y-2" noValidate>
               <div className="relative flex items-center">
+                <label htmlFor="newsletter-email" className="sr-only">
+                  Email address for The Ayor Circle newsletter
+                </label>
                 <input
                   id="newsletter-email"
                   type="email"
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
-                    if (status === "error") setStatus("idle");
+                    if (status === "error") {
+                      setStatus("idle");
+                      setFeedbackMsg("");
+                    }
                   }}
                   placeholder="Enter your email address"
-                  className="w-full h-11 bg-transparent border-b border-ink/30 px-1 py-2 text-xs text-ink placeholder:text-ink-subtle focus:outline-none focus:border-[#C09981] transition-colors pr-10"
+                  className="w-full h-11 bg-transparent border-b border-ink/30 px-1 py-2 text-xs text-ink placeholder:text-ink-subtle focus:outline-none focus:border-[#C09981] transition-colors pr-12"
                   disabled={status === "sending" || status === "done"}
                 />
                 <button
                   type="submit"
                   disabled={status === "sending" || status === "done"}
                   aria-label="Subscribe to newsletter"
-                  className="absolute right-0 top-1/2 -translate-y-1/2 p-2 text-ink hover:text-[#C09981] transition-colors disabled:opacity-50"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 p-2 text-ink hover:text-[#C09981] transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981] rounded"
                 >
                   <ArrowRight size={16} strokeWidth={1.5} />
                 </button>
@@ -160,12 +182,13 @@ export default function Footer() {
 
               {status === "done" && (
                 <p className="text-xs text-[#108474] flex items-center gap-1.5 pt-1" role="status">
-                  <Check size={14} /> Welcome to the circle. We look forward to sharing our journey.
+                  <Check size={14} className="flex-shrink-0" />
+                  <span>{feedbackMsg}</span>
                 </p>
               )}
               {status === "error" && (
                 <p className="text-xs text-[#A32D2D] pt-1" role="alert">
-                  {errorMsg}
+                  {feedbackMsg}
                 </p>
               )}
             </form>
@@ -277,7 +300,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/returns" className="hover:text-ink transition-colors">
-                  7-Day Returns & Buyback
+                  {POLICY_CONFIG.returnFullTitle}
                 </Link>
               </li>
               <li>
@@ -304,29 +327,29 @@ export default function Footer() {
             <div className="space-y-3 text-xs text-ink-muted">
               <p className="flex items-start gap-2">
                 <MapPin size={14} className="mt-0.5 text-champagne-accessible flex-shrink-0" />
-                <span>Lucknow, Uttar Pradesh, India</span>
+                <span>{SITE_CONFIG.city}</span>
               </p>
               <p className="flex items-center gap-2">
                 <Phone size={14} className="text-champagne-accessible flex-shrink-0" />
-                <a href="tel:+918808828646" className="hover:text-ink transition-colors">
-                  +91 8808828646
+                <a href={SITE_CONFIG.phoneHref} className="hover:text-ink transition-colors">
+                  {SITE_CONFIG.phoneDisplay}
                 </a>
               </p>
               <p className="flex items-center gap-2">
                 <Mail size={14} className="text-champagne-accessible flex-shrink-0" />
-                <a href="mailto:ayor.legacy@hotmail.com" className="hover:text-ink transition-colors">
-                  ayor.legacy@hotmail.com
+                <a href={`mailto:${SITE_CONFIG.contactEmail}`} className="hover:text-ink transition-colors">
+                  {SITE_CONFIG.contactEmail}
                 </a>
               </p>
               <div className="pt-2">
                 <a
-                  href="https://instagram.com/ayorjewellery"
+                  href={SITE_CONFIG.instagramUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 text-[11px] uppercase tracking-wider text-ink hover:text-champagne-accessible transition-colors font-medium"
                 >
                   <InstagramIcon size={14} />
-                  <span>@ayorjewellery</span>
+                  <span>{SITE_CONFIG.instagramHandle}</span>
                 </a>
               </div>
             </div>
@@ -351,16 +374,16 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* 5. Payment Methods & Copyright */}
-        <div className="mt-10 pt-6 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between text-xs text-ink-light gap-4">
+        {/* 5. Payment Methods & Copyright (extra bottom padding clears floating WhatsApp button) */}
+        <div className="mt-10 pt-6 pb-14 sm:pb-6 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between text-xs text-ink-light gap-4 sm:pr-40">
           <div className="flex items-center gap-3">
             <div className="relative h-5 w-20 flex items-center">
               <Image
                 src="/site/ayor-logo.svg"
                 alt="AYOR"
-                width={80}
-                height={24}
-                className="w-full h-full object-contain opacity-85"
+                fill
+                sizes="80px"
+                className="object-contain opacity-85"
               />
             </div>
             <p>© {new Date().getFullYear()} Ayor Fine Jewellery. All rights reserved.</p>
