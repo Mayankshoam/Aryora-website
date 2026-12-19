@@ -1,67 +1,191 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef, useCallback } from "react";
+import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { SlidersHorizontal, X, Check, AlertCircle, RefreshCw } from "lucide-react";
+import {
+  SlidersHorizontal,
+  X,
+  Check,
+  AlertCircle,
+  RefreshCw,
+  Search,
+  ArrowUpDown,
+  ChevronDown,
+} from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import TrustStrip from "@/components/TrustStrip";
 import ProductCard from "@/components/ProductCard";
 import ShopSkeleton from "@/components/ShopSkeleton";
-import { Product } from "@/lib/data";
+import DualRangeSlider from "@/components/DualRangeSlider";
+import QuickViewModal from "@/components/QuickViewModal";
+import CompareBar from "@/components/CompareBar";
+import RecentlyViewedStrip from "@/components/RecentlyViewedStrip";
+import { Product, formatPriceINR } from "@/lib/data";
 import {
+  AVAILABILITY_OPTIONS,
+  CARAT_BOUNDS,
   CATEGORY_OPTIONS,
-  PRICE_RANGES,
-  STONE_OPTIONS,
+  CERTIFICATION_OPTIONS,
   METAL_OPTIONS,
-  SHAPE_OPTIONS,
   OCCASION_OPTIONS,
+  PAGE_SIZE,
+  PRICE_BOUNDS,
+  PRICE_RANGES,
+  SHAPE_OPTIONS,
+  STONE_OPTIONS,
   ShopFilterParams,
+  filterAndSortProducts,
   findCanonicalLabel,
   getCategoryHeroMeta,
+  getEffectivePrice,
+  normalizeShopParams,
 } from "@/lib/shopFilter";
 
 interface ShopCatalogueClientProps {
+  allProducts: Product[];
   initialProducts: Product[];
   totalCatalogCount: number;
   initialParams: ShopFilterParams;
   initialError?: string | null;
 }
 
+const SCROLL_RESTORE_KEY = "ayor_shop_scroll_restore_v1";
+
 export default function ShopCatalogueClient({
+  allProducts,
   initialProducts,
   totalCatalogCount,
   initialParams,
   initialError = null,
 }: ShopCatalogueClientProps) {
   const router = useRouter();
-  const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [catalogTotal, setCatalogTotal] = useState<number>(totalCatalogCount);
+  const [catalog, setCatalog] = useState<Product[]>(allProducts);
   const [activeParams, setActiveParams] = useState<ShopFilterParams>(initialParams);
+  const [draftPrice, setDraftPrice] = useState<[number, number]>([
+    initialParams.minPrice,
+    initialParams.maxPrice,
+  ]);
+  const [draftCarat, setDraftCarat] = useState<[number, number]>([
+    initialParams.minCarat,
+    initialParams.maxCarat,
+  ]);
+  const [searchInput, setSearchInput] = useState(initialParams.search);
+  const [searchFocused, setSearchFocused] = useState(false);
+
   const [loadError, setLoadError] = useState<string | null>(initialError);
   const [isRetrying, setIsRetrying] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [compareNotice, setCompareNotice] = useState<string | null>(null);
 
-  // Sync whenever server props update via navigation or back/forward
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  // Keep synced with Server Component props on route changes
   useEffect(() => {
-    setProducts(initialProducts);
-    setCatalogTotal(totalCatalogCount);
+    setCatalog(allProducts);
     setActiveParams(initialParams);
+    setDraftPrice([initialParams.minPrice, initialParams.maxPrice]);
+    setDraftCarat([initialParams.minCarat, initialParams.maxCarat]);
+    setSearchInput(initialParams.search);
     setLoadError(initialError);
-  }, [initialProducts, totalCatalogCount, initialParams, initialError]);
+  }, [allProducts, initialParams, initialError]);
 
-  // Escape closes mobile drawer & lock body scroll when open
+  // Back-button safe URL sync via popstate
+  useEffect(() => {
+    const onPopState = () => {
+      const qs = new URLSearchParams(window.location.search);
+      const raw: Record<string, string> = {};
+      qs.forEach((v, k) => {
+        raw[k] = v;
+      });
+      const parsed = normalizeShopParams(raw);
+      setActiveParams(parsed);
+      setDraftPrice([parsed.minPrice, parsed.maxPrice]);
+      setDraftCarat([parsed.minCarat, parsed.maxCarat]);
+      setSearchInput(parsed.search);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // Scroll position & loaded page count restore when returning via browser Back
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = sessionStorage.getItem(SCROLL_RESTORE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as {
+        pathWithSearch: string;
+        scrollY: number;
+        page: number;
+        savedAt: number;
+      };
+      if (Date.now() - saved.savedAt > 30 * 60 * 1000) {
+        sessionStorage.removeItem(SCROLL_RESTORE_KEY);
+        return;
+      }
+      const currentKey = window.location.pathname + window.location.search;
+      if (saved.pathWithSearch === currentKey) {
+        if (saved.page > 1) {
+          setActiveParams((prev) => ({ ...prev, page: Math.max(prev.page, saved.page) }));
+        }
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: saved.scrollY, behavior: "auto" });
+        });
+        sessionStorage.removeItem(SCROLL_RESTORE_KEY);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const saveScrollState = useCallback(() => {
+    if (typeof window === "undefined") return;
+    try {
+      sessionStorage.setItem(
+        SCROLL_RESTORE_KEY,
+        JSON.stringify({
+          pathWithSearch: window.location.pathname + window.location.search,
+          scrollY: window.scrollY,
+          page: activeParams.page,
+          savedAt: Date.now(),
+        })
+      );
+    } catch {
+      // ignore
+    }
+  }, [activeParams.page]);
+
+  // Close search suggestions on outside click
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (
+        searchContainerRef.current &&
+        !searchContainerRef.current.contains(e.target as Node)
+      ) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, []);
+
+  // Lock body scroll & Escape handler for Mobile Bottom Sheet Filter Drawer
   useEffect(() => {
     if (!mobileFilterOpen) {
       document.body.style.overflow = "";
       return;
     }
     document.body.style.overflow = "hidden";
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMobileFilterOpen(false);
     };
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", onKey);
     };
   }, [mobileFilterOpen]);
 
@@ -69,39 +193,80 @@ export default function ShopCatalogueClient({
     const qs = new URLSearchParams();
     if (next.category && next.category !== "All") qs.set("category", next.category);
     if (next.subcategory && next.subcategory !== "All") qs.set("subcategory", next.subcategory);
-    if (next.price && next.price !== "all") qs.set("price", next.price);
+    if (next.minPrice > PRICE_BOUNDS.min) qs.set("minPrice", String(next.minPrice));
+    if (next.maxPrice < PRICE_BOUNDS.max) qs.set("maxPrice", String(next.maxPrice));
+    if (next.minCarat > CARAT_BOUNDS.min) qs.set("minCarat", String(next.minCarat));
+    if (next.maxCarat < CARAT_BOUNDS.max) qs.set("maxCarat", String(next.maxCarat));
     if (next.stone && next.stone !== "All") qs.set("stone", next.stone);
     if (next.metal && next.metal !== "All") qs.set("metal", next.metal);
     if (next.purity && next.purity !== "All") qs.set("purity", next.purity);
     if (next.shape && next.shape !== "All") qs.set("shape", next.shape);
+    if (next.certification && next.certification !== "All") {
+      qs.set("certification", next.certification);
+    }
+    if (next.availability && next.availability !== "All") {
+      qs.set("availability", next.availability);
+    }
     if (next.occasion && next.occasion !== "All") qs.set("occasion", next.occasion);
     if (next.gender && next.gender !== "All") qs.set("gender", next.gender);
     if (next.style && next.style !== "All") qs.set("style", next.style);
     if (next.search) qs.set("search", next.search);
     if (next.sort && next.sort !== "featured") qs.set("sort", next.sort);
+    if (next.page > 1) qs.set("page", String(next.page));
     return qs.toString();
   };
 
-  const updateFilter = (key: keyof ShopFilterParams, value: string) => {
-    const normalizedVal =
-      key === "price"
-        ? value === "All"
-          ? "all"
-          : value
-        : key === "search" && value === "All"
-        ? ""
-        : value;
+  const applyParams = (
+    next: ShopFilterParams,
+    mode: "push" | "replace" = "push"
+  ) => {
+    setActiveParams(next);
+    const query = buildQueryString(next);
+    const target = query ? `/shop?${query}` : "/shop";
+    if (mode === "push") {
+      router.push(target, { scroll: false });
+    } else {
+      router.replace(target, { scroll: false });
+    }
+  };
 
+  const updateFilter = (key: keyof ShopFilterParams, value: string) => {
     const next: ShopFilterParams = {
       ...activeParams,
-      [key]: normalizedVal,
+      page: 1,
+      [key]: key === "search" && value === "All" ? "" : value,
     };
     if (key === "category") {
       next.subcategory = "All";
     }
-    setActiveParams(next);
-    const query = buildQueryString(next);
-    router.replace(query ? `/shop?${query}` : "/shop", { scroll: false });
+    applyParams(next, "push");
+  };
+
+  const applyPriceBounds = (minP: number, maxP: number) => {
+    setDraftPrice([minP, maxP]);
+    applyParams(
+      {
+        ...activeParams,
+        price: "all",
+        minPrice: minP,
+        maxPrice: maxP,
+        page: 1,
+      },
+      "push"
+    );
+  };
+
+  const applyCaratBounds = (minC: number, maxC: number) => {
+    setDraftCarat([minC, maxC]);
+    applyParams(
+      {
+        ...activeParams,
+        minCarat: minC,
+        maxCarat: maxC,
+        page: 1,
+      },
+      "push"
+    );
   };
 
   const clearAllFilters = () => {
@@ -109,100 +274,202 @@ export default function ShopCatalogueClient({
       category: "All",
       subcategory: "All",
       price: "all",
+      minPrice: PRICE_BOUNDS.min,
+      maxPrice: PRICE_BOUNDS.max,
       metal: "All",
       stone: "All",
       purity: "All",
+      minCarat: CARAT_BOUNDS.min,
+      maxCarat: CARAT_BOUNDS.max,
       shape: "All",
+      certification: "All",
+      availability: "All",
       occasion: "All",
       gender: "All",
       style: "All",
       search: "",
       sort: activeParams.sort || "featured",
+      page: 1,
     };
-    setActiveParams(cleared);
-    router.replace(
-      cleared.sort && cleared.sort !== "featured" ? `/shop?sort=${cleared.sort}` : "/shop",
-      { scroll: false }
-    );
+    setDraftPrice([PRICE_BOUNDS.min, PRICE_BOUNDS.max]);
+    setDraftCarat([CARAT_BOUNDS.min, CARAT_BOUNDS.max]);
+    setSearchInput("");
+    applyParams(cleared, "push");
+  };
+
+  const handleLoadMore = () => {
+    const nextPage = activeParams.page + 1;
+    const next = { ...activeParams, page: nextPage };
+    setActiveParams(next);
+    const query = buildQueryString(next);
+    const target = query ? `/shop?${query}` : "/shop";
+    window.history.replaceState(null, "", target);
   };
 
   const handleRetry = async () => {
     setIsRetrying(true);
     setLoadError(null);
     try {
-      const qs = buildQueryString(activeParams);
-      const res = await fetch(qs ? `/api/products?${qs}` : "/api/products", {
-        cache: "no-store",
-      });
+      const res = await fetch("/api/products", { cache: "no-store" });
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.error || "Unable to load catalogue.");
       }
-      setProducts(data.products || []);
-      setCatalogTotal(data.totalCatalog ?? data.products?.length ?? 0);
+      setCatalog(data.products || []);
       router.refresh();
     } catch (err: any) {
-      setLoadError(err?.message || "Unable to load catalogue. Please check your connection and try again.");
+      setLoadError(
+        err?.message || "Unable to load catalogue. Please check your connection and try again."
+      );
     } finally {
       setIsRetrying(false);
     }
   };
 
+  const handleCompareLimit = () => {
+    setCompareNotice("You can compare up to 3 creations at a time. Remove one to add another.");
+    setTimeout(() => setCompareNotice(null), 3200);
+  };
+
+  // Filtered & sorted list (uses live catalog + activeParams; falls back cleanly to initialProducts on SSR)
+  const filteredProducts = useMemo(() => {
+    if (catalog.length === 0) return initialProducts;
+    return filterAndSortProducts(catalog, activeParams);
+  }, [catalog, activeParams, initialProducts]);
+
+  const visibleLimit = activeParams.page * PAGE_SIZE;
+  const visibleProducts = useMemo(
+    () => filteredProducts.slice(0, visibleLimit),
+    [filteredProducts, visibleLimit]
+  );
+  const hasMore = visibleProducts.length < filteredProducts.length;
+
+  // Instant search suggestions
+  const searchSuggestions = useMemo(() => {
+    const q = searchInput.trim().toLowerCase();
+    if (!q) return [];
+    return catalog
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          p.metal.toLowerCase().includes(q) ||
+          p.shape.toLowerCase().includes(q) ||
+          (p.sku && p.sku.toLowerCase().includes(q))
+      )
+      .slice(0, 6);
+  }, [catalog, searchInput]);
+
   const heroMeta = useMemo(
-    () => getCategoryHeroMeta(activeParams.category, catalogTotal),
-    [activeParams.category, catalogTotal]
+    () => getCategoryHeroMeta(activeParams.category, catalog.length || totalCatalogCount),
+    [activeParams.category, catalog.length, totalCatalogCount]
   );
 
+  const hasPriceRange =
+    activeParams.minPrice > PRICE_BOUNDS.min ||
+    activeParams.maxPrice < PRICE_BOUNDS.max;
+  const hasCaratRange =
+    activeParams.minCarat > CARAT_BOUNDS.min ||
+    activeParams.maxCarat < CARAT_BOUNDS.max;
+
   const activeChips = useMemo(() => {
-    const chips: { key: keyof ShopFilterParams; label: string }[] = [];
+    const chips: { key: string; label: string; onClear: () => void }[] = [];
     if (activeParams.category !== "All") {
       chips.push({
         key: "category",
         label: `Category: ${findCanonicalLabel(CATEGORY_OPTIONS, activeParams.category)}`,
+        onClear: () => updateFilter("category", "All"),
       });
     }
     if (activeParams.subcategory !== "All") {
-      chips.push({ key: "subcategory", label: `Type: ${activeParams.subcategory}` });
+      chips.push({
+        key: "subcategory",
+        label: `Type: ${activeParams.subcategory}`,
+        onClear: () => updateFilter("subcategory", "All"),
+      });
     }
-    if (activeParams.price !== "all") {
-      const found = PRICE_RANGES.find((r) => r.id === activeParams.price);
-      chips.push({ key: "price", label: `Price: ${found?.label || activeParams.price}` });
-    }
-    if (activeParams.stone !== "All") {
-      chips.push({ key: "stone", label: `Stone: ${activeParams.stone}` });
+    if (hasPriceRange) {
+      chips.push({
+        key: "price",
+        label: `Price: ${formatPriceINR(activeParams.minPrice)} – ${formatPriceINR(activeParams.maxPrice)}`,
+        onClear: () => applyPriceBounds(PRICE_BOUNDS.min, PRICE_BOUNDS.max),
+      });
     }
     if (activeParams.metal !== "All") {
       chips.push({
         key: "metal",
         label: `Metal: ${findCanonicalLabel(METAL_OPTIONS, activeParams.metal)}`,
+        onClear: () => updateFilter("metal", "All"),
       });
     }
-    if (activeParams.purity !== "All") {
-      chips.push({ key: "purity", label: `Purity: ${activeParams.purity}` });
+    if (hasCaratRange) {
+      chips.push({
+        key: "carat",
+        label: `Carat: ${activeParams.minCarat}–${activeParams.maxCarat} ct`,
+        onClear: () => applyCaratBounds(CARAT_BOUNDS.min, CARAT_BOUNDS.max),
+      });
     }
     if (activeParams.shape !== "All") {
       chips.push({
         key: "shape",
         label: `Shape: ${findCanonicalLabel(SHAPE_OPTIONS, activeParams.shape)}`,
+        onClear: () => updateFilter("shape", "All"),
+      });
+    }
+    if (activeParams.certification !== "All") {
+      chips.push({
+        key: "certification",
+        label: `Cert: ${findCanonicalLabel(CERTIFICATION_OPTIONS, activeParams.certification)}`,
+        onClear: () => updateFilter("certification", "All"),
+      });
+    }
+    if (activeParams.availability !== "All") {
+      chips.push({
+        key: "availability",
+        label: `Availability: ${findCanonicalLabel(AVAILABILITY_OPTIONS, activeParams.availability)}`,
+        onClear: () => updateFilter("availability", "All"),
+      });
+    }
+    if (activeParams.stone !== "All") {
+      chips.push({
+        key: "stone",
+        label: `Stone: ${activeParams.stone}`,
+        onClear: () => updateFilter("stone", "All"),
       });
     }
     if (activeParams.occasion !== "All") {
       chips.push({
         key: "occasion",
         label: `Occasion: ${findCanonicalLabel(OCCASION_OPTIONS, activeParams.occasion)}`,
+        onClear: () => updateFilter("occasion", "All"),
       });
     }
     if (activeParams.gender !== "All") {
-      chips.push({ key: "gender", label: `Gender: ${activeParams.gender}` });
+      chips.push({
+        key: "gender",
+        label: `Gender: ${activeParams.gender}`,
+        onClear: () => updateFilter("gender", "All"),
+      });
     }
     if (activeParams.style !== "All") {
-      chips.push({ key: "style", label: `Style: ${activeParams.style}` });
+      chips.push({
+        key: "style",
+        label: `Style: ${activeParams.style}`,
+        onClear: () => updateFilter("style", "All"),
+      });
     }
     if (activeParams.search) {
-      chips.push({ key: "search", label: `Search: "${activeParams.search}"` });
+      chips.push({
+        key: "search",
+        label: `Search: "${activeParams.search}"`,
+        onClear: () => {
+          setSearchInput("");
+          updateFilter("search", "");
+        },
+      });
     }
     return chips;
-  }, [activeParams]);
+  }, [activeParams, hasPriceRange, hasCaratRange]);
 
   if (isRetrying) {
     return <ShopSkeleton />;
@@ -210,348 +477,572 @@ export default function ShopCatalogueClient({
 
   const canonicalCategory = findCanonicalLabel(CATEGORY_OPTIONS, activeParams.category);
 
-  return (
+  const renderFilterSections = (closeOnPick: boolean) => (
     <>
-    <div className="max-w-content mx-auto px-4 md:px-8 py-6 md:py-10 space-y-6">
-      {/* 1. Breadcrumbs */}
-      <Breadcrumbs
-        items={
-          activeParams.category !== "All"
-            ? [
-                { label: "Shop Catalogue", href: "/shop" },
-                { label: canonicalCategory },
-              ]
-            : [{ label: "Shop Catalogue" }]
-        }
+      <FilterRadioList
+        title="Category"
+        options={CATEGORY_OPTIONS}
+        selected={activeParams.category}
+        onSelect={(val) => {
+          updateFilter("category", val);
+          if (closeOnPick) setMobileFilterOpen(false);
+        }}
       />
 
-      {/* 2. Hero Header Banner */}
-      <div className="bg-[#F5F0EA] border border-[#DDD8D0] p-6 md:p-10 space-y-3 select-none">
-        <p className="text-[10px] uppercase tracking-[0.22em] font-semibold text-[#8E5B42]">
-          {heroMeta.eyebrow}
-        </p>
-        <h1 className="font-serif text-3xl md:text-4xl text-ink font-light">
-          {heroMeta.title}
-        </h1>
-        <p className="text-xs md:text-sm text-ink-muted max-w-2xl leading-relaxed font-light">
-          {heroMeta.description}
-        </p>
-      </div>
-
-      {/* 3. Filter Bar & Sorting Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-3 border-y border-border-subtle">
-        <div className="flex items-center gap-3">
-          {/* Mobile Filter Button */}
-          <button
-            type="button"
-            onClick={() => setMobileFilterOpen(true)}
-            className="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 border border-border-subtle bg-ivory text-xs uppercase tracking-wider font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981]"
-          >
-            <SlidersHorizontal size={14} />
-            <span>Filters ({activeChips.length})</span>
-          </button>
-
-          <span className="text-xs text-ink-muted">
-            Showing <strong>{products.length}</strong> of {catalogTotal} creations
-          </span>
-        </div>
-
-        {/* Sort selector */}
-        <div className="flex items-center gap-2 text-xs">
-          <label htmlFor="sort-select" className="text-ink-muted font-medium">
-            Sort by:
-          </label>
-          <select
-            id="sort-select"
-            value={activeParams.sort}
-            onChange={(e) => updateFilter("sort", e.target.value)}
-            className="px-3 py-1.5 border border-border-subtle bg-ivory text-ink text-xs focus:outline-none focus:border-ink font-medium"
-          >
-            <option value="featured">Featured &amp; Recommended</option>
-            <option value="bestseller">Customer Bestsellers</option>
-            <option value="newest">New Arrivals</option>
-            <option value="price-low">Price: Low to High</option>
-            <option value="price-high">Price: High to Low</option>
-          </select>
-        </div>
-      </div>
-
-      {/* 4. Active Filter Chips */}
-      {activeChips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-xs text-ink-muted font-medium">Active Filters:</span>
-          {activeChips.map((chip) => (
+      {/* Price Range Slider + Quick Presets */}
+      <div className="space-y-3 pt-3 border-t border-border-subtle">
+        <div className="flex items-center justify-between">
+          <p className="text-[11px] uppercase tracking-wider font-semibold text-ink">
+            Price Range
+          </p>
+          {hasPriceRange && (
             <button
-              key={chip.key}
               type="button"
-              onClick={() => updateFilter(chip.key, "All")}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-ivory-warm border border-border-subtle text-xs text-ink rounded-full hover:border-ink transition-colors"
+              onClick={() => applyPriceBounds(PRICE_BOUNDS.min, PRICE_BOUNDS.max)}
+              className="text-[10px] text-[#8E5B42] hover:underline font-medium"
             >
-              <span>{chip.label}</span>
-              <X size={12} className="text-ink-muted hover:text-ink" />
+              Reset
             </button>
-          ))}
-          <button
-            type="button"
-            onClick={clearAllFilters}
-            className="text-xs text-[#B93826] hover:underline font-semibold ml-2"
-          >
-            Clear All
-          </button>
+          )}
         </div>
-      )}
-
-      {/* 5. Main Content Grid (Sidebar + Products) */}
-      <div className="grid lg:grid-cols-12 gap-8 items-start">
-        {/* DESKTOP FILTER SIDEBAR */}
-        <aside className="hidden lg:block lg:col-span-3 space-y-6 bg-ivory-pure border border-border-subtle p-5 sticky top-24 max-h-[85vh] overflow-y-auto">
-          <div className="flex items-center justify-between border-b border-border-subtle pb-3">
-            <span className="font-serif text-lg text-ink font-medium">Filter By</span>
-            {activeChips.length > 0 && (
+        <DualRangeSlider
+          label="price"
+          min={PRICE_BOUNDS.min}
+          max={PRICE_BOUNDS.max}
+          step={PRICE_BOUNDS.step}
+          valueMin={draftPrice[0]}
+          valueMax={draftPrice[1]}
+          formatValue={(v) => formatPriceINR(v)}
+          onChange={(minP, maxP) => setDraftPrice([minP, maxP])}
+          onCommit={(minP, maxP) => applyPriceBounds(minP, maxP)}
+        />
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {PRICE_RANGES.slice(1).map((r) => {
+            const active =
+              activeParams.minPrice === r.min && activeParams.maxPrice === r.max;
+            return (
               <button
+                key={r.id}
                 type="button"
-                onClick={clearAllFilters}
-                className="text-xs text-champagne-accessible hover:underline font-medium"
+                onClick={() => applyPriceBounds(r.min, r.max)}
+                className={`px-2 py-1 rounded-full text-[10px] border transition-colors ${
+                  active
+                    ? "bg-[#0E382B] text-white border-[#0E382B] font-semibold"
+                    : "bg-[#FAF7F2] text-[#4A4A4A] border-[#DDD8D0] hover:border-[#0E382B]"
+                }`}
               >
-                Reset
+                {r.label}
               </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <FilterRadioList
+        title="Metal"
+        options={METAL_OPTIONS}
+        selected={activeParams.metal}
+        onSelect={(val) => {
+          updateFilter("metal", val);
+          if (closeOnPick) setMobileFilterOpen(false);
+        }}
+        bordered
+      />
+
+      {/* Carat Range Slider */}
+      <div className="space-y-2.5 pt-3 border-t border-border-subtle">
+        <div className="flex items-center justify-between">
+          <p className="text-[11px] uppercase tracking-wider font-semibold text-ink">
+            Carat Range
+          </p>
+          {hasCaratRange && (
+            <button
+              type="button"
+              onClick={() => applyCaratBounds(CARAT_BOUNDS.min, CARAT_BOUNDS.max)}
+              className="text-[10px] text-[#8E5B42] hover:underline font-medium"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+        <DualRangeSlider
+          label="carat"
+          min={CARAT_BOUNDS.min}
+          max={CARAT_BOUNDS.max}
+          step={CARAT_BOUNDS.step}
+          valueMin={draftCarat[0]}
+          valueMax={draftCarat[1]}
+          formatValue={(c) => `${c.toFixed(2)} ct`}
+          onChange={(minC, maxC) => setDraftCarat([minC, maxC])}
+          onCommit={(minC, maxC) => applyCaratBounds(minC, maxC)}
+        />
+      </div>
+
+      <FilterRadioList
+        title="Diamond Shape"
+        options={SHAPE_OPTIONS}
+        selected={activeParams.shape}
+        onSelect={(val) => {
+          updateFilter("shape", val);
+          if (closeOnPick) setMobileFilterOpen(false);
+        }}
+        bordered
+      />
+
+      <FilterRadioList
+        title="Certification"
+        options={CERTIFICATION_OPTIONS}
+        selected={activeParams.certification}
+        onSelect={(val) => {
+          updateFilter("certification", val);
+          if (closeOnPick) setMobileFilterOpen(false);
+        }}
+        bordered
+      />
+
+      <FilterRadioList
+        title="Availability"
+        options={AVAILABILITY_OPTIONS}
+        selected={activeParams.availability}
+        onSelect={(val) => {
+          updateFilter("availability", val);
+          if (closeOnPick) setMobileFilterOpen(false);
+        }}
+        bordered
+      />
+
+      <FilterRadioList
+        title="Stone & Gems"
+        options={STONE_OPTIONS}
+        selected={activeParams.stone}
+        onSelect={(val) => {
+          updateFilter("stone", val);
+          if (closeOnPick) setMobileFilterOpen(false);
+        }}
+        bordered
+      />
+
+      <FilterRadioList
+        title="Occasion"
+        options={OCCASION_OPTIONS}
+        selected={activeParams.occasion}
+        onSelect={(val) => {
+          updateFilter("occasion", val);
+          if (closeOnPick) setMobileFilterOpen(false);
+        }}
+        bordered
+      />
+    </>
+  );
+
+  return (
+    <>
+      <div className="max-w-content mx-auto px-4 md:px-8 py-5 md:py-8 space-y-5">
+        {/* 1. Breadcrumbs */}
+        <Breadcrumbs
+          items={
+            activeParams.category !== "All"
+              ? [
+                  { label: "Shop Catalogue", href: "/shop" },
+                  { label: canonicalCategory },
+                ]
+              : [{ label: "Shop Catalogue" }]
+          }
+        />
+
+        {/* 2. Hero Header Banner */}
+        <div className="bg-[#F5F0EA] border border-[#DDD8D0] p-5 md:p-8 space-y-2.5 select-none rounded-xl">
+          <p className="text-[10px] uppercase tracking-[0.22em] font-semibold text-[#8E5B42]">
+            {heroMeta.eyebrow}
+          </p>
+          <h1 className="font-serif text-3xl md:text-4xl text-ink font-light">
+            {heroMeta.title}
+          </h1>
+          <p className="text-xs md:text-sm text-ink-muted max-w-2xl leading-relaxed font-light">
+            {heroMeta.description}
+          </p>
+        </div>
+
+        {/* 3. Compact Interactive Trust Strip */}
+        <TrustStrip compact />
+
+        {/* 4. Instant Search Box + Result Count + Desktop Sort */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 py-3 border-y border-border-subtle">
+          {/* Search box with instant suggestions */}
+          <div ref={searchContainerRef} className="relative flex-1 max-w-md">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSearchFocused(false);
+                updateFilter("search", searchInput.trim());
+              }}
+              className="relative flex items-center"
+            >
+              <Search
+                size={15}
+                className="absolute left-3 text-[#666666] pointer-events-none"
+                aria-hidden="true"
+              />
+              <label htmlFor="shop-inline-search" className="sr-only">
+                Search jewellery catalogue
+              </label>
+              <input
+                id="shop-inline-search"
+                type="search"
+                value={searchInput}
+                onFocus={() => setSearchFocused(true)}
+                onChange={(e) => {
+                  setSearchInput(e.target.value);
+                  setSearchFocused(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setSearchFocused(false);
+                }}
+                placeholder="Search rings, solitaires, 18K gold, oval..."
+                className="w-full h-10 pl-9 pr-9 rounded-xl border border-[#DDD8D0] bg-white text-xs text-[#111111] placeholder:text-[#7B7B7B] focus:outline-none focus:border-[#0E382B]"
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput("");
+                    if (activeParams.search) updateFilter("search", "");
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 p-1 text-[#777777] hover:text-[#111111]"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </form>
+
+            {/* Instant suggestions dropdown */}
+            {searchFocused && searchInput.trim().length > 0 && (
+              <div
+                role="listbox"
+                aria-label="Instant search suggestions"
+                className="absolute left-0 right-0 top-full mt-1.5 z-40 bg-white border border-[#DDD8D0] rounded-xl shadow-xl overflow-hidden"
+              >
+                {searchSuggestions.length === 0 ? (
+                  <div className="p-4 text-xs text-[#666666]">
+                    No direct matches for &ldquo;{searchInput}&rdquo;. Press Enter to filter catalogue.
+                  </div>
+                ) : (
+                  <>
+                    <div className="divide-y divide-[#F0EBE1] max-h-80 overflow-y-auto">
+                      {searchSuggestions.map((item) => (
+                        <Link
+                          key={item.id}
+                          href={`/product/${item.slug}`}
+                          onClick={() => {
+                            saveScrollState();
+                            setSearchFocused(false);
+                          }}
+                          className="flex items-center gap-3 p-2.5 hover:bg-[#FAF7F2] transition-colors"
+                        >
+                          <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#FAF7F2] border border-[#EAE5DE] flex-shrink-0">
+                            <Image
+                              src={item.images?.[0] || "/products/ring-01-a.jpg"}
+                              alt={item.name}
+                              fill
+                              sizes="40px"
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-serif text-xs font-medium text-[#111111] truncate">
+                              {item.name}
+                            </p>
+                            <p className="text-[10px] text-[#666666] truncate">
+                              {item.category} · {item.metal}
+                            </p>
+                          </div>
+                          <span className="text-xs font-semibold text-[#0E382B] flex-shrink-0">
+                            From {formatPriceINR(getEffectivePrice(item))}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchFocused(false);
+                        updateFilter("search", searchInput.trim());
+                      }}
+                      className="w-full py-2.5 px-3 bg-[#FAF7F2] border-t border-[#DDD8D0] text-[11px] font-semibold text-[#8E5B42] hover:text-[#111111] text-center"
+                    >
+                      Filter catalogue by &ldquo;{searchInput.trim()}&rdquo; →
+                    </button>
+                  </>
+                )}
+              </div>
             )}
           </div>
 
-          <FilterRadioList
-            title="Category"
-            options={CATEGORY_OPTIONS}
-            selected={activeParams.category}
-            onSelect={(val) => updateFilter("category", val)}
-          />
+          <div className="flex items-center justify-between md:justify-end gap-4">
+            {/* Result Count Label */}
+            <span className="text-xs text-ink-muted" aria-live="polite">
+              Showing <strong>{visibleProducts.length}</strong> of{" "}
+              <strong>{filteredProducts.length}</strong> {heroMeta.nounPlural}
+            </span>
 
-          <div className="space-y-2 pt-3 border-t border-border-subtle">
-            <p className="text-[11px] uppercase tracking-wider font-semibold text-ink">Price Range</p>
-            <div className="space-y-1 text-xs">
-              {PRICE_RANGES.map((range) => (
-                <button
-                  key={range.id}
-                  type="button"
-                  onClick={() => updateFilter("price", range.id)}
-                  className={`w-full text-left py-1 flex items-center justify-between transition-colors ${
-                    activeParams.price === range.id
-                      ? "font-semibold text-champagne-accessible"
-                      : "text-ink-muted hover:text-ink"
-                  }`}
-                >
-                  <span>{range.label}</span>
-                  {activeParams.price === range.id && <Check size={13} />}
-                </button>
-              ))}
+            {/* Desktop Sort Selector */}
+            <div className="hidden lg:flex items-center gap-2 text-xs">
+              <label htmlFor="sort-select" className="text-ink-muted font-medium">
+                Sort by:
+              </label>
+              <select
+                id="sort-select"
+                value={activeParams.sort}
+                onChange={(e) => updateFilter("sort", e.target.value)}
+                className="px-3 py-1.5 rounded-lg border border-border-subtle bg-ivory text-ink text-xs focus:outline-none focus:border-ink font-medium"
+              >
+                <option value="featured">Featured</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="newest">Newest</option>
+                <option value="bestseller">Bestsellers</option>
+              </select>
             </div>
           </div>
-
-          <FilterRadioList
-            title="Stone & Gems"
-            options={STONE_OPTIONS}
-            selected={activeParams.stone}
-            onSelect={(val) => updateFilter("stone", val)}
-            bordered
-          />
-
-          <FilterRadioList
-            title="Precious Metal"
-            options={METAL_OPTIONS}
-            selected={activeParams.metal}
-            onSelect={(val) => updateFilter("metal", val)}
-            bordered
-          />
-
-          <FilterRadioList
-            title="Diamond Shape"
-            options={SHAPE_OPTIONS}
-            selected={activeParams.shape}
-            onSelect={(val) => updateFilter("shape", val)}
-            bordered
-          />
-
-          <FilterRadioList
-            title="Occasion"
-            options={OCCASION_OPTIONS}
-            selected={activeParams.occasion}
-            onSelect={(val) => updateFilter("occasion", val)}
-            bordered
-          />
-        </aside>
-
-        {/* PRODUCT CATALOGUE GRID / ERROR / EMPTY STATES */}
-        <div className="lg:col-span-9 space-y-6">
-          {loadError ? (
-            <div
-              role="alert"
-              className="bg-ivory-pure border border-[#E5C9C9] p-10 text-center space-y-4 rounded-xl"
-            >
-              <AlertCircle size={28} className="mx-auto text-[#B93826]" />
-              <div className="space-y-1">
-                <p className="font-serif text-2xl text-ink">Unable to load catalogue</p>
-                <p className="text-xs text-ink-muted max-w-md mx-auto">{loadError}</p>
-              </div>
-              <button
-                type="button"
-                onClick={handleRetry}
-                className="btn-primary text-xs font-semibold px-6 py-3 inline-flex items-center gap-2"
-              >
-                <RefreshCw size={14} />
-                <span>Retry Loading Catalogue</span>
-              </button>
-            </div>
-          ) : products.length === 0 ? (
-            <div className="bg-ivory-pure border border-border-subtle p-12 text-center space-y-4">
-              <p className="font-serif text-2xl text-ink">No creations match the selected filters</p>
-              <p className="text-xs text-ink-muted max-w-sm mx-auto">
-                Try clearing one or more filters, or reset to explore all {catalogTotal} fine jewellery creations.
-              </p>
-              <button
-                type="button"
-                onClick={clearAllFilters}
-                className="btn-primary text-xs font-semibold px-6 py-3"
-              >
-                Clear All Filters
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 md:gap-6">
-              {products.map((product, index) => (
-                <ProductCard key={product.id} product={product} priority={index < 3} />
-              ))}
-            </div>
-          )}
         </div>
+
+        {/* 5. Mobile Sticky Filter & Sort Bar */}
+        <div className="lg:hidden sticky top-[72px] z-20 -mx-4 px-4 py-2.5 bg-ivory-pure/95 backdrop-blur-md border-b border-border-subtle flex items-center gap-2.5 shadow-2xs">
+          <button
+            type="button"
+            onClick={() => setMobileFilterOpen(true)}
+            className="flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-[#DDD8D0] bg-[#FAF7F2] text-xs uppercase tracking-wider font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981]"
+          >
+            <SlidersHorizontal size={14} />
+            <span>Filter ({activeChips.length})</span>
+          </button>
+
+          <div className="flex-1 relative">
+            <label htmlFor="mobile-sort-select" className="sr-only">
+              Sort products
+            </label>
+            <ArrowUpDown
+              size={13}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#4A4A4A] pointer-events-none"
+              aria-hidden="true"
+            />
+            <select
+              id="mobile-sort-select"
+              value={activeParams.sort}
+              onChange={(e) => updateFilter("sort", e.target.value)}
+              className="w-full pl-8 pr-7 py-2.5 rounded-xl border border-[#DDD8D0] bg-[#FAF7F2] text-xs uppercase tracking-wider font-semibold text-ink appearance-none focus:outline-none focus:border-[#0E382B]"
+            >
+              <option value="featured">Sort: Featured</option>
+              <option value="price-low">Sort: Price Low–High</option>
+              <option value="price-high">Sort: Price High–Low</option>
+              <option value="newest">Sort: Newest</option>
+              <option value="bestseller">Sort: Bestsellers</option>
+            </select>
+            <ChevronDown
+              size={14}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#4A4A4A] pointer-events-none"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+
+        {/* 6. Applied-Filter Chips Row with "Clear all" */}
+        {activeChips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <span className="text-xs text-ink-muted font-medium">Applied Filters:</span>
+            {activeChips.map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={chip.onClear}
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-ivory-warm border border-border-subtle text-xs text-ink rounded-full hover:border-ink transition-colors"
+              >
+                <span>{chip.label}</span>
+                <X size={12} className="text-ink-muted hover:text-ink" />
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="text-xs text-[#B93826] hover:underline font-semibold ml-1"
+            >
+              Clear all
+            </button>
+          </div>
+        )}
+
+        {/* 7. Main Content Grid (Sidebar + Products) */}
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          {/* DESKTOP FILTER SIDEBAR */}
+          <aside className="hidden lg:block lg:col-span-3 space-y-5 bg-ivory-pure border border-border-subtle rounded-xl p-5 sticky top-24 max-h-[82vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+              <span className="font-serif text-lg text-ink font-medium">Filter By</span>
+              {activeChips.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="text-xs text-champagne-accessible hover:underline font-medium"
+                >
+                  Clear all
+                </button>
+              )}
+            </div>
+
+            {renderFilterSections(false)}
+          </aside>
+
+          {/* PRODUCT CATALOGUE GRID + LOAD MORE */}
+          <div className="lg:col-span-9 space-y-8">
+            {loadError ? (
+              <div
+                role="alert"
+                className="bg-ivory-pure border border-[#E5C9C9] p-10 text-center space-y-4 rounded-xl"
+              >
+                <AlertCircle size={28} className="mx-auto text-[#B93826]" />
+                <div className="space-y-1">
+                  <p className="font-serif text-2xl text-ink">Unable to load catalogue</p>
+                  <p className="text-xs text-ink-muted max-w-md mx-auto">{loadError}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleRetry}
+                  className="btn-primary text-xs font-semibold px-6 py-3 inline-flex items-center gap-2"
+                >
+                  <RefreshCw size={14} />
+                  <span>Retry Loading Catalogue</span>
+                </button>
+              </div>
+            ) : filteredProducts.length === 0 ? (
+              <div className="bg-ivory-pure border border-border-subtle rounded-xl p-12 text-center space-y-4">
+                <p className="font-serif text-2xl text-ink">No creations match your filters</p>
+                <p className="text-xs text-ink-muted max-w-sm mx-auto">
+                  Try widening your price or carat range, or reset filters to explore all {catalog.length || totalCatalogCount} creations.
+                </p>
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="btn-primary text-xs font-semibold px-6 py-3"
+                >
+                  Clear All Filters
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-5">
+                  {visibleProducts.map((product, index) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      priority={index < 3}
+                      onQuickView={(p) => setQuickViewProduct(p)}
+                      onNavigate={saveScrollState}
+                      onCompareLimit={handleCompareLimit}
+                    />
+                  ))}
+                </div>
+
+                {/* Load More with Scroll Position Preservation */}
+                {hasMore && (
+                  <div className="pt-4 text-center space-y-2.5">
+                    <p className="text-xs text-[#666666]">
+                      Showing {visibleProducts.length} of {filteredProducts.length} {heroMeta.nounPlural}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleLoadMore}
+                      className="btn-outline px-8 py-3 text-xs font-semibold rounded-xl cursor-pointer"
+                    >
+                      Load More Creations ({filteredProducts.length - visibleProducts.length} remaining)
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* 8. Recently Viewed Creations Strip */}
+        <RecentlyViewedStrip allProducts={catalog} onNavigate={saveScrollState} />
       </div>
 
-      </div>
-
-      {/* MOBILE FILTER DRAWER (outside space-y-6 so top:0 has zero margin offset, z-[70] above sticky header) */}
+      {/* MOBILE BOTTOM SHEET FILTER DRAWER */}
       {mobileFilterOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Filter jewellery catalogue"
-          className="fixed inset-0 z-[70] bg-ink/60 backdrop-blur-sm lg:hidden flex justify-end animate-fadeIn"
+          className="fixed inset-0 z-[70] bg-ink/60 backdrop-blur-sm lg:hidden flex items-end animate-fadeIn"
           onClick={() => setMobileFilterOpen(false)}
         >
           <div
-            className="w-4/5 max-w-xs h-full bg-ivory-pure flex flex-col animate-slideLeft shadow-2xl"
+            className="w-full max-h-[86vh] bg-ivory-pure rounded-t-3xl flex flex-col shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border-subtle flex-shrink-0">
-              <span className="font-serif text-xl font-medium text-ink">Filters</span>
-              <button
-                type="button"
-                onClick={() => setMobileFilterOpen(false)}
-                aria-label="Close filters"
-                className="p-1.5 text-ink-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981] rounded"
-              >
-                <X size={20} />
-              </button>
+            {/* Drag Handle + Sheet Header */}
+            <div className="px-6 pt-3 pb-4 border-b border-border-subtle flex-shrink-0">
+              <div className="w-10 h-1 bg-[#DDD8D0] rounded-full mx-auto mb-3" />
+              <div className="flex items-center justify-between">
+                <span className="font-serif text-xl font-medium text-ink">
+                  Filter Creations
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileFilterOpen(false)}
+                  aria-label="Close filters"
+                  className="p-1.5 text-ink-muted hover:text-ink rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981]"
+                >
+                  <X size={20} />
+                </button>
+              </div>
             </div>
 
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-              <FilterRadioList
-                title="Category"
-                options={CATEGORY_OPTIONS}
-                selected={activeParams.category}
-                onSelect={(val) => {
-                  updateFilter("category", val);
-                  setMobileFilterOpen(false);
-                }}
-              />
-
-              <FilterRadioList
-                title="Stone & Gems"
-                options={STONE_OPTIONS}
-                selected={activeParams.stone}
-                onSelect={(val) => {
-                  updateFilter("stone", val);
-                  setMobileFilterOpen(false);
-                }}
-                bordered
-              />
-
-              <FilterRadioList
-                title="Precious Metal"
-                options={METAL_OPTIONS}
-                selected={activeParams.metal}
-                onSelect={(val) => {
-                  updateFilter("metal", val);
-                  setMobileFilterOpen(false);
-                }}
-                bordered
-              />
-
-              <FilterRadioList
-                title="Diamond Shape"
-                options={SHAPE_OPTIONS}
-                selected={activeParams.shape}
-                onSelect={(val) => {
-                  updateFilter("shape", val);
-                  setMobileFilterOpen(false);
-                }}
-                bordered
-              />
-
-              <div className="space-y-2 pt-3 border-t border-border-subtle">
-                <p className="text-[11px] uppercase tracking-wider font-semibold text-ink">Price Range</p>
-                <div className="space-y-1 text-xs">
-                  {PRICE_RANGES.map((r) => (
-                    <button
-                      key={r.id}
-                      type="button"
-                      onClick={() => {
-                        updateFilter("price", r.id);
-                        setMobileFilterOpen(false);
-                      }}
-                      className={`w-full text-left py-1 flex items-center justify-between ${
-                        activeParams.price === r.id
-                          ? "font-semibold text-champagne-accessible"
-                          : "text-ink-muted hover:text-ink"
-                      }`}
-                    >
-                      <span>{r.label}</span>
-                      {activeParams.price === r.id && <Check size={13} />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <FilterRadioList
-                title="Occasion"
-                options={OCCASION_OPTIONS}
-                selected={activeParams.occasion}
-                onSelect={(val) => {
-                  updateFilter("occasion", val);
-                  setMobileFilterOpen(false);
-                }}
-                bordered
-              />
+              {renderFilterSections(false)}
             </div>
 
-            <div className="p-5 border-t border-border-subtle space-y-2 bg-ivory-pure flex-shrink-0">
+            <div className="p-4 border-t border-border-subtle grid grid-cols-2 gap-3 bg-ivory-pure flex-shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   clearAllFilters();
                   setMobileFilterOpen(false);
                 }}
-                className="w-full py-2.5 text-xs text-[#B93826] font-semibold border border-[#B93826]"
+                className="py-3 text-xs text-[#B93826] font-semibold border border-[#B93826] rounded-xl"
               >
                 Clear All
               </button>
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
-                className="btn-primary w-full py-2.5 text-xs font-semibold text-center"
+                className="btn-primary py-3 text-xs font-semibold text-center rounded-xl"
               >
-                Show {products.length} Results
+                Show {filteredProducts.length} Results
               </button>
             </div>
           </div>
         </div>
+      )}
+
+      {/* QUICK VIEW MODAL */}
+      <QuickViewModal
+        product={quickViewProduct}
+        onClose={() => setQuickViewProduct(null)}
+        onSaveScroll={saveScrollState}
+      />
+
+      {/* COMPARE BAR & MODAL */}
+      <CompareBar allProducts={catalog} />
+
+      {/* Compare Max-3 Notice Toast */}
+      {compareNotice && (
+        <aside
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[80] bg-[#1A1A1A] text-white px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl border border-[#C09981]/50"
+        >
+          {compareNotice}
+        </aside>
       )}
     </>
   );

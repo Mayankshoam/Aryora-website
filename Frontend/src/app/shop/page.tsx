@@ -80,6 +80,7 @@ export default function ShopPage({ searchParams = {} }: ShopPageProps) {
 
   return (
     <ShopCatalogueClient
+      allProducts={allProducts}
       initialProducts={filteredProducts}
       totalCatalogCount={allProducts.length}
       initialParams={params}
