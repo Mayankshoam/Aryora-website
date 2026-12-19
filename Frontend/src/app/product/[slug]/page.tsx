@@ -692,7 +692,7 @@ export default function ProductDetailPage() {
               <div className="space-y-1">
                 <RotateCcw size={18} className="mx-auto text-[#108474]" />
                 <p className="font-semibold text-[#1A1A1A]">{POLICY_CONFIG.returnWindowDays}-Day</p>
-                <p className="text-[9px]">Exchange &amp; Moneyback</p>
+                <p className="text-[9px]">Easy Exchange</p>
               </div>
               <div className="space-y-1">
                 <ShieldCheck size={18} className="mx-auto text-[#108474]" />
@@ -918,7 +918,7 @@ export default function ProductDetailPage() {
                       • <strong>{POLICY_CONFIG.returnFullTitle}:</strong> {POLICY_CONFIG.returnSummary} ({POLICY_CONFIG.returnEligibility})
                     </p>
                     <p>
-                      • <strong>Fast {POLICY_CONFIG.refundInitiationWindow}:</strong> Full-value refunds or exchanges initiated within 48 hours of inspection to original payment source.
+                      • <strong>Fast {POLICY_CONFIG.refundInitiationWindow}:</strong> Refund or exchange initiated within 48 hours of inspection to original payment source.
                     </p>
                   </div>
                 )}

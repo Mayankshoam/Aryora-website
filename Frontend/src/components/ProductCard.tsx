@@ -28,6 +28,7 @@ import {
   getProductBadge,
   isCustomizableRing,
 } from "@/lib/shopFilter";
+import { SILVER_PURITY_LABEL } from "@/config/policies";
 
 interface ProductCardProps {
   product: Product;
@@ -41,8 +42,8 @@ const METAL_SWATCH_COLORS: Record<string, { bg: string; label: string }> = {
   "Yellow Gold": { bg: "#D4AF37", label: "Yellow Gold" },
   "Rose Gold": { bg: "#C98A7D", label: "Rose Gold" },
   "White Gold": { bg: "#D9D9D9", label: "White Gold" },
-  "925 Sterling Silver": { bg: "#E6E8EA", label: "925 Silver" },
-  Silver: { bg: "#E6E8EA", label: "Silver" },
+  "925 Sterling Silver": { bg: "#E6E8EA", label: SILVER_PURITY_LABEL },
+  Silver: { bg: "#E6E8EA", label: SILVER_PURITY_LABEL },
 };
 
 export default function ProductCard({
@@ -55,7 +56,7 @@ export default function ProductCard({
   const isAntiTarnish = isAntiTarnishProduct(product);
 
   const [selectedMetal, setSelectedMetal] = useState<string>(
-    isAntiTarnish ? "Anti-Tarnish PVD" : product.metal || "925 Sterling Silver"
+    isAntiTarnish ? "Anti-Tarnish PVD" : product.metal || SILVER_PURITY_LABEL
   );
   const [isHovered, setIsHovered] = useState(false);
   const [tapShowSecond, setTapShowSecond] = useState(false);
@@ -113,7 +114,7 @@ export default function ProductCard({
   const shortMetalTag = isAntiTarnish
     ? "Anti-Tarnish PVD"
     : (product.metal || "").toLowerCase().includes("silver")
-    ? "925 Silver"
+    ? SILVER_PURITY_LABEL
     : product.purity
     ? `${product.purity} Gold`
     : product.metal;

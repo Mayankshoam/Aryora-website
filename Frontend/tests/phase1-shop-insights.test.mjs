@@ -1,8 +1,9 @@
 /**
- * Phase 1 Verification Suite:
- * - Single source of truth site/policy config (no resizing policy, 7-day exchange & full-value moneyback)
- * - Shop filtering & sorting parity
- * - Analytics insights IST hour & slot bucketing
+ * Phase 1 & Policy Lock Verification Suite:
+ * - Single source of truth `/config/policies.ts` with mandatory owner-confirmation comment
+ * - Policy Lock: 7-day exchange only (zero 15-day claims), untouched Lifetime Buyback & non-exchange policies
+ * - Single contact config (aryora.legacy@hotmail.com via env/config)
+ * - OG images, admin auth hardening, and catalog assertions
  */
 
 import assert from "node:assert/strict";
@@ -15,8 +16,20 @@ console.log("==================================================");
 console.log("  AYOR PHASE 1: CONFIG, POLICY, SHOP & OG CHECKS  ");
 console.log("==================================================");
 
-// 1. Verify policy unification across key storefront files (no resizing policy left behind)
+// 0. Verify canonical /config/policies.ts exists with owner warning comment and Policy Lock values
+const policiesFile = fs.readFileSync(path.join(ROOT, "src", "config", "policies.ts"), "utf8");
+assert(
+  policiesFile.includes("Changing these values changes customer promises. Confirm with the owner."),
+  "src/config/policies.ts must include exact owner warning comment"
+);
+assert(policiesFile.includes("windowDays: 7"), "Exchange window must be locked to 7 days");
+assert(policiesFile.includes('title: "Lifetime Buyback"'), "Buyback title must remain Lifetime Buyback");
+assert.equal(/ayor\.legacy@hotmail/i.test(policiesFile), false, "No stale typo email in policies.ts");
+console.log("✔ [Policies Source]: src/config/policies.ts owner comment and Policy Lock verified.");
+
+// 1. Verify zero 15-day or full-value moneyback policy creep across storefront files
 const filesToAudit = [
+  "src/config/policies.ts",
   "src/lib/config/site.ts",
   "src/components/TrustStrip.tsx",
   "src/components/Footer.tsx",
@@ -41,12 +54,17 @@ for (const rel of filesToAudit) {
     `Unexpected 15-day policy reference found in ${rel}`
   );
   assert.equal(
-    /resiz/i.test(content),
+    /full[-\s]*value moneyback|full[-\s]*value exchange/i.test(content),
     false,
-    `Unexpected resizing policy reference found in ${rel}`
+    `Unexpected extended moneyback/buyback claim found in ${rel}`
+  );
+  assert.equal(
+    /ayor\.legacy@hotmail\.com/i.test(content),
+    false,
+    `Stale ayor.legacy@hotmail.com typo found in ${rel}`
   );
 }
-console.log("✔ [Policy Audit]: Zero 15-day or ring-resizing policy conflicts across all 13 storefront files.");
+console.log("✔ [Policy Audit]: Zero 15-day or extended buyback/moneyback policy creep across 14 storefront files.");
 
 // 2. Verify 1200x630 JPG OG images exist and no broken /site/cat-*.svg references remain in src/
 const expectedOgFiles = [
@@ -89,3 +107,4 @@ console.log(`✔ [Catalog Data]: Verified ${products.length} products (${rings.l
 console.log("==================================================");
 console.log("🎉 ALL PHASE 1 AUTOMATED CHECKS PASSED!           ");
 console.log("==================================================");
+

@@ -15,7 +15,7 @@ import {
 } from "@/components/ring3d/types";
 import { useAryoraStore } from "@/lib/store";
 import { getProductBySlug, Product } from "@/lib/data";
-import { POLICY_CONFIG } from "@/lib/config/site";
+import { POLICY_CONFIG, SILVER_PURITY_LABEL } from "@/config/policies";
 import {
   Sparkles,
   ShoppingBag,
@@ -600,7 +600,7 @@ export default function CustomizePage() {
               <span className="font-medium text-[#111111] line-clamp-1">
                 {ringConfig.carat.toFixed(2)}ct {ringConfig.shape.toUpperCase()} ·{" "}
                 {ringConfig.metal === "silver"
-                  ? "925 STERLING SILVER"
+                  ? SILVER_PURITY_LABEL.toUpperCase()
                   : `${ringConfig.karat}KT ${ringConfig.metal.toUpperCase()}`}{" "}
                 · SIZE {ringConfig.indianSize}
               </span>
@@ -625,7 +625,7 @@ export default function CustomizePage() {
               </div>
               <div className="flex items-center gap-1.5 bg-[#FAF7F2] p-2 rounded-lg border border-[#EBE5DB]">
                 <RotateCw size={14} className="text-[#0E382B] shrink-0" />
-                <span className="font-medium text-[#222222]">Lifetime Buyback</span>
+                <span className="font-medium text-[#222222]">{POLICY_CONFIG.buybackTitle}</span>
               </div>
             </div>
           </div>
@@ -690,7 +690,7 @@ export default function CustomizePage() {
               <p className="text-xs text-[#666666]">
                 IGI Certified Solitaire ·{" "}
                 {ringConfig.metal === "silver"
-                  ? "925 Sterling Silver"
+                  ? SILVER_PURITY_LABEL
                   : `${ringConfig.karat}KT Gold`}{" "}
                 · Handcrafted in Lucknow Atelier
               </p>
@@ -1483,7 +1483,7 @@ export default function CustomizePage() {
                 Wrap a narrow strip of paper snugly around your finger base. Mark where the paper overlaps and measure the millimeter length on a ruler. Compare with the circumference above.
               </p>
               <p className="text-[10px] text-[#0E382B] font-medium pt-1">
-                ✓ {POLICY_CONFIG.returnFullTitle} &amp; Lifetime Exchange applies on standard pieces.
+                ✓ {POLICY_CONFIG.returnFullTitle} &amp; {POLICY_CONFIG.buybackTitle} applies on standard pieces.
               </p>
             </div>
 

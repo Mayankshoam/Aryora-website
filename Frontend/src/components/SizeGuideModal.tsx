@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { X, Check } from "lucide-react";
 import { useAryoraStore } from "@/lib/store";
-import { POLICY_CONFIG } from "@/lib/config/site";
+import { POLICY_CONFIG } from "@/config/policies";
 
 const RING_SIZES = [
   { size: 6, mm: 14.65, inches: 0.58 },
@@ -68,7 +68,7 @@ export default function SizeGuideModal() {
             <Check size={14} className="text-champagne-accessible" /> {POLICY_CONFIG.returnFullTitle}
           </p>
           <p>
-            If your ring fit is not quite right, enjoy our {POLICY_CONFIG.returnShortTitle.toLowerCase()} on unworn pieces in original packaging. If you are between two sizes, we always advise selecting the larger size.
+            If your ring fit is not quite right, enjoy our {POLICY_CONFIG.returnShortTitle.toLowerCase()} ({POLICY_CONFIG.returnWindowDays}-day return and exchange window on unworn pieces in original packaging). If you are between two sizes, we always advise selecting the larger size.
           </p>
         </div>
 

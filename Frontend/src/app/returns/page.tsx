@@ -6,11 +6,12 @@ import {
   AlertTriangle,
   PackageCheck,
 } from "lucide-react";
-import { POLICY_CONFIG, SITE_CONFIG, getWhatsAppUrl } from "@/lib/config/site";
+import { EXCHANGE_POLICY, POLICY_CONFIG, SILVER_PURITY_LABEL } from "@/config/policies";
+import { SITE_CONFIG, getWhatsAppUrl } from "@/lib/config/site";
 
 export const metadata = {
-  title: `${POLICY_CONFIG.returnFullTitle}`,
-  description: `Official ${POLICY_CONFIG.returnWindowDays}-day exchange and full-value moneyback policy for AYOR Fine Jewellery.`,
+  title: EXCHANGE_POLICY.metadataTitle,
+  description: EXCHANGE_POLICY.metadataDescription,
 };
 
 export default function ReturnsPage() {
@@ -20,10 +21,10 @@ export default function ReturnsPage() {
 
       <div className="max-w-3xl space-y-3">
         <span className="text-[10px] uppercase tracking-[0.24em] font-semibold text-[#C09981]">
-          925 Sterling Silver Assurance
+          {SILVER_PURITY_LABEL} Assurance
         </span>
         <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#111111] font-light">
-          Shipping, Return & Refund Policy
+          {EXCHANGE_POLICY.pageTitle}
         </h1>
         <p className="text-sm text-[#555555] leading-relaxed">
           At AYOR Fine Jewellery, we are committed to delivering the finest silver and fine jewellery with complete transparency and care. Please review our policies regarding order processing, transit, returns, and refunds.
@@ -41,7 +42,7 @@ export default function ReturnsPage() {
           {
             icon: RotateCcw,
             title: POLICY_CONFIG.returnShortTitle,
-            desc: `${POLICY_CONFIG.returnWindowDays}-day full-value moneyback or exchange for unworn, unused items with tags intact.`,
+            desc: POLICY_CONFIG.returnSummary,
           },
           {
             icon: Video,
@@ -51,7 +52,7 @@ export default function ReturnsPage() {
           {
             icon: PackageCheck,
             title: POLICY_CONFIG.refundInitiationWindow,
-            desc: "Full-value refund or exchange initiated within 48 hours of warehouse inspection.",
+            desc: "Refund initiated within 48 hours of warehouse inspection.",
           },
         ].map((item) => {
           const Icon = item.icon;
@@ -121,13 +122,13 @@ export default function ReturnsPage() {
         <div className="space-y-3 pt-6">
           <h2 className="font-serif text-xl sm:text-2xl text-[#111111] font-medium flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-[#0E382B] text-white text-xs flex items-center justify-center">3</span>
-            <span>{POLICY_CONFIG.returnFullTitle}</span>
+            <span>Return &amp; Replacement Policy ({POLICY_CONFIG.returnWindowDays}-Day Window)</span>
           </h2>
           <div className="text-xs sm:text-sm text-[#555555] space-y-2 leading-relaxed">
             <p>
               We want you to love your AYOR pieces. We offer a{" "}
-              <strong>{POLICY_CONFIG.returnWindowDays}-Day Exchange &amp; Full-Value Moneyback Policy</strong>{" "}
-              from the date of physical delivery for unused, unworn items—with zero deductions on full-value returns and exchanges.
+              <strong>{POLICY_CONFIG.returnWindowDays}-Day Return Policy</strong>{" "}
+              from the date of physical delivery for unused, unworn items.
             </p>
             <ul className="list-disc pl-5 space-y-1">
               <li>
@@ -189,7 +190,7 @@ export default function ReturnsPage() {
         </div>
         <div className="flex items-center gap-3">
           <a
-            href={getWhatsAppUrl("Hello AYOR, I need assistance with an exchange, moneyback return, or shipping.")}
+            href={getWhatsAppUrl("Hello AYOR, I need assistance with returns, exchange, or shipping.")}
             target="_blank"
             rel="noreferrer"
             className="bg-[#0E382B] text-white px-5 py-2.5 rounded-lg font-semibold uppercase tracking-wider hover:bg-[#144636] transition-colors"

@@ -1,7 +1,27 @@
 /**
- * AYOR Single Source of Truth: Site URL, Contact, WhatsApp, and Store Policies.
+ * AYOR Site, Contact, and Media Configuration.
+ * Policy definitions live in `@/config/policies` and are re-exported here.
  * Environment variables override defaults without requiring code changes.
  */
+import {
+  EXCHANGE_POLICY,
+  BUYBACK_POLICY,
+  SHIPPING_POLICY,
+  METAL_PURITY,
+  SILVER_PURITY_LABEL,
+  POLICY_CONFIG,
+  TRUST_STRIP_ITEMS,
+} from "@/config/policies";
+
+export {
+  EXCHANGE_POLICY,
+  BUYBACK_POLICY,
+  SHIPPING_POLICY,
+  METAL_PURITY,
+  SILVER_PURITY_LABEL,
+  POLICY_CONFIG,
+  TRUST_STRIP_ITEMS,
+};
 
 const rawSiteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -13,7 +33,7 @@ export const SITE_URL = rawSiteUrl.replace(/\/+$/, "");
 export const CONTACT_EMAIL =
   process.env.NEXT_PUBLIC_CONTACT_EMAIL ||
   process.env.CONTACT_EMAIL ||
-  "ayor.legacy@hotmail.com";
+  "aryora.legacy@hotmail.com";
 
 export const WHATSAPP_NUMBER_RAW = (
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ||
@@ -27,49 +47,12 @@ export const WHATSAPP_DISPLAY =
     ? `+91 ${WHATSAPP_NUMBER_RAW.slice(2)}`
     : `+${WHATSAPP_NUMBER_RAW}`);
 
-export const POLICY_CONFIG = {
-  returnWindowDays: 7,
-  returnShortTitle: "7-Day Exchange & Moneyback",
-  returnFullTitle: "7-Day Exchange & Full-Value Moneyback Policy",
-  returnSummary: "100% full-value moneyback or exchange within 7 days of delivery",
-  returnEligibility:
-    "Unworn, unused pieces in original tamper-evident presentation box with authenticity tags & IGI dossier intact.",
-  buybackTitle: "Lifetime Exchange & Buyback",
-  buybackSummary: "Guaranteed full-value exchange & buyback policy",
-  dispatchWindow: "24–48h Dispatch",
-  refundInitiationWindow: "48h Fast Refund",
-  refundCreditTimeline: "5–7 business days",
-  warrantyMonths: 6,
-  insuredShippingTitle: "Free Insured Transit",
-  insuredShippingSummary: "Pan-India doorstep delivery via BlueDart / BVC",
-} as const;
+export const CONTACT_PHONE =
+  process.env.NEXT_PUBLIC_CONTACT_PHONE ||
+  process.env.CONTACT_PHONE ||
+  WHATSAPP_DISPLAY;
 
-export const TRUST_STRIP_ITEMS = [
-  {
-    title: "100% IGI Certified",
-    desc: "Laser-inscribed independent dossier with every diamond",
-    badge: "100% IGI",
-    icon: "Award",
-  },
-  {
-    title: POLICY_CONFIG.returnShortTitle,
-    desc: POLICY_CONFIG.returnSummary,
-    badge: `${POLICY_CONFIG.returnWindowDays} Days`,
-    icon: "RotateCcw",
-  },
-  {
-    title: POLICY_CONFIG.buybackTitle,
-    desc: POLICY_CONFIG.buybackSummary,
-    badge: "Full Value",
-    icon: "ShieldCheck",
-  },
-  {
-    title: "Hallmarked 18K & 925",
-    desc: "BIS 750 HUID gold & certified 925 sterling silver",
-    badge: "BIS 750",
-    icon: "CheckCircle",
-  },
-] as const;
+const CONTACT_PHONE_DIGITS = CONTACT_PHONE.replace(/\D/g, "") || WHATSAPP_NUMBER_RAW;
 
 export const SITE_CONFIG = {
   brandName: "Ayor",
@@ -79,14 +62,15 @@ export const SITE_CONFIG = {
   address: "Ayor Fine Jewellery Studio, Hazratganj / Aliganj, Lucknow, UP 226001",
   siteUrl: SITE_URL,
   contactEmail: CONTACT_EMAIL,
-  phoneDisplay: WHATSAPP_DISPLAY,
-  phoneHref: `tel:+${WHATSAPP_NUMBER_RAW}`,
+  phoneDisplay: CONTACT_PHONE,
+  phoneHref: `tel:+${CONTACT_PHONE_DIGITS}`,
   whatsappRaw: WHATSAPP_NUMBER_RAW,
   whatsappDisplay: WHATSAPP_DISPLAY,
   instagramUrl: "https://instagram.com/ayorjewellery",
   instagramHandle: "@ayorjewellery",
-  defaultOgImage: "/og/ayor-default.png",
+  defaultOgImage: "/og/ayor-default.jpg",
   policy: POLICY_CONFIG,
+  silverPurityLabel: SILVER_PURITY_LABEL,
 } as const;
 
 export function getAbsoluteUrl(path = "/"): string {

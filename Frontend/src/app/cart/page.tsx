@@ -5,6 +5,7 @@ import Image from "next/image";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { Trash2, ArrowRight, ShieldCheck, Truck, RotateCcw } from "lucide-react";
 import { useAryoraStore } from "@/lib/store";
+import { POLICY_CONFIG } from "@/config/policies";
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, getCartTotal } = useAryoraStore();
@@ -178,7 +179,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <RotateCcw size={15} className="text-champagne-accessible flex-shrink-0" />
-                  <span>7-Day Exchange &amp; Full-Value Moneyback Policy</span>
+                  <span>{POLICY_CONFIG.returnFullTitle}</span>
                 </div>
               </div>
             </div>
