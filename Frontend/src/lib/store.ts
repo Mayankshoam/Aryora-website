@@ -30,6 +30,13 @@ interface AyorStore {
   recentlyViewed: string[]; // array of product slugs
   addRecentlyViewed: (slug: string) => void;
 
+  // Compare (up to 3 products)
+  compareSlugs: string[];
+  toggleCompare: (slug: string) => { added: boolean; limitReached?: boolean };
+  removeCompare: (slug: string) => void;
+  clearCompare: () => void;
+  isInCompare: (slug: string) => boolean;
+
   // Modals & Drawers
   isCartOpen: boolean;
   openCart: () => void;
@@ -54,6 +61,7 @@ export const useAryoraStore = create<AyorStore>()(
       cart: [],
       wishlist: [],
       recentlyViewed: [],
+      compareSlugs: [],
       isCartOpen: false,
       isSearchOpen: false,
       isSizeGuideOpen: false,
@@ -136,6 +144,29 @@ export const useAryoraStore = create<AyorStore>()(
         });
       },
 
+      toggleCompare: (slug) => {
+        const current = get().compareSlugs;
+        if (current.includes(slug)) {
+          set({ compareSlugs: current.filter((s) => s !== slug) });
+          return { added: false };
+        }
+        if (current.length >= 3) {
+          return { added: false, limitReached: true };
+        }
+        set({ compareSlugs: [...current, slug] });
+        return { added: true };
+      },
+
+      removeCompare: (slug) => {
+        set((state) => ({
+          compareSlugs: state.compareSlugs.filter((s) => s !== slug),
+        }));
+      },
+
+      clearCompare: () => set({ compareSlugs: [] }),
+
+      isInCompare: (slug) => get().compareSlugs.includes(slug),
+
       openCart: () => set({ isCartOpen: true }),
       closeCart: () => set({ isCartOpen: false }),
 
@@ -154,6 +185,7 @@ export const useAryoraStore = create<AyorStore>()(
         cart: state.cart,
         wishlist: state.wishlist,
         recentlyViewed: state.recentlyViewed,
+        compareSlugs: state.compareSlugs,
       }),
     }
   )

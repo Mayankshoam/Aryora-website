@@ -261,3 +261,33 @@ body.ayor-protected-storefront [data-allow-copy="true"] {
     display: none !important;
   }
 }
+
+/* Dual-thumb range slider styling */
+.ayor-range-thumb::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #0E382B;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+.ayor-range-thumb::-moz-range-thumb {
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #0E382B;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+.ayor-range-thumb:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #C09981;
+  outline-offset: 2px;
+}
