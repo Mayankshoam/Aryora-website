@@ -30,6 +30,7 @@ import {
 } from "@/lib/shopFilter";
 import { SILVER_PURITY_LABEL } from "@/config/policies";
 import { EMI_CONFIG, calculateMonthlyEmi } from "@/config/commerce";
+import { trackEvent } from "@/lib/analytics/events";
 
 interface ProductCardProps {
   product: Product;
@@ -137,7 +138,15 @@ export default function ProductCard({
       <div className="relative aspect-square w-full bg-[#FAF7F2] overflow-hidden">
         <Link
           href={`/product/${product.slug}`}
-          onClick={() => onNavigate?.()}
+          onClick={() => {
+            trackEvent("select_item", {
+              item_id: product.slug,
+              item_name: displayName,
+              item_category: product.category,
+              price: dynamicPrice,
+            });
+            onNavigate?.();
+          }}
           className="block w-full h-full relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981]"
         >
           <Image
@@ -192,6 +201,14 @@ export default function ProductCard({
               e.stopPropagation();
               const nextLiked = !wishlisted;
               toggleWishlist(product.slug);
+              if (nextLiked) {
+                trackEvent("add_to_wishlist", {
+                  item_id: product.slug,
+                  item_name: displayName,
+                  item_category: product.category,
+                  price: dynamicPrice,
+                });
+              }
               const customer = getActiveCustomer();
               if (customer) {
                 toggleCustomerWishlist(customer.customerId, product.slug);

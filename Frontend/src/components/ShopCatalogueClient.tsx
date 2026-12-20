@@ -30,6 +30,7 @@ import RecentlyViewedStrip from "@/components/RecentlyViewedStrip";
 import JewelleryFinderQuiz from "@/components/JewelleryFinderQuiz";
 import { Product, formatPriceINR } from "@/lib/data";
 import { useAryoraStore } from "@/lib/store";
+import { trackEvent } from "@/lib/analytics/events";
 import { getWhatsAppUrl } from "@/lib/config/site";
 import {
   buildInstantSuggestions,
@@ -117,7 +118,11 @@ export default function ShopCatalogueClient({
     setDraftCarat([initialParams.minCarat, initialParams.maxCarat]);
     setSearchInput(initialParams.search);
     setLoadError(initialError);
-  }, [allProducts, initialParams, initialError]);
+    trackEvent("view_item_list", {
+      item_list_name: initialParams.category || "All",
+      item_count: initialProducts.length,
+    });
+  }, [allProducts, initialParams, initialError, initialProducts.length]);
 
   // Back-button safe URL sync via popstate
   useEffect(() => {
@@ -258,6 +263,7 @@ export default function ShopCatalogueClient({
   };
 
   const updateFilter = (key: keyof ShopFilterParams, value: string) => {
+    trackEvent("filter_used", { filter_key: String(key), filter_value: value });
     const next: ShopFilterParams = {
       ...activeParams,
       page: 1,

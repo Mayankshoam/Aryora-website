@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { SITE_CONFIG, getWhatsAppUrl } from "@/lib/config/site";
+import { trackEvent } from "@/lib/analytics/events";
 
 export default function WhatsAppButton() {
   const pathname = usePathname();
@@ -20,6 +21,12 @@ export default function WhatsAppButton() {
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() =>
+          trackEvent("whatsapp_click", {
+            source: "floating_button",
+            path: pathname || "/",
+          })
+        }
         aria-label={`Chat on WhatsApp (${SITE_CONFIG.whatsappDisplay})`}
         className={`fixed ${positionClass} z-30 flex items-center gap-2.5 bg-[#25D366] text-white px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-full shadow-[0_6px_25px_rgba(37,211,102,0.4)] hover:bg-[#20ba59] hover:shadow-[0_8px_30px_rgba(37,211,102,0.55)] hover:scale-105 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E382B] focus-visible:ring-offset-2`}
       >
