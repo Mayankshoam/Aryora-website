@@ -11,6 +11,7 @@ import AntiScrapeFirewall from "@/components/AntiScrapeFirewall";
 import NamasteWelcome from "@/components/NamasteWelcome";
 import AntiTarnishPromoPopup from "@/components/AntiTarnishPromoPopup";
 import SiteInsightsTracker from "@/components/SiteInsightsTracker";
+import AbandonmentTracker from "@/components/AbandonmentTracker";
 import { SITE_CONFIG, SITE_URL, getAbsoluteUrl } from "@/lib/config/site";
 
 export const viewport: Viewport = {
@@ -175,6 +176,7 @@ export default function RootLayout({
         <WhatsAppButton />
         <AntiScrapeFirewall />
         <SiteInsightsTracker />
+        <AbandonmentTracker />
         <NamasteWelcome />
         <AntiTarnishPromoPopup />
       </body>

@@ -80,3 +80,10 @@ export const IGI_VERIFICATION_CONFIG = {
   disclaimer:
     "Always verify physical or laser-inscribed diamond dossiers directly against the International Gemological Institute (IGI) registry.",
 } as const;
+
+export const REFERRAL_CONFIG = {
+  enabled: process.env.NEXT_PUBLIC_ENABLE_REFERRAL_PROGRAM === "true",
+  headline: "Invite a Friend to Ayor",
+  description:
+    "Share your private invitation link with friends & family exploring IGI-certified lab-grown diamond jewellery.",
+} as const;

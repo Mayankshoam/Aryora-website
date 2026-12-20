@@ -31,7 +31,10 @@ import {
   RotateCw,
   Info,
   Ruler,
+  Share2,
 } from "lucide-react";
+import { decodeCustomizeParams, encodeCustomizeParams } from "@/lib/customizeShare";
+import { getAbsoluteUrl, getWhatsAppUrl } from "@/lib/config/site";
 
 // 1. RING STYLES with line-drawing icons
 const RING_STYLES = [
@@ -345,56 +348,50 @@ export default function CustomizePage() {
     const sourceProd = productSlug ? getProductBySlug(productSlug) : undefined;
     if (sourceProd) setInspiredProduct(sourceProd);
 
-    const shapeParam = (sp.get("shape") || sourceProd?.shape || "").toLowerCase();
-    const metalParam = (sp.get("metal") || sourceProd?.metal || "").toLowerCase();
-    const karatParam = sp.get("karat") || sourceProd?.purity || "";
-    const rawCarat = parseFloat(sp.get("carat") || String(sourceProd?.carat || ""));
+    const decoded = decodeCustomizeParams(sp);
+    const fallbackConfig = sourceProd
+      ? decodeCustomizeParams(
+          new URLSearchParams({
+            ...(sourceProd.shape ? { shape: sourceProd.shape } : {}),
+            ...(sourceProd.metal ? { metal: sourceProd.metal } : {}),
+            ...(sourceProd.purity ? { karat: sourceProd.purity } : {}),
+            ...(sourceProd.carat ? { carat: String(sourceProd.carat) } : {}),
+          })
+        ).config
+      : {};
 
-    const validShapes: DiamondShape[] = [
-      "round",
-      "princess",
-      "oval",
-      "emerald",
-      "cushion",
-      "pear",
-      "radiant",
-      "asscher",
-      "marquise",
-    ];
-    const resolvedShape = validShapes.includes(shapeParam as DiamondShape)
-      ? (shapeParam as DiamondShape)
-      : undefined;
-
-    let resolvedMetal: Metal | undefined;
-    if (metalParam.includes("silver")) resolvedMetal = "silver";
-    else if (metalParam.includes("rose")) resolvedMetal = "rose";
-    else if (metalParam.includes("white")) resolvedMetal = "white";
-    else if (metalParam.includes("yellow") || metalParam.includes("gold")) resolvedMetal = "yellow";
-
-    const resolvedKarat: 14 | 18 | undefined = String(karatParam).includes("14")
-      ? 14
-      : String(karatParam).includes("18")
-      ? 18
-      : undefined;
-
-    let resolvedCarat: number | undefined;
-    if (!Number.isNaN(rawCarat) && rawCarat > 0) {
-      const clamped = Math.min(3.0, Math.max(0.5, rawCarat));
-      resolvedCarat = CARAT_STEPS.reduce((prev, curr) =>
-        Math.abs(curr - clamped) < Math.abs(prev - clamped) ? curr : prev
-      );
+    const mergedConfig = { ...fallbackConfig, ...decoded.config };
+    if (Object.keys(mergedConfig).length > 0) {
+      setRingConfig((prev) => ({ ...prev, ...mergedConfig }));
     }
-
-    if (resolvedShape || resolvedMetal || resolvedKarat || resolvedCarat) {
-      setRingConfig((prev) => ({
-        ...prev,
-        ...(resolvedShape && { shape: resolvedShape }),
-        ...(resolvedMetal && { metal: resolvedMetal }),
-        ...(resolvedKarat && { karat: resolvedKarat }),
-        ...(resolvedCarat && { carat: resolvedCarat }),
-      }));
+    if (decoded.engraving) {
+      setEngraving(decoded.engraving);
     }
   }, []);
+
+  const [shareCopied, setShareCopied] = useState(false);
+
+  const getShareableDesignUrl = () => {
+    const query = encodeCustomizeParams(ringConfig, engraving);
+    return getAbsoluteUrl(`/customize?${query}`);
+  };
+
+  const handleShareDesign = async () => {
+    const query = encodeCustomizeParams(ringConfig, engraving);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `/customize?${query}`);
+    }
+    const shareUrl = getAbsoluteUrl(`/customize?${query}`);
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2600);
+    } catch {
+      // Fallback: URL already synced in address bar
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2600);
+    }
+  };
 
   // Modals
   const [isBreakupOpen, setIsBreakupOpen] = useState(false);
@@ -495,14 +492,14 @@ export default function CustomizePage() {
       price: priceBreakup.finalTotal,
       discountPercent: 0,
       stock: 50,
-      images: ["/og/ayor-default.png"],
+      images: ["/og/ayor-default.jpg"],
       description: `Bespoke custom solitaire ring configured online: ${ringTitle}. Crafted in ${metalLabel} (${priceBreakup.metalWeight}g). Ring Size: ${ringSizeLabel}${engraving ? `. Inscription: "${engraving}"` : ""}. Includes physical IGI Solitaire Report & BIS Hallmarking Certificate.`,
       tags: ["Custom", "Solitaire", "Bespoke", "Ring Builder", "Lab Grown"],
       isBestseller: false,
       isNew: true,
     };
 
-    addToCart(customProduct, 1, ringSizeLabel, metalLabel);
+    addToCart(customProduct, 1, ringSizeLabel, metalLabel, engraving);
     setAddedNotice(true);
     setTimeout(() => setAddedNotice(false), 3000);
   };
@@ -545,7 +542,16 @@ export default function CustomizePage() {
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleShareDesign}
+            className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl border border-[#E5E0D8] hover:border-[#0E382B] text-[#111111] hover:text-[#0E382B] transition-all cursor-pointer"
+            title="Copy shareable 3D ring design URL"
+          >
+            {shareCopied ? <Check size={13} className="text-[#0E382B]" /> : <Share2 size={13} />}
+            <span>{shareCopied ? "Link Copied" : "Share Design"}</span>
+          </button>
           <button
             type="button"
             onClick={() => setIsConsultOpen(true)}
@@ -1152,6 +1158,8 @@ export default function CustomizePage() {
                   </div>
 
                   <input
+                    id="customize-engraving-input"
+                    name="engraving"
                     type="text"
                     maxLength={18}
                     placeholder="e.g. Forever & Always ♡ 24.12.26"
@@ -1159,14 +1167,55 @@ export default function CustomizePage() {
                     onChange={(e) => setEngraving(e.target.value)}
                     className="w-full px-4 py-2.5 text-xs border border-[#E5E0D8] rounded-xl bg-white text-[#111111] focus:outline-none focus:border-[#0E382B]"
                   />
-                  {engraving && (
-                    <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#E5DEC9] flex items-center justify-between">
-                      <span className="text-xs text-[#777777]">Laser preview:</span>
-                      <span className="font-serif italic text-sm text-[#0E382B] font-medium tracking-wide">
-                        &quot;{engraving}&quot;
+                  {/* Live Inner-Shank Metallic Band Preview */}
+                  <div
+                    aria-live="polite"
+                    className="rounded-xl border border-[#E5DEC9] p-3.5 space-y-2"
+                    style={{
+                      background:
+                        ringConfig.metal === "rose"
+                          ? "linear-gradient(135deg, #F6DDD3 0%, #E7A793 50%, #F8E5DD 100%)"
+                          : ringConfig.metal === "white" || ringConfig.metal === "silver"
+                          ? "linear-gradient(135deg, #F4F5F7 0%, #D9DCE0 50%, #F6F7F9 100%)"
+                          : "linear-gradient(135deg, #FAF0C8 0%, #E6C16C 50%, #FDF4D7 100%)",
+                    }}
+                  >
+                    <div className="flex items-center justify-between text-[10px] uppercase tracking-widest text-[#3B3022] font-semibold">
+                      <span>Inner Shank Preview ({ringConfig.metal.toUpperCase()})</span>
+                      <span>{engraving.length}/18 chars</span>
+                    </div>
+                    <div className="bg-white/75 backdrop-blur-xs rounded-lg px-4 py-2.5 text-center border border-black/10 shadow-inner">
+                      <span className="font-serif italic text-base text-[#1A1A1A] tracking-wider">
+                        {engraving ? engraving : "Your inscription appears here"}
                       </span>
                     </div>
-                  )}
+                  </div>
+                </div>
+
+                {/* Shareable Link & WhatsApp Card */}
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 bg-[#FAF8F5] border border-[#E5E0D8] rounded-xl">
+                  <span className="text-xs text-[#444444]">Save or send this exact 3D configuration:</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleShareDesign}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD8D0] bg-white hover:border-[#0E382B] text-xs font-semibold text-[#111111] cursor-pointer"
+                    >
+                      {shareCopied ? <Check size={12} className="text-[#0E382B]" /> : <Share2 size={12} />}
+                      <span>{shareCopied ? "Copied!" : "Copy Link"}</span>
+                    </button>
+                    <a
+                      href={getWhatsAppUrl(
+                        `Hello AYOR team, here is my custom ring design (${ringTitle}, Size ${ringConfig.indianSize}${engraving ? `, Engraving: "${engraving}"` : ""}): ${getShareableDesignUrl()}`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E382B] hover:bg-[#144636] text-white text-xs font-semibold"
+                    >
+                      <MessageCircle size={12} />
+                      <span>Send via WhatsApp</span>
+                    </a>
+                  </div>
                 </div>
 
                 {/* 4.2 Comprehensive Configuration Summary Card */}

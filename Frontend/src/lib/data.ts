@@ -38,6 +38,7 @@ export interface Product {
   metalCost?: number;
   diamondCost?: number;
   certificateNumber?: string;
+  videoUrl?: string;
   mrp?: number;
   image_source?: string;
   isAntiTarnish?: boolean;

@@ -21,6 +21,7 @@ import {
   Gem,
   ExternalLink,
   Ruler,
+  Play,
 } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductCard from "@/components/ProductCard";
@@ -85,6 +86,7 @@ export default function ProductDetailPage() {
   }, [product.images]);
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [showVideo, setShowVideo] = useState(false);
 
   // Platings options (Only for Gold / Fine Jewellery; completely omitted for Silver/Payal/Anti-Tarnish)
   const platings = useMemo(() => {
@@ -356,9 +358,12 @@ export default function ProductDetailPage() {
                   <button
                     key={idx}
                     type="button"
-                    onClick={() => setActiveImageIndex(idx)}
+                    onClick={() => {
+                      setShowVideo(false);
+                      setActiveImageIndex(idx);
+                    }}
                     className={`relative w-16 h-16 md:w-20 md:h-20 bg-white border flex-shrink-0 overflow-hidden transition-all ${
-                      activeImageIndex === idx
+                      !showVideo && activeImageIndex === idx
                         ? "border-[#1A1A1A] ring-1 ring-[#1A1A1A]"
                         : "border-[#DDD8D0] opacity-80 hover:opacity-100"
                     }`}
@@ -371,9 +376,35 @@ export default function ProductDetailPage() {
                     />
                   </button>
                 ))}
+                {product.videoUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowVideo(true)}
+                    aria-label="Play product video"
+                    className={`relative w-16 h-16 md:w-20 md:h-20 bg-[#FAF7F2] border flex-shrink-0 flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                      showVideo
+                        ? "border-[#0E382B] ring-1 ring-[#0E382B] text-[#0E382B]"
+                        : "border-[#DDD8D0] text-[#555555] hover:border-[#0E382B]"
+                    }`}
+                  >
+                    <Play size={18} />
+                    <span className="text-[9px] uppercase tracking-wider font-semibold">Video</span>
+                  </button>
+                ) : null}
               </div>
 
-              {/* Main Interactive Zoom Stage */}
+              {/* Main Interactive Zoom Stage or Product Video */}
+              {showVideo && product.videoUrl ? (
+                <div className="relative flex-1 aspect-square bg-[#111111] border border-[#DDD8D0] overflow-hidden shadow-sm w-full flex items-center justify-center">
+                  <video
+                    src={product.videoUrl}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              ) : (
               <div
                 className="relative flex-1 aspect-square bg-[#FDFBF9] border border-[#DDD8D0] overflow-hidden cursor-crosshair group shadow-sm w-full"
                 onMouseEnter={() => setIsZoomed(true)}
@@ -431,6 +462,7 @@ export default function ProductDetailPage() {
                   </span>
                 </div>
               </div>
+              )}
             </div>
           </div>
 
@@ -483,7 +515,7 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Stone & Purity Badges */}
-              <div className="flex flex-wrap gap-2 pt-2">
+              <div className="flex flex-wrap gap-2 pt-2 items-center">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FAF7F2] border border-[#E5E0D8] text-[11px] font-medium text-[#111111] rounded-full">
                   <Gem size={12} className="text-[#C09981]" />
                   <span>{product.stone}</span>
@@ -492,6 +524,14 @@ export default function ProductDetailPage() {
                   <Award size={12} />
                   <span>{product.purity}</span>
                 </span>
+                {!isSilver && (
+                  <Link
+                    href="/world-of-lgd"
+                    className="text-[11px] font-medium text-[#8E5B42] hover:underline ml-1"
+                  >
+                    Lab-Grown vs Mined →
+                  </Link>
+                )}
               </div>
             </div>
 
