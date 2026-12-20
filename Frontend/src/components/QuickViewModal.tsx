@@ -343,7 +343,7 @@ export default function QuickViewModal({
                   }`}
                 >
                   <MessageCircle size={14} />
-                  <span>WhatsApp Enquiry</span>
+                  <span>{customizable ? "Chat about this ring" : "Chat on WhatsApp"}</span>
                 </a>
               </div>
 

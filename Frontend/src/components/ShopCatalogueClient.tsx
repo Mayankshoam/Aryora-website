@@ -15,6 +15,9 @@ import {
   ChevronDown,
   MessageCircle,
   Sparkles,
+  Ruler,
+  Video,
+  Award,
 } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import TrustStrip from "@/components/TrustStrip";
@@ -24,7 +27,9 @@ import DualRangeSlider from "@/components/DualRangeSlider";
 import QuickViewModal from "@/components/QuickViewModal";
 import CompareBar from "@/components/CompareBar";
 import RecentlyViewedStrip from "@/components/RecentlyViewedStrip";
+import JewelleryFinderQuiz from "@/components/JewelleryFinderQuiz";
 import { Product, formatPriceINR } from "@/lib/data";
+import { useAryoraStore } from "@/lib/store";
 import { getWhatsAppUrl } from "@/lib/config/site";
 import {
   buildInstantSuggestions,
@@ -90,6 +95,8 @@ export default function ShopCatalogueClient({
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [compareNotice, setCompareNotice] = useState<string | null>(null);
+  const [quizOpen, setQuizOpen] = useState(false);
+  const openSizeGuide = useAryoraStore((s) => s.openSizeGuide);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
@@ -679,8 +686,47 @@ export default function ShopCatalogueClient({
           </p>
         </div>
 
-        {/* 3. Compact Interactive Trust Strip */}
+        {/* 3. Compact Interactive Trust Strip + Consultation & Finder Actions */}
         <TrustStrip compact />
+
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#FAF7F2] border border-[#DDD8D0] rounded-xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setQuizOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E382B] hover:bg-[#144636] text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <Sparkles size={13} />
+              <span>Find Your Ring Quiz</span>
+            </button>
+            <button
+              type="button"
+              onClick={openSizeGuide}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD8D0] bg-white hover:border-[#0E382B] text-[#111111] text-xs font-medium transition-colors cursor-pointer"
+            >
+              <Ruler size={13} className="text-[#8E5B42]" />
+              <span>Ring Size Guide</span>
+            </button>
+            <Link
+              href="/verify-certificate"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD8D0] bg-white hover:border-[#0E382B] text-[#111111] text-xs font-medium transition-colors"
+            >
+              <Award size={13} className="text-[#0E382B]" />
+              <span>Verify IGI Certificate</span>
+            </Link>
+          </div>
+          <a
+            href={getWhatsAppUrl(
+              `Hello AYOR team, I would like to book a live WhatsApp Video Consultation while browsing ${canonicalCategory}.`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#25D366]/60 bg-white hover:bg-[#0E382B] hover:border-[#0E382B] hover:text-white text-[#0E382B] text-xs font-semibold transition-colors"
+          >
+            <Video size={13} />
+            <span>Book Video Consultation</span>
+          </a>
+        </div>
 
         {/* 4. Instant Search Box + Result Count + Desktop Sort */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 py-3 border-y border-border-subtle">
@@ -1137,6 +1183,13 @@ export default function ShopCatalogueClient({
 
       {/* COMPARE BAR & MODAL */}
       <CompareBar allProducts={catalog} />
+
+      {/* GUIDED RING & JEWELLERY FINDER QUIZ */}
+      <JewelleryFinderQuiz
+        isOpen={quizOpen}
+        onClose={() => setQuizOpen(false)}
+        allProducts={catalog}
+      />
 
       {/* Compare Max-3 Notice Toast */}
       {compareNotice && (

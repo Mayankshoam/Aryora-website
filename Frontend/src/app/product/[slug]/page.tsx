@@ -19,9 +19,15 @@ import {
   Info,
   Clock,
   Gem,
+  ExternalLink,
+  Ruler,
 } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductCard from "@/components/ProductCard";
+import EmiCalculator from "@/components/EmiCalculator";
+import ProductReviewsSection from "@/components/ProductReviewsSection";
+import { EMI_CONFIG, calculateMonthlyEmi } from "@/config/commerce";
+import { getVisibleCustomerPhotos, getVisibleProductReviews } from "@/data/reviews";
 import {
   getAllProducts,
   getProductBySlug,
@@ -179,6 +185,43 @@ export default function ProductDetailPage() {
     .slice(0, 4);
 
   const priceBreakup = calculatePriceBreakup(product, currentPrice);
+  const displayName = product.name
+    ? product.name.replace(/\bPRAO\b/gi, "AYOR")
+    : "AYOR Jewellery";
+  const isRingProduct = Boolean(
+    (product.category && product.category.toLowerCase().includes("ring")) ||
+      (product.category && product.category.toLowerCase().includes("solitaire")) ||
+      (product.category && product.category.toLowerCase().includes("bridal")) ||
+      (product.subcategory && product.subcategory.toLowerCase().includes("ring"))
+  );
+  const productUrl = getAbsoluteUrl(`/product/${product.slug}`);
+  const emiEligible = currentPrice >= EMI_CONFIG.minEligibleAmountINR;
+  const monthlyEmiSummary = emiEligible
+    ? calculateMonthlyEmi(currentPrice, EMI_CONFIG.defaultTenureMonths).monthlyEmi
+    : 0;
+  const visibleReviews = useMemo(
+    () =>
+      getVisibleProductReviews(
+        product.slug,
+        product.category,
+        process.env.NODE_ENV === "development"
+      ),
+    [product.slug, product.category]
+  );
+  const visibleCustomerPhotos = useMemo(
+    () => getVisibleCustomerPhotos(process.env.NODE_ENV === "development"),
+    []
+  );
+  const verifyCertificateHref = product.certificateNumber
+    ? `/verify-certificate?report=${encodeURIComponent(product.certificateNumber)}`
+    : "/verify-certificate";
+  const certificateStatusLabel =
+    product.certificateNumber ||
+    (isAntiTarnish
+      ? "316L PVD Quality Verified"
+      : isSilver
+      ? "Assayed 925 BIS Hallmark"
+      : "Laser-Inscribed IGI Dossier (Issued on Dispatch)");
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { left, top, width, height } =
@@ -209,17 +252,24 @@ export default function ProductDetailPage() {
   };
 
   const handleWhatsAppEnquiry = () => {
+    const details = [
+      `SKU: ${product.sku || product.id}`,
+      selectedPlating ? `Plating: ${selectedPlating}` : "",
+      selectedCarat ? `Carat: ${selectedCarat}ct` : "",
+    ]
+      .filter(Boolean)
+      .join(", ");
     const url = getWhatsAppUrl(
-      `Hello AYOR team, I would like to enquire about ${product.name} (SKU: ${product.sku || product.id}, Plating: ${selectedPlating}, Carat: ${selectedCarat}ct). Please share details and customization options.`
+      `Hello AYOR team, I'd like to chat about ${displayName} (${formatPriceINR(currentPrice)}, ${details}). Link: ${productUrl}`
     );
-    window.open(url, "_blank");
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const handleVideoConsultation = () => {
     const url = getWhatsAppUrl(
-      `Hello AYOR team, I would like to book a WhatsApp Video Call to view ${product.name} (SKU: ${product.sku || product.id}) live.`
+      `Hello AYOR team, I would like to book a free WhatsApp Video Consultation for ${displayName} (${formatPriceINR(currentPrice)}, SKU: ${product.sku || product.id}). Link: ${productUrl}`
     );
-    window.open(url, "_blank");
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const handleAddToCart = () => {
@@ -422,6 +472,14 @@ export default function ProductDetailPage() {
                 <p className="text-xs text-[#7A7A7A] font-light">
                   Price inclusive of all taxes · Complimentary insured delivery
                 </p>
+                {emiEligible && monthlyEmiSummary > 0 ? (
+                  <p className="text-xs font-medium text-[#0E382B] pt-0.5">
+                    EMI from {formatPriceINR(monthlyEmiSummary)}/month{" "}
+                    <span className="text-[11px] font-normal text-[#666666]">
+                      ({EMI_CONFIG.defaultTenureMonths}M @ {EMI_CONFIG.annualInterestRatePercent}% p.a. indicative)
+                    </span>
+                  </p>
+                ) : null}
               </div>
 
               {/* Stone & Purity Badges */}
@@ -494,7 +552,7 @@ export default function ProductDetailPage() {
             )}
 
             {/* Size Selection (for rings) */}
-            {product.sizes && product.sizes.length > 0 && product.sizes[0] !== "One Size" && (
+            {product.sizes && product.sizes.length > 0 && product.sizes[0] !== "One Size" ? (
               <div className="space-y-2.5">
                 <div className="flex justify-between items-center text-xs">
                   <span className="uppercase tracking-wider font-semibold text-[#111111]">
@@ -503,9 +561,10 @@ export default function ProductDetailPage() {
                   <button
                     type="button"
                     onClick={openSizeGuide}
-                    className="text-[#C09981] font-semibold hover:underline text-[11px] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[#8E5B42] font-semibold hover:underline text-[11px] cursor-pointer"
                   >
-                    Size Guide
+                    <Ruler size={12} />
+                    <span>Ring Size Guide</span>
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -525,7 +584,19 @@ export default function ProductDetailPage() {
                   ))}
                 </div>
               </div>
-            )}
+            ) : isRingProduct ? (
+              <div className="flex items-center justify-between px-3.5 py-2.5 bg-[#FAF7F2] border border-[#DDD8D0] rounded-xl text-xs">
+                <span className="text-[#4A4A4A]">Unsure of your ring fit?</span>
+                <button
+                  type="button"
+                  onClick={openSizeGuide}
+                  className="inline-flex items-center gap-1.5 text-[#0E382B] font-semibold hover:underline cursor-pointer"
+                >
+                  <Ruler size={13} />
+                  <span>Open Ring Size Guide</span>
+                </button>
+              </div>
+            ) : null}
 
             {/* Quantity Stepper + ADD TO BAG + WISHLIST */}
             <div className="pt-2 space-y-3">
@@ -615,23 +686,23 @@ export default function ProductDetailPage() {
               </div>
 
               {/* WhatsApp & Video Call Triggers */}
-              <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <button
                   type="button"
                   onClick={handleWhatsAppEnquiry}
-                  className="w-full flex items-center justify-center gap-2 py-3 px-3 border border-[#DDD8D0] bg-white text-[#111111] hover:bg-[#FAF7F2] rounded-xl text-xs font-semibold uppercase tracking-wider transition-all shadow-2xs cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-3 border border-[#DDD8D0] bg-white text-[#111111] hover:bg-[#FAF7F2] rounded-xl text-[11px] font-semibold uppercase tracking-wide transition-all shadow-2xs cursor-pointer"
                 >
-                  <MessageCircle size={15} className="text-[#25D366]" />
-                  <span>Order on WhatsApp</span>
+                  <MessageCircle size={15} className="text-[#1D7F42] flex-shrink-0" />
+                  <span>{isRingProduct ? "Chat about this ring" : "Chat on WhatsApp"}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleVideoConsultation}
-                  className="w-full flex items-center justify-center gap-2 py-3 px-3 border border-[#DDD8D0] bg-[#FAF7F2] text-[#111111] hover:border-[#0E382B] rounded-xl text-xs font-semibold uppercase tracking-wider transition-all shadow-2xs cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-3 border border-[#DDD8D0] bg-[#FAF7F2] text-[#111111] hover:border-[#0E382B] rounded-xl text-[11px] font-semibold uppercase tracking-wide transition-all shadow-2xs cursor-pointer"
                 >
-                  <Video size={15} className="text-[#C09981]" />
-                  <span>Live Video Call</span>
+                  <Video size={15} className="text-[#8E5B42] flex-shrink-0" />
+                  <span>Book Video Consultation</span>
                 </button>
               </div>
             </div>
@@ -678,6 +749,27 @@ export default function ProductDetailPage() {
                   Please enter a valid 6-digit Indian PIN code.
                 </p>
               )}
+            </div>
+
+            {/* Interactive EMI Calculator & Certification Verification */}
+            <EmiCalculator price={currentPrice} />
+
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#FAF7F2] border border-[#DDD8D0] rounded-xl text-xs">
+              <div className="space-y-0.5">
+                <p className="text-[11px] uppercase tracking-wider font-semibold text-[#111111]">
+                  {product.certificate}
+                </p>
+                <p className="text-[11px] text-[#666666]">
+                  Dossier / Assay: <span className="font-medium text-[#111111]">{certificateStatusLabel}</span>
+                </p>
+              </div>
+              <Link
+                href={verifyCertificateHref}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0E382B] hover:underline"
+              >
+                <span>Verify your certificate</span>
+                <ExternalLink size={12} />
+              </Link>
             </div>
 
             {/* Miss Jo / Ayor 4-Pillar Trust Strip */}
@@ -873,6 +965,18 @@ export default function ProductDetailPage() {
                             {product.certificate}
                           </td>
                         </tr>
+                        <tr>
+                          <td className="py-2 text-[#7A7A7A]">Certificate No. / Dossier</td>
+                          <td className="py-2 text-right font-medium text-[#111111]">
+                            <span>{certificateStatusLabel}</span>{" "}
+                            <Link
+                              href={verifyCertificateHref}
+                              className="inline-flex items-center gap-0.5 ml-1.5 text-[11px] font-semibold text-[#0E382B] underline"
+                            >
+                              Verify
+                            </Link>
+                          </td>
+                        </tr>
                         {product.weightGrams && product.weightGrams > 0 ? (
                           <tr>
                             <td className="py-2 text-[#7A7A7A]">Approx Weight</td>
@@ -926,6 +1030,14 @@ export default function ProductDetailPage() {
             </div>
           </div>
         </div>
+
+        {/* Client Reviews & Customer Photo Strip (sample reviews dev-only) */}
+        <ProductReviewsSection
+          productName={displayName}
+          reviews={visibleReviews}
+          customerPhotos={visibleCustomerPhotos}
+          isDevMode={process.env.NODE_ENV === "development"}
+        />
 
         {/* Similar Designs Row */}
         {relatedProducts.length > 0 && (

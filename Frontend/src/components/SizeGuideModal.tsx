@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 import { X, Check } from "lucide-react";
 import { useAryoraStore } from "@/lib/store";
@@ -119,7 +120,23 @@ export default function SizeGuideModal() {
           </div>
         </div>
 
-        <div className="mt-8 pt-4 border-t border-border-subtle flex justify-end">
+        <div className="mt-8 pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <Link
+              href="/size-guide"
+              onClick={closeSizeGuide}
+              className="font-semibold text-[#0E382B] hover:underline"
+            >
+              Open Full Size Guide →
+            </Link>
+            <Link
+              href="/returns"
+              onClick={closeSizeGuide}
+              className="font-medium text-[#8E5B42] hover:underline"
+            >
+              7-Day Return &amp; Exchange Policy
+            </Link>
+          </div>
           <button onClick={closeSizeGuide} className="btn-primary text-xs">
             Got it, Thank You
           </button>

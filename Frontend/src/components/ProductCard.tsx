@@ -29,6 +29,7 @@ import {
   isCustomizableRing,
 } from "@/lib/shopFilter";
 import { SILVER_PURITY_LABEL } from "@/config/policies";
+import { EMI_CONFIG, calculateMonthlyEmi } from "@/config/commerce";
 
 interface ProductCardProps {
   product: Product;
@@ -120,6 +121,11 @@ export default function ProductCard({
     : product.purity
     ? `${product.purity} Gold`
     : product.metal;
+
+  const emiEligible = dynamicPrice >= EMI_CONFIG.minEligibleAmountINR;
+  const monthlyEmi = emiEligible
+    ? calculateMonthlyEmi(dynamicPrice, EMI_CONFIG.defaultTenureMonths).monthlyEmi
+    : 0;
 
   return (
     <article
@@ -338,17 +344,25 @@ export default function ProductCard({
 
         {/* Pricing + Customize + Compare Row */}
         <div className="pt-2 border-t border-[#F0EBE1] space-y-2">
-          <div className="flex items-baseline justify-between gap-1 flex-wrap">
-            <div className="flex items-baseline gap-1.5 flex-wrap">
-              <span className="font-serif text-sm sm:text-base font-semibold text-[#111111]">
-                From {formatPriceINR(dynamicPrice)}
-              </span>
-              {product.mrp && product.mrp > dynamicPrice ? (
-                <span className="line-through text-[10px] text-[#888888]">
-                  {formatPriceINR(product.mrp)}
+          <div className="space-y-0.5">
+            <div className="flex items-baseline justify-between gap-1 flex-wrap">
+              <div className="flex items-baseline gap-1.5 flex-wrap">
+                <span className="font-serif text-sm sm:text-base font-semibold text-[#111111]">
+                  From {formatPriceINR(dynamicPrice)}
                 </span>
-              ) : null}
+                {product.mrp && product.mrp > dynamicPrice ? (
+                  <span className="line-through text-[10px] text-[#888888]">
+                    {formatPriceINR(product.mrp)}
+                  </span>
+                ) : null}
+              </div>
             </div>
+            {emiEligible && monthlyEmi > 0 ? (
+              <p className="text-[10px] font-medium text-[#0E382B]">
+                From {formatPriceINR(monthlyEmi)}/month{" "}
+                <span className="font-normal text-[#666666]">(EMI)</span>
+              </p>
+            ) : null}
           </div>
 
           <div className="flex items-center justify-between gap-1.5">
