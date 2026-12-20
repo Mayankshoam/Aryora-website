@@ -56,9 +56,18 @@ export default function ProductCard({
   onCompareLimit,
 }: ProductCardProps) {
   const isAntiTarnish = isAntiTarnishProduct(product);
+  const isSilver =
+    !isAntiTarnish &&
+    ((product.metal || "").toLowerCase().includes("silver") ||
+      (product.purity || "").toLowerCase().includes("silver") ||
+      (product.purity || "").includes("925"));
 
   const [selectedMetal, setSelectedMetal] = useState<string>(
-    isAntiTarnish ? "Anti-Tarnish PVD" : product.metal || SILVER_PURITY_LABEL
+    isAntiTarnish
+      ? "Anti-Tarnish PVD"
+      : isSilver
+      ? SILVER_PURITY_LABEL
+      : product.metal || "Yellow Gold"
   );
   const [isHovered, setIsHovered] = useState(false);
   const [tapShowSecond, setTapShowSecond] = useState(false);
@@ -305,10 +314,24 @@ export default function ProductCard({
         <div className="space-y-1.5">
           {/* Metal Swatches + Metal & Carat Tags */}
           <div className="flex items-center justify-between gap-1.5 flex-wrap">
-            {!isAntiTarnish ? (
+            {isAntiTarnish ? (
+              <span className="text-[9px] font-semibold text-[#0E382B] bg-[#EAF3DE] px-2 py-0.5 rounded-full">
+                Waterproof
+              </span>
+            ) : isSilver ? (
+              <div className="flex items-center space-x-1.5">
+                <span
+                  title={SILVER_PURITY_LABEL}
+                  className="w-3 h-3 rounded-full ring-2 ring-ink ring-offset-1 inline-block"
+                  style={{ backgroundColor: "#E6E8EA" }}
+                  aria-label={SILVER_PURITY_LABEL}
+                />
+                <span className="text-[9px] font-semibold text-[#2E2E2E]">925 Silver</span>
+              </div>
+            ) : (
               <div className="flex items-center space-x-1">
-                {["925 Sterling Silver", "Yellow Gold", "Rose Gold"].map((metal) => {
-                  const meta = METAL_SWATCH_COLORS[metal] || { bg: "#E6E8EA", label: metal };
+                {["Yellow Gold", "Rose Gold", "White Gold"].map((metal) => {
+                  const meta = METAL_SWATCH_COLORS[metal] || { bg: "#D4AF37", label: metal };
                   const isSelected = selectedMetal === metal;
                   return (
                     <button
@@ -320,17 +343,13 @@ export default function ProductCard({
                       className={`w-3 h-3 rounded-full transition-transform ${
                         isSelected
                           ? "ring-2 ring-ink ring-offset-1 scale-110"
-                          : "opacity-75 hover:opacity-100"
+                          : "opacity-80 hover:opacity-100"
                       }`}
                       style={{ backgroundColor: meta.bg }}
                     />
                   );
                 })}
               </div>
-            ) : (
-              <span className="text-[9px] font-semibold text-[#0E382B] bg-[#EAF3DE] px-2 py-0.5 rounded-full">
-                Waterproof
-              </span>
             )}
 
             <div className="flex items-center gap-1 flex-wrap">

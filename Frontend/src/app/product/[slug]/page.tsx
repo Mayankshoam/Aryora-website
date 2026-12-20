@@ -90,12 +90,12 @@ export default function ProductDetailPage() {
 
   // Platings options (Only for Gold / Fine Jewellery; completely omitted for Silver/Payal/Anti-Tarnish)
   const platings = useMemo(() => {
-    if (isSilver) return [];
+    if (isSilver || isAntiTarnish) return [];
     if (product.platings && product.platings.length > 0) {
       return product.platings;
     }
     return ["18K YELLOW GOLD", "18K ROSE GOLD", "18K WHITE GOLD"];
-  }, [product.platings, isSilver]);
+  }, [product.platings, isSilver, isAntiTarnish]);
 
   const [selectedPlating, setSelectedPlating] = useState<string>(platings[0] || "");
 

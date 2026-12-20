@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/bridal",
     "/customize",
     "/verify-certificate",
+    "/jewellery-purchase-plan",
     "/ethical-craft",
     "/journal",
     "/size-guide",

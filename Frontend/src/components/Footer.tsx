@@ -260,6 +260,11 @@ export default function Footer() {
                   Client FAQ & Dossiers
                 </Link>
               </li>
+              <li>
+                <Link href="/jewellery-purchase-plan" className="hover:text-ink transition-colors">
+                  Jewellery Purchase Plan
+                </Link>
+              </li>
             </ul>
           </div>
 

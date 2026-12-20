@@ -22,31 +22,31 @@ const config: Config = {
           warm: "#F0EADF",
           dark: "#EFEBE4",
         },
-        // Miss Jo Soft Charcoal & Slate Typography (--mj-black, --mj-mid, --mj-light)
+        // High-contrast Charcoal & Slate Typography
         ink: {
-          DEFAULT: "#1A1A1A",   // Miss Jo Primary Charcoal (--mj-black)
-          dark: "#141414",
-          charcoal: "#353535",   // Miss Jo Deep Slate
-          muted: "#4A4A4A",     // Miss Jo Mid Slate (--mj-mid)
-          subtle: "#7B7B7B",    // Miss Jo Secondary Gray
-          faint: "#9A9A9A",     // Miss Jo Light Gray (--mj-light)
-          light: "#C4C0B9",
+          DEFAULT: "#111111",   // Primary Charcoal (--mj-black)
+          dark: "#080808",
+          charcoal: "#222222",   // Deep Slate
+          muted: "#2E2E2E",     // Mid Slate (--mj-mid)
+          subtle: "#404040",    // Secondary Dark Gray
+          faint: "#525252",     // Muted Dark Gray (--mj-light)
+          light: "#525252",
         },
-        // Miss Jo Signature Rose Gold / Terracotta Accent (#C09981)
+        // Signature Rose Gold / Terracotta Accent
         terracotta: {
-          DEFAULT: "#C09981",   // Miss Jo Signature Rose Gold Accent
-          hover: "#A97B63",     // Richer terracotta hover
-          light: "#D1B9A7",     // Miss Jo Cashmere Nude
+          DEFAULT: "#A97B63",   // Signature Rose Gold Accent
+          hover: "#8E5B42",     // Richer terracotta hover
+          light: "#D1B9A7",     // Cashmere Nude
           subtle: "#F9F4F0",    // Soft blush tint
-          accessible: "#8E5B42", // WCAG AA 4.5:1+ accessible terracotta on cream
+          accessible: "#7A4B33", // High-contrast accessible terracotta on cream
         },
-        // Champagne alias mapped to Miss Jo warm metallic rose-gold & champagne
+        // Champagne alias mapped to warm metallic rose-gold & champagne
         champagne: {
-          DEFAULT: "#C09981",   // Miss Jo Rose Gold Accent
-          hover: "#A97B63",
+          DEFAULT: "#A97B63",
+          hover: "#8E5B42",
           light: "#D1B9A7",
           subtle: "#F9F4F0",
-          accessible: "#8E5B42",
+          accessible: "#7A4B33",
         },
         // Miss Jo Muted Natural Borders (--mj-border: #DDD8D0)
         border: {

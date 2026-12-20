@@ -109,5 +109,18 @@ assert.ok(cardSrc.includes('trackEvent("select_item"') && cardSrc.includes('trac
 const waSrc = readSrc("src/components/WhatsAppButton.tsx");
 assert.ok(waSrc.includes('trackEvent("whatsapp_click"'), "WhatsAppButton tracks whatsapp_click");
 
+// 3. Darker font tokens, Silver/Anti-Tarnish swatch guard, & Purchase Plan footer link
+const twSrc = readSrc("tailwind.config.ts");
+assert.ok(twSrc.includes('DEFAULT: "#111111"') && twSrc.includes('muted: "#2E2E2E"'), "Darkened ink tokens verified in tailwind.config.ts");
+
+assert.ok(
+  cardSrc.includes("isAntiTarnish ?") && cardSrc.includes(": isSilver ?") && cardSrc.includes("925 Silver"),
+  "ProductCard strictly omits Yellow/Rose/White Gold options on Silver & Anti-Tarnish items"
+);
+
+const footerSrc = readSrc("src/components/Footer.tsx");
+assert.ok(footerSrc.includes('href="/jewellery-purchase-plan"') && footerSrc.includes("Jewellery Purchase Plan"), "Footer links Jewellery Purchase Plan");
+assert.ok(fs.existsSync(path.join(ROOT, "src/app/jewellery-purchase-plan/page.tsx")), "Jewellery Purchase Plan page exists");
+
 console.log("[PASS] All WS7 polish, 404 & analytics wiring checks passed");
 console.log("ALL WS7 POLISH TESTS PASSED.");
