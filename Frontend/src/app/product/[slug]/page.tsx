@@ -321,11 +321,40 @@ export default function ProductDetailPage() {
     },
   };
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: getAbsoluteUrl("/"),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: product.category,
+        item: getAbsoluteUrl(`/shop?category=${encodeURIComponent(product.category)}`),
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: displayName,
+        item: getAbsoluteUrl(`/product/${product.slug}`),
+      },
+    ],
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       <div className="max-w-content mx-auto px-4 md:px-8 py-6 md:py-10">

@@ -68,6 +68,7 @@ const MORE_MENU = [
   { label: "The World of Lab Diamonds", href: "/world-of-lgd", desc: "Chemical, physical & optical equivalence" },
   { label: "Ethical & Sustainable Craft", href: "/sustainability", desc: "Zero earth mining & solar brilliance" },
   { label: "Verify Your IGI Certificate", href: "/verify-certificate", desc: "Official IGI report lookup & BIS HUID guide" },
+  { label: "The Ayor Journal", href: "/journal", desc: "Diamond buying guides, sizing & jewellery care" },
   { label: "Ring Size & Fitting Guide", href: "/size-guide", desc: "Accurate Indian standard measurements" },
   { label: "Client FAQ & Dossiers", href: "/faq", desc: "IGI certification, 7-day exchange & lifetime buyback" },
   { label: "Contact Customer Support", href: "/contact", desc: `${SITE_CONFIG.phoneDisplay} · Call & WhatsApp Help` },

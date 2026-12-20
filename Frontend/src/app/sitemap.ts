@@ -1,5 +1,7 @@
 import { MetadataRoute } from "next";
 import { getAllProducts } from "@/lib/data";
+import { CAMPAIGNS } from "@/data/campaigns";
+import { JOURNAL_ARTICLES } from "@/data/journal";
 import { SITE_URL } from "@/lib/config/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -13,14 +15,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/collections/anti-tarnish",
     "/bridal",
     "/customize",
+    "/verify-certificate",
+    "/ethical-craft",
+    "/journal",
     "/size-guide",
     "/faq",
     "/about",
     "/world-of-lgd",
     "/sustainability",
     "/contact",
-    "/cart",
-    "/wishlist",
     "/shipping",
     "/returns",
     "/terms",
@@ -34,6 +37,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: r === "" ? 1.0 : r === "/shop" || r === "/bridal" ? 0.9 : 0.7,
   }));
 
+  const campaignEntries = CAMPAIGNS.map((c) => ({
+    url: `${base}/campaigns/${c.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
+  const journalEntries = JOURNAL_ARTICLES.map((a) => ({
+    url: `${base}/journal/${a.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
   const productEntries = products.map((p) => ({
     url: `${base}/product/${p.slug}`,
     lastModified: new Date(),
@@ -41,5 +58,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticEntries, ...productEntries];
+  return [...staticEntries, ...campaignEntries, ...journalEntries, ...productEntries];
 }

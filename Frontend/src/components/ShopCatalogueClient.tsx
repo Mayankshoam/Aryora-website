@@ -53,6 +53,7 @@ import {
   filterAndSortProducts,
   findCanonicalLabel,
   getCategoryHeroMeta,
+  getCategorySeoCopy,
   getEffectivePrice,
   normalizeShopParams,
 } from "@/lib/shopFilter";
@@ -1111,6 +1112,19 @@ export default function ShopCatalogueClient({
             )}
           </div>
         </div>
+
+        {/* Category SEO Editorial Context */}
+        <section
+          aria-label="Collection craftsmanship overview"
+          className="mt-8 border-t border-border-subtle pt-8 max-w-4xl space-y-2"
+        >
+          <h2 className="font-serif text-xl sm:text-2xl text-ink font-light">
+            {getCategorySeoCopy(activeParams.category).heading}
+          </h2>
+          <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
+            {getCategorySeoCopy(activeParams.category).body}
+          </p>
+        </section>
 
         {/* 8. Recently Viewed Creations Strip */}
         <RecentlyViewedStrip allProducts={catalog} onNavigate={saveScrollState} />
