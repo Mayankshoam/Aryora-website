@@ -3,11 +3,20 @@
 import Link from "next/link";
 import Image from "next/image";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { Trash2, ArrowRight, ShieldCheck, Truck, RotateCcw } from "lucide-react";
+import { Trash2, ArrowRight, ShieldCheck, Truck, RotateCcw, Gift } from "lucide-react";
+import ReferralBanner from "@/components/ReferralBanner";
 import { useAryoraStore } from "@/lib/store";
+import { POLICY_CONFIG } from "@/config/policies";
 
 export default function CartPage() {
-  const { cart, removeFromCart, updateQuantity, getCartTotal } = useAryoraStore();
+  const {
+    cart,
+    removeFromCart,
+    updateQuantity,
+    getCartTotal,
+    giftOptions,
+    setGiftOptions,
+  } = useAryoraStore();
 
   const total = getCartTotal();
   const gst = Math.round(total * 0.03);
@@ -70,6 +79,11 @@ export default function CartPage() {
                         {item.selectedMetal || item.product.metal} ({item.product.purity})
                         {item.size ? ` • Size: ${item.size}` : ""}
                       </p>
+                      {item.engraving && (
+                        <p className="text-[11px] text-[#0E382B] font-medium mt-1">
+                          Engraving: &ldquo;{item.engraving}&rdquo;
+                        </p>
+                      )}
                       <p className="text-xs font-semibold text-ink mt-2">
                         ₹{item.product.price.toLocaleString("en-IN")} each
                       </p>
@@ -123,6 +137,67 @@ export default function CartPage() {
                 ← Continue Shopping
               </Link>
             </div>
+
+            {/* Gifting & Handwritten Note Card */}
+            <div className="border border-border-subtle bg-ivory-pure rounded-xl p-5 space-y-4">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  id="cart-is-gift"
+                  name="isGift"
+                  type="checkbox"
+                  checked={giftOptions.isGift}
+                  onChange={(e) => setGiftOptions({ isGift: e.target.checked })}
+                  className="mt-0.5 h-4 w-4 accent-[#0E382B] rounded"
+                />
+                <div className="space-y-0.5">
+                  <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-ink">
+                    <Gift size={14} className="text-[#8E5B42]" />
+                    <span>Make this a Complimentary Luxury Gift</span>
+                  </span>
+                  <p className="text-xs text-ink-muted">
+                    Includes signature ivory presentation box, satin ribbon &amp; handwritten studio note (no price tags enclosed).
+                  </p>
+                </div>
+              </label>
+
+              {giftOptions.isGift && (
+                <div className="grid sm:grid-cols-2 gap-3 pt-2 border-t border-border-subtle">
+                  <div>
+                    <label htmlFor="gift-recipient" className="block text-[11px] font-semibold text-ink mb-1">
+                      Recipient Name (Optional)
+                    </label>
+                    <input
+                      id="gift-recipient"
+                      name="recipientName"
+                      type="text"
+                      maxLength={60}
+                      value={giftOptions.recipientName}
+                      onChange={(e) => setGiftOptions({ recipientName: e.target.value })}
+                      placeholder="e.g. Ananya"
+                      className="w-full h-9 px-3 text-xs border border-border-subtle rounded-lg bg-white text-ink"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="gift-message" className="block text-[11px] font-semibold text-ink mb-1">
+                      Handwritten Card Note ({giftOptions.message.length}/150)
+                    </label>
+                    <input
+                      id="gift-message"
+                      name="giftMessage"
+                      type="text"
+                      maxLength={150}
+                      value={giftOptions.message}
+                      onChange={(e) => setGiftOptions({ message: e.target.value })}
+                      placeholder="Write a personal message..."
+                      className="w-full h-9 px-3 text-xs border border-border-subtle rounded-lg bg-white text-ink"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Feature-flagged Referral Circle (hidden when flag=false) */}
+            <ReferralBanner />
           </div>
 
           {/* Order Summary Box */}
@@ -178,7 +253,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <RotateCcw size={15} className="text-champagne-accessible flex-shrink-0" />
-                  <span>7-Day Exchange &amp; Full-Value Moneyback Policy</span>
+                  <span>{POLICY_CONFIG.returnFullTitle}</span>
                 </div>
               </div>
             </div>

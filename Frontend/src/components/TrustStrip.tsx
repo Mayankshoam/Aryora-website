@@ -2,7 +2,11 @@
 
 import { useState, useEffect, useRef } from "react";
 import { RotateCcw, Award, ShieldCheck, CheckCircle, Info, type LucideIcon } from "lucide-react";
-import { POLICY_CONFIG, TRUST_STRIP_ITEMS } from "@/lib/config/site";
+import {
+  POLICY_CONFIG,
+  SILVER_PURITY_LABEL,
+  TRUST_STRIP_ITEMS,
+} from "@/config/policies";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   RotateCcw,
@@ -15,11 +19,11 @@ const FULL_DETAILS: Record<string, string> = {
   "100% IGI Certified":
     "Every lab-grown diamond centerpiece is independently graded by the International Gemological Institute (IGI) with laser girdle inscription and physical dossier.",
   [POLICY_CONFIG.returnShortTitle]:
-    `${POLICY_CONFIG.returnSummary}. ${POLICY_CONFIG.returnEligibility}`,
+    `${POLICY_CONFIG.returnSummary} ${POLICY_CONFIG.returnEligibility}`,
   [POLICY_CONFIG.buybackTitle]:
-    "Upgrade or exchange any Ayor fine gold or diamond creation anytime with transparent prevailing bullion valuation and 100% diamond value credit.",
-  "Hallmarked 18K & 925":
-    "Solid 18K gold pieces carry Govt. of India BIS 750 HUID hallmarks, and silver creations are assayed 925 sterling silver with tarnish-resistant finish.",
+    `${POLICY_CONFIG.buybackSummary}. Transparent exchange terms available through our Lucknow atelier.`,
+  [`Hallmarked 18K & ${SILVER_PURITY_LABEL}`]:
+    `Solid 18K gold pieces carry Govt. of India BIS 750 HUID hallmarks, and silver creations are assayed ${SILVER_PURITY_LABEL}.`,
 };
 
 export default function TrustStrip({ compact = false }: { compact?: boolean }) {

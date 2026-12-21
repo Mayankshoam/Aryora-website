@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Product, formatPriceINR } from "@/lib/data";
 import { useAryoraStore } from "@/lib/store";
+import { POLICY_CONFIG } from "@/config/policies";
 import { getAbsoluteUrl, getWhatsAppUrl } from "@/lib/config/site";
 import {
   buildCustomizeUrl,
@@ -342,7 +343,7 @@ export default function QuickViewModal({
                   }`}
                 >
                   <MessageCircle size={14} />
-                  <span>WhatsApp Enquiry</span>
+                  <span>{customizable ? "Chat about this ring" : "Chat on WhatsApp"}</span>
                 </a>
               </div>
 
@@ -350,7 +351,7 @@ export default function QuickViewModal({
                 <span className="inline-flex items-center gap-1">
                   <Award size={12} className="text-[#108474]" />
                   <ShieldCheck size={12} className="text-[#108474]" />
-                  7-Day Exchange &amp; Moneyback
+                  {POLICY_CONFIG.returnShortTitle}
                 </span>
                 <Link
                   href={`/product/${product.slug}`}

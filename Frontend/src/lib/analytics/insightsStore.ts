@@ -25,6 +25,12 @@ export interface ProductLikeStat {
   lastLikedAt?: string;
 }
 
+export interface SearchNoMatchStat {
+  query: string;
+  count: number;
+  lastSearchedAt: string;
+}
+
 export interface SiteInsightsData {
   totalSiteOpens: number;
   locationCounts: Record<string, number>;
@@ -32,6 +38,7 @@ export interface SiteInsightsData {
   timeSlotCounts: Record<TimeSlotBucket, number>;
   ageGroupCounts: Record<AgeGroupBucket, number>;
   productStats: Record<string, ProductLikeStat>;
+  unmatchedSearchCounts?: Record<string, SearchNoMatchStat>;
   recentOpens: Array<{
     timestamp: string;
     istHour: number;
@@ -68,6 +75,7 @@ function createEmptyStore(): SiteInsightsData {
     timeSlotCounts: { ...EMPTY_TIME_SLOTS },
     ageGroupCounts: { ...EMPTY_AGE_COUNTS },
     productStats: {},
+    unmatchedSearchCounts: {},
     recentOpens: [],
     updatedAt: new Date().toISOString(),
   };
@@ -228,6 +236,29 @@ export function recordProductInteraction(params: {
   writeInsightsStore(store);
 }
 
+/**
+ * Tracks unmatched visitor searches anonymously (no personal data)
+ * so synonym rules in `src/config/searchSynonyms.ts` can be improved over time.
+ */
+export function recordSearchNoMatch(rawQuery: string) {
+  const cleaned = (rawQuery || "").trim().slice(0, 120);
+  if (!cleaned) return;
+  const key = cleaned.toLowerCase();
+  const store = readInsightsStore();
+  if (!store.unmatchedSearchCounts) {
+    store.unmatchedSearchCounts = {};
+  }
+  const existing = store.unmatchedSearchCounts[key] || {
+    query: cleaned,
+    count: 0,
+    lastSearchedAt: new Date().toISOString(),
+  };
+  existing.count += 1;
+  existing.lastSearchedAt = new Date().toISOString();
+  store.unmatchedSearchCounts[key] = existing;
+  writeInsightsStore(store);
+}
+
 export function formatHourLabel(hour: number): string {
   const h = ((hour % 24) + 24) % 24;
   const suffix = h >= 12 ? "PM" : "AM";
@@ -308,6 +339,10 @@ export function getAggregatedInsights() {
     .sort((a, b) => b.views - a.views || b.likes - a.likes)
     .slice(0, 10);
 
+  const unmatchedSearches = Object.values(store.unmatchedSearchCounts || {})
+    .sort((a, b) => b.count - a.count || b.lastSearchedAt.localeCompare(a.lastSearchedAt))
+    .slice(0, 50);
+
   return {
     totalSiteOpens: store.totalSiteOpens,
     peakHour: {
@@ -322,7 +357,9 @@ export function getAggregatedInsights() {
     ageGroups,
     mostLikedProducts,
     mostViewedProducts,
+    unmatchedSearches,
     recentOpens: store.recentOpens.slice(0, 20),
     updatedAt: store.updatedAt,
   };
 }
+

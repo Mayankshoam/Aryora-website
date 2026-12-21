@@ -5,7 +5,7 @@
     "city": "Lucknow, Uttar Pradesh, India",
     "phone": "+91 8808828646",
     "whatsapp": "+91 8808828646",
-    "email": "ayor.legacy@hotmail.com",
+    "email": "aryora.legacy@hotmail.com",
     "address": "Ayor Fine Jewellery Studio, Hazratganj / Aliganj, Lucknow, UP 226001",
     "instagram": "https://instagram.com/ayorjewellery",
     "instagramHandle": "@ayorjewellery"
@@ -34,20 +34,20 @@
       "icon": "Award"
     },
     {
-      "title": "7-Day Exchange & Moneyback",
-      "desc": "100% full-value moneyback or exchange within 7 days of delivery",
+      "title": "7-Day Easy Exchange",
+      "desc": "7-day return and exchange window for unworn, unused items with tags intact.",
       "badge": "7 Days",
       "icon": "RotateCcw"
     },
     {
-      "title": "Lifetime Exchange & Buyback",
-      "desc": "Guaranteed full-value exchange & buyback policy",
-      "badge": "Full Value",
+      "title": "Lifetime Buyback",
+      "desc": "Guaranteed exchange policy",
+      "badge": "Lifetime",
       "icon": "ShieldCheck"
     },
     {
-      "title": "Hallmarked 18K & 925",
-      "desc": "BIS 750 HUID gold & certified 925 sterling silver",
+      "title": "Hallmarked 18K & 925 Sterling Silver",
+      "desc": "BIS 750 HUID gold & certified 925 Sterling Silver",
       "badge": "BIS 750",
       "icon": "CheckCircle"
     }
@@ -189,7 +189,7 @@
     ],
     "assurance": [
       {
-        "label": "7-Day Exchange & Full-Value Moneyback",
+        "label": "7-Day Return & Exchange Policy",
         "href": "/returns"
       },
       {

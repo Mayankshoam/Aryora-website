@@ -65,71 +65,45 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-[#F5F0EA] border-t border-[#DDD8D0] mt-20 text-ink" role="contentinfo">
-      {/* 1. Trust Badges Strip (Miss Jo Assurance Concept) */}
-      <div className="border-b border-[#DDD8D0] bg-[#EFEBE4]/60">
-        <div className="max-w-content mx-auto px-4 md:px-8 py-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          <div className="space-y-1.5 flex flex-col items-center">
-            <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#108474] border border-[#DDD8D0] shadow-sm">
-              <Award size={18} strokeWidth={1.5} />
-            </div>
-            <p className="font-serif text-sm font-medium text-ink">{TRUST_STRIP_ITEMS[0].title}</p>
-            <p className="text-[11px] text-ink-muted">{TRUST_STRIP_ITEMS[0].desc}</p>
+    <footer className="bg-[#F5F0EA] border-t border-[#DDD8D0] mt-16 text-ink" role="contentinfo">
+      {/* Compact Accreditation & Single-Source Policy Seal Strip */}
+      <div className="border-b border-[#DDD8D0] bg-[#EFEBE4]/70 py-3.5">
+        <div className="max-w-content mx-auto px-4 md:px-8 flex flex-wrap items-center justify-center gap-5 md:gap-8 text-[11px] text-ink-muted">
+          <div className="flex items-center gap-2">
+            <Image
+              src="/images/certifications/igi-certified.png"
+              alt="100% IGI Certified Lab Grown Diamonds"
+              width={22}
+              height={22}
+              className="object-contain"
+            />
+            <span className="font-medium text-ink">{TRUST_STRIP_ITEMS[0].title}</span>
           </div>
-
-          <div className="space-y-1.5 flex flex-col items-center">
-            <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#108474] border border-[#DDD8D0] shadow-sm">
-              <RotateCcw size={18} strokeWidth={1.5} />
-            </div>
-            <p className="font-serif text-sm font-medium text-ink">{TRUST_STRIP_ITEMS[1].title}</p>
-            <p className="text-[11px] text-ink-muted">{TRUST_STRIP_ITEMS[1].desc}</p>
+          <span className="hidden sm:inline text-border-medium">•</span>
+          <div className="flex items-center gap-2">
+            <Image
+              src="/images/certifications/bis-hallmark.png"
+              alt="BIS Hallmark 750 (18K) Gold Hallmark"
+              width={32}
+              height={18}
+              className="object-contain"
+            />
+            <span className="font-medium text-ink">{TRUST_STRIP_ITEMS[3].title}</span>
           </div>
-
-          <div className="space-y-1.5 flex flex-col items-center">
-            <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#108474] border border-[#DDD8D0] shadow-sm">
-              <ShieldCheck size={18} strokeWidth={1.5} />
-            </div>
-            <p className="font-serif text-sm font-medium text-ink">{TRUST_STRIP_ITEMS[2].title}</p>
-            <p className="text-[11px] text-ink-muted">{TRUST_STRIP_ITEMS[2].desc}</p>
+          <span className="hidden md:inline text-border-medium">•</span>
+          <div className="flex items-center gap-2">
+            <RotateCcw size={14} className="text-[#108474]" />
+            <span className="font-medium text-ink">{POLICY_CONFIG.returnShortTitle}</span>
           </div>
-
-          <div className="space-y-1.5 flex flex-col items-center">
-            <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#108474] border border-[#DDD8D0] shadow-sm">
-              <Truck size={18} strokeWidth={1.5} />
-            </div>
-            <p className="font-serif text-sm font-medium text-ink">{POLICY_CONFIG.insuredShippingTitle}</p>
-            <p className="text-[11px] text-ink-muted">{POLICY_CONFIG.insuredShippingSummary}</p>
+          <span className="hidden md:inline text-border-medium">•</span>
+          <div className="flex items-center gap-2">
+            <ShieldCheck size={14} className="text-[#108474]" />
+            <span className="font-medium text-ink">{POLICY_CONFIG.buybackTitle}</span>
           </div>
-        </div>
-
-        {/* Accreditation Seal Bar */}
-        <div className="border-t border-[#DDD8D0] py-3 bg-[#F5F0EA]">
-          <div className="max-w-content mx-auto px-4 md:px-8 flex flex-wrap items-center justify-center gap-6 md:gap-10 text-[11px] text-ink-muted">
-            <div className="flex items-center gap-2">
-              <Image
-                src="/images/certifications/igi-certified.png"
-                alt="100% IGI Certified Lab Grown Diamonds"
-                width={22}
-                height={22}
-                className="object-contain"
-              />
-              <span className="font-medium text-ink">100% IGI Certified</span>
-              <span className="text-ink-light hidden sm:inline">· Laser-inscribed diamonds</span>
-            </div>
-            <span className="hidden sm:inline text-border-medium">•</span>
-            <div className="flex items-center gap-2">
-              <Image
-                src="/images/certifications/bis-hallmark.png"
-                alt="BIS Hallmark 750 (18K) Gold Hallmark"
-                width={32}
-                height={18}
-                className="object-contain"
-              />
-              <span className="font-medium text-ink">BIS Hallmark 750 (18K)</span>
-              <span className="text-ink-light hidden sm:inline">· Govt authenticated HUID</span>
-            </div>
-            <span className="hidden sm:inline text-border-medium">•</span>
-            <span className="text-ink-light">Zero Earth Mining · Ethical & Conflict Free</span>
+          <span className="hidden lg:inline text-border-medium">•</span>
+          <div className="hidden lg:flex items-center gap-2">
+            <Truck size={14} className="text-[#108474]" />
+            <span>{POLICY_CONFIG.insuredShippingTitle}</span>
           </div>
         </div>
       </div>
@@ -157,7 +131,9 @@ export default function Footer() {
                 </label>
                 <input
                   id="newsletter-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
@@ -284,6 +260,16 @@ export default function Footer() {
                   Client FAQ & Dossiers
                 </Link>
               </li>
+              <li>
+                <Link href="/jewellery-purchase-plan" className="hover:text-ink transition-colors">
+                  Jewellery Purchase Plan
+                </Link>
+              </li>
+              <li>
+                <Link href="/plans" className="hover:text-ink transition-colors">
+                  Glow Plan and Heirloom Gift
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -376,7 +362,7 @@ export default function Footer() {
 
         {/* 5. Payment Methods & Copyright (extra bottom padding clears floating WhatsApp button) */}
         <div className="mt-10 pt-6 pb-14 sm:pb-6 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between text-xs text-ink-light gap-4 sm:pr-40">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <div className="relative h-5 w-20 flex items-center">
               <Image
                 src="/site/ayor-logo.svg"
@@ -387,6 +373,14 @@ export default function Footer() {
               />
             </div>
             <p>© {new Date().getFullYear()} Ayor Fine Jewellery. All rights reserved.</p>
+            <span aria-hidden="true">·</span>
+            <Link href="/plans/terms" className="hover:text-ink underline underline-offset-2">
+              Plan Terms
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/plans/faq" className="hover:text-ink underline underline-offset-2">
+              Plan FAQ
+            </Link>
           </div>
           <p className="font-serif italic tracking-wider text-sm text-ink-muted">
             Light. Legacy. You.

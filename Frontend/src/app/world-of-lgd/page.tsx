@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import DiamondComparisonTable from "@/components/DiamondComparisonTable";
 import { Sparkles, Award, Atom, Earth, Check } from "lucide-react";
 
 export const metadata = {
@@ -72,54 +73,7 @@ export default function WorldOfLgdPage() {
       </div>
 
       {/* Comparison Fact Box */}
-      <div className="border border-border-subtle bg-ivory-pure p-8 md:p-12 shadow-sm">
-        <div className="max-w-2xl mx-auto text-center mb-8 space-y-2">
-          <p className="eyebrow">Scientific Truth</p>
-          <h2 className="font-serif text-3xl text-ink">Mined vs. Lab-Grown Diamonds</h2>
-          <p className="text-xs text-ink-muted">
-            The Federal Trade Commission (FTC) recognizes lab-grown diamonds as real diamonds in every scientific dimension.
-          </p>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs md:text-sm">
-            <thead className="bg-ivory-muted uppercase tracking-wider text-ink-muted border-b border-border-subtle">
-              <tr>
-                <th className="py-3 px-4 font-medium">Property</th>
-                <th className="py-3 px-4 font-medium text-ink">Ayor Lab-Grown</th>
-                <th className="py-3 px-4 font-medium">Traditional Mined</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border-subtle">
-              <tr>
-                <td className="py-3 px-4 font-medium text-ink">Chemical Composition</td>
-                <td className="py-3 px-4 text-ink font-semibold">100% Carbon (C)</td>
-                <td className="py-3 px-4 text-ink-muted">100% Carbon (C)</td>
-              </tr>
-              <tr>
-                <td className="py-3 px-4 font-medium text-ink">Mohs Hardness Scale</td>
-                <td className="py-3 px-4 text-ink font-semibold">10 / 10 (Hardest Known)</td>
-                <td className="py-3 px-4 text-ink-muted">10 / 10</td>
-              </tr>
-              <tr>
-                <td className="py-3 px-4 font-medium text-ink">Refractive Index</td>
-                <td className="py-3 px-4 text-ink font-semibold">2.42 (Identical Brilliance)</td>
-                <td className="py-3 px-4 text-ink-muted">2.42</td>
-              </tr>
-              <tr>
-                <td className="py-3 px-4 font-medium text-ink">Independent Certification</td>
-                <td className="py-3 px-4 text-ink font-semibold">IGI Dossier & Laser Girdle</td>
-                <td className="py-3 px-4 text-ink-muted">GIA / IGI</td>
-              </tr>
-              <tr>
-                <td className="py-3 px-4 font-medium text-ink">Ecological Impact</td>
-                <td className="py-3 px-4 text-[#2A6E4E] font-medium">Zero Earth Mining Displacement</td>
-                <td className="py-3 px-4 text-ink-muted">Significant Land Excavation</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <DiamondComparisonTable />
 
       {/* The 5-Step Process */}
       <div className="space-y-12">

@@ -6,6 +6,7 @@
  */
 
 import { BUSINESS_CONFIG } from "./config/business";
+import { POLICY_CONFIG } from "@/config/policies";
 import { getAllProducts } from "./data";
 
 export interface CustomerCoupon {
@@ -485,7 +486,7 @@ export function createCustomerInvoice(params: {
     paymentStatus: "Paid / Confirmed",
     terms: [
       "All jewellery pieces are guaranteed 100% BIS Hallmarked and IGI certified.",
-      "7-day exchange & full-value moneyback policy and tamper-proof insured pan-India transit.",
+      `${POLICY_CONFIG.returnWindowDays}-day return & exchange policy and tamper-proof insured pan-India transit.`,
       "Subject to Lucknow jurisdiction only.",
     ],
   };

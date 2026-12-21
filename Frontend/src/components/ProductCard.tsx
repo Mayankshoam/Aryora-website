@@ -28,6 +28,9 @@ import {
   getProductBadge,
   isCustomizableRing,
 } from "@/lib/shopFilter";
+import { SILVER_PURITY_LABEL } from "@/config/policies";
+import { EMI_CONFIG, calculateMonthlyEmi } from "@/config/commerce";
+import { trackEvent } from "@/lib/analytics/events";
 
 interface ProductCardProps {
   product: Product;
@@ -41,8 +44,8 @@ const METAL_SWATCH_COLORS: Record<string, { bg: string; label: string }> = {
   "Yellow Gold": { bg: "#D4AF37", label: "Yellow Gold" },
   "Rose Gold": { bg: "#C98A7D", label: "Rose Gold" },
   "White Gold": { bg: "#D9D9D9", label: "White Gold" },
-  "925 Sterling Silver": { bg: "#E6E8EA", label: "925 Silver" },
-  Silver: { bg: "#E6E8EA", label: "Silver" },
+  "925 Sterling Silver": { bg: "#E6E8EA", label: SILVER_PURITY_LABEL },
+  Silver: { bg: "#E6E8EA", label: SILVER_PURITY_LABEL },
 };
 
 export default function ProductCard({
@@ -53,9 +56,18 @@ export default function ProductCard({
   onCompareLimit,
 }: ProductCardProps) {
   const isAntiTarnish = isAntiTarnishProduct(product);
+  const isSilver =
+    !isAntiTarnish &&
+    ((product.metal || "").toLowerCase().includes("silver") ||
+      (product.purity || "").toLowerCase().includes("silver") ||
+      (product.purity || "").includes("925"));
 
   const [selectedMetal, setSelectedMetal] = useState<string>(
-    isAntiTarnish ? "Anti-Tarnish PVD" : product.metal || "925 Sterling Silver"
+    isAntiTarnish
+      ? "Anti-Tarnish PVD"
+      : isSilver
+      ? SILVER_PURITY_LABEL
+      : product.metal || "Yellow Gold"
   );
   const [isHovered, setIsHovered] = useState(false);
   const [tapShowSecond, setTapShowSecond] = useState(false);
@@ -98,8 +110,10 @@ export default function ProductCard({
     return () => window.removeEventListener("ayor_metal_rates_updated", handleRatesUpdate);
   }, [product, isAntiTarnish]);
 
-  const primaryImage = product.images?.[0] || "/products/ring-01-a.jpg";
-  const secondImage = product.images?.[1] || primaryImage;
+  const [imgSrcError, setImgSrcError] = useState(false);
+  const rawPrimary = product.images?.[0] || "/products/ring-01-a.jpg";
+  const primaryImage = imgSrcError ? "/site/cat-rings.jpg" : rawPrimary;
+  const secondImage = imgSrcError ? primaryImage : product.images?.[1] || primaryImage;
   const hasSecondImage = secondImage !== primaryImage;
   const showSecond = hasSecondImage && (isHovered || tapShowSecond);
 
@@ -113,10 +127,15 @@ export default function ProductCard({
   const shortMetalTag = isAntiTarnish
     ? "Anti-Tarnish PVD"
     : (product.metal || "").toLowerCase().includes("silver")
-    ? "925 Silver"
+    ? SILVER_PURITY_LABEL
     : product.purity
     ? `${product.purity} Gold`
     : product.metal;
+
+  const emiEligible = dynamicPrice >= EMI_CONFIG.minEligibleAmountINR;
+  const monthlyEmi = emiEligible
+    ? calculateMonthlyEmi(dynamicPrice, EMI_CONFIG.defaultTenureMonths).monthlyEmi
+    : 0;
 
   return (
     <article
@@ -128,7 +147,15 @@ export default function ProductCard({
       <div className="relative aspect-square w-full bg-[#FAF7F2] overflow-hidden">
         <Link
           href={`/product/${product.slug}`}
-          onClick={() => onNavigate?.()}
+          onClick={() => {
+            trackEvent("select_item", {
+              item_id: product.slug,
+              item_name: displayName,
+              item_category: product.category,
+              price: dynamicPrice,
+            });
+            onNavigate?.();
+          }}
           className="block w-full h-full relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C09981]"
         >
           <Image
@@ -137,6 +164,7 @@ export default function ProductCard({
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             priority={priority}
+            onError={() => setImgSrcError(true)}
             className={`object-cover transition-opacity duration-200 ${
               showSecond ? "opacity-0" : "opacity-100"
             }`}
@@ -182,6 +210,14 @@ export default function ProductCard({
               e.stopPropagation();
               const nextLiked = !wishlisted;
               toggleWishlist(product.slug);
+              if (nextLiked) {
+                trackEvent("add_to_wishlist", {
+                  item_id: product.slug,
+                  item_name: displayName,
+                  item_category: product.category,
+                  price: dynamicPrice,
+                });
+              }
               const customer = getActiveCustomer();
               if (customer) {
                 toggleCustomerWishlist(customer.customerId, product.slug);
@@ -278,10 +314,24 @@ export default function ProductCard({
         <div className="space-y-1.5">
           {/* Metal Swatches + Metal & Carat Tags */}
           <div className="flex items-center justify-between gap-1.5 flex-wrap">
-            {!isAntiTarnish ? (
+            {isAntiTarnish ? (
+              <span className="text-[9px] font-semibold text-[#0E382B] bg-[#EAF3DE] px-2 py-0.5 rounded-full">
+                Waterproof
+              </span>
+            ) : isSilver ? (
+              <div className="flex items-center space-x-1.5">
+                <span
+                  title={SILVER_PURITY_LABEL}
+                  className="w-3 h-3 rounded-full ring-2 ring-ink ring-offset-1 inline-block"
+                  style={{ backgroundColor: "#E6E8EA" }}
+                  aria-label={SILVER_PURITY_LABEL}
+                />
+                <span className="text-[9px] font-semibold text-[#2E2E2E]">925 Silver</span>
+              </div>
+            ) : (
               <div className="flex items-center space-x-1">
-                {["925 Sterling Silver", "Yellow Gold", "Rose Gold"].map((metal) => {
-                  const meta = METAL_SWATCH_COLORS[metal] || { bg: "#E6E8EA", label: metal };
+                {["Yellow Gold", "Rose Gold", "White Gold"].map((metal) => {
+                  const meta = METAL_SWATCH_COLORS[metal] || { bg: "#D4AF37", label: metal };
                   const isSelected = selectedMetal === metal;
                   return (
                     <button
@@ -293,17 +343,13 @@ export default function ProductCard({
                       className={`w-3 h-3 rounded-full transition-transform ${
                         isSelected
                           ? "ring-2 ring-ink ring-offset-1 scale-110"
-                          : "opacity-75 hover:opacity-100"
+                          : "opacity-80 hover:opacity-100"
                       }`}
                       style={{ backgroundColor: meta.bg }}
                     />
                   );
                 })}
               </div>
-            ) : (
-              <span className="text-[9px] font-semibold text-[#0E382B] bg-[#EAF3DE] px-2 py-0.5 rounded-full">
-                Waterproof
-              </span>
             )}
 
             <div className="flex items-center gap-1 flex-wrap">
@@ -334,17 +380,25 @@ export default function ProductCard({
 
         {/* Pricing + Customize + Compare Row */}
         <div className="pt-2 border-t border-[#F0EBE1] space-y-2">
-          <div className="flex items-baseline justify-between gap-1 flex-wrap">
-            <div className="flex items-baseline gap-1.5 flex-wrap">
-              <span className="font-serif text-sm sm:text-base font-semibold text-[#111111]">
-                From {formatPriceINR(dynamicPrice)}
-              </span>
-              {product.mrp && product.mrp > dynamicPrice ? (
-                <span className="line-through text-[10px] text-[#888888]">
-                  {formatPriceINR(product.mrp)}
+          <div className="space-y-0.5">
+            <div className="flex items-baseline justify-between gap-1 flex-wrap">
+              <div className="flex items-baseline gap-1.5 flex-wrap">
+                <span className="font-serif text-sm sm:text-base font-semibold text-[#111111]">
+                  From {formatPriceINR(dynamicPrice)}
                 </span>
-              ) : null}
+                {product.mrp && product.mrp > dynamicPrice ? (
+                  <span className="line-through text-[10px] text-[#888888]">
+                    {formatPriceINR(product.mrp)}
+                  </span>
+                ) : null}
+              </div>
             </div>
+            {emiEligible && monthlyEmi > 0 ? (
+              <p className="text-[10px] font-medium text-[#0E382B]">
+                From {formatPriceINR(monthlyEmi)}/month{" "}
+                <span className="font-normal text-[#666666]">(EMI)</span>
+              </p>
+            ) : null}
           </div>
 
           <div className="flex items-center justify-between gap-1.5">

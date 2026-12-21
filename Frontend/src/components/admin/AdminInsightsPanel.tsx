@@ -12,6 +12,8 @@ import {
   Eye,
   TrendingUp,
   AlertCircle,
+  Search,
+  Download,
 } from "lucide-react";
 import { formatPriceINR } from "@/lib/data";
 
@@ -47,6 +49,11 @@ interface InsightsResponse {
     sku: string;
     likes: number;
     views: number;
+  }>;
+  unmatchedSearches?: Array<{
+    query: string;
+    count: number;
+    lastSearchedAt: string;
   }>;
   recentOpens: Array<{
     timestamp: string;
@@ -376,6 +383,85 @@ export default function AdminInsightsPanel({ adminToken }: { adminToken: string 
                 </div>
               </div>
             ))}
+          </div>
+        )}
+      </section>
+
+      {/* Unmatched Search Queries Log (search_no_match) + Export */}
+      <section className="bg-white border border-[#DDD8D0] rounded-2xl p-6 space-y-4 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#EFEBE4]">
+          <div className="flex items-center gap-2">
+            <Search size={17} className="text-[#0E382B]" />
+            <div>
+              <h3 className="font-serif text-xl text-[#111111]">
+                Unmatched Search Log (`search_no_match`)
+              </h3>
+              <p className="text-[11px] text-[#666666]">
+                Anonymous queries with 0 exact hits — use to expand synonyms in searchSynonyms.ts
+              </p>
+            </div>
+          </div>
+
+          {(insights.unmatchedSearches?.length || 0) > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                const rows = insights.unmatchedSearches || [];
+                const csv = [
+                  "query,count,lastSearchedAt",
+                  ...rows.map(
+                    (r) =>
+                      `"${r.query.replace(/"/g, '""')}",${r.count},"${r.lastSearchedAt}"`
+                  ),
+                ].join("\n");
+                const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "ayor-unmatched-searches.csv";
+                link.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#0E382B] text-[#0E382B] hover:bg-[#0E382B] hover:text-white text-xs font-semibold transition-colors cursor-pointer self-start"
+            >
+              <Download size={13} />
+              <span>Export CSV</span>
+            </button>
+          )}
+        </div>
+
+        {!insights.unmatchedSearches || insights.unmatchedSearches.length === 0 ? (
+          <p className="text-xs text-[#777777] py-3">
+            No unmatched searches recorded yet. Queries like unknown keywords on /search automatically log here (without personal data).
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[#EFEBE4] text-[10px] uppercase tracking-wider text-[#666666]">
+                <tr>
+                  <th className="py-2 pr-4">Query</th>
+                  <th className="py-2 pr-4">Searches</th>
+                  <th className="py-2">Last Seen</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F5F0EA]">
+                {insights.unmatchedSearches.map((item) => (
+                  <tr key={item.query}>
+                    <td className="py-2.5 pr-4 font-medium text-[#111111]">{item.query}</td>
+                    <td className="py-2.5 pr-4 font-mono text-[#0E382B] font-semibold">
+                      {item.count}
+                    </td>
+                    <td className="py-2.5 text-[#666666]">
+                      {new Date(item.lastSearchedAt).toLocaleString("en-IN", {
+                        timeZone: "Asia/Kolkata",
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </section>

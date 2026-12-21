@@ -13,6 +13,11 @@ import {
   Search,
   ArrowUpDown,
   ChevronDown,
+  MessageCircle,
+  Sparkles,
+  Ruler,
+  Video,
+  Award,
 } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import TrustStrip from "@/components/TrustStrip";
@@ -22,7 +27,17 @@ import DualRangeSlider from "@/components/DualRangeSlider";
 import QuickViewModal from "@/components/QuickViewModal";
 import CompareBar from "@/components/CompareBar";
 import RecentlyViewedStrip from "@/components/RecentlyViewedStrip";
+import JewelleryFinderQuiz from "@/components/JewelleryFinderQuiz";
 import { Product, formatPriceINR } from "@/lib/data";
+import { useAryoraStore } from "@/lib/store";
+import { trackEvent } from "@/lib/analytics/events";
+import { getWhatsAppUrl } from "@/lib/config/site";
+import {
+  buildInstantSuggestions,
+  parseBudgetIntent,
+  runSmartSearch,
+  selectFallbackPopularPicks,
+} from "@/lib/smartSearch";
 import {
   AVAILABILITY_OPTIONS,
   CARAT_BOUNDS,
@@ -39,6 +54,7 @@ import {
   filterAndSortProducts,
   findCanonicalLabel,
   getCategoryHeroMeta,
+  getCategorySeoCopy,
   getEffectivePrice,
   normalizeShopParams,
 } from "@/lib/shopFilter";
@@ -73,14 +89,26 @@ export default function ShopCatalogueClient({
   ]);
   const [searchInput, setSearchInput] = useState(initialParams.search);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialParams.search);
+  const [searchHighlightIdx, setSearchHighlightIdx] = useState(-1);
 
   const [loadError, setLoadError] = useState<string | null>(initialError);
   const [isRetrying, setIsRetrying] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [compareNotice, setCompareNotice] = useState<string | null>(null);
+  const [quizOpen, setQuizOpen] = useState(false);
+  const openSizeGuide = useAryoraStore((s) => s.openSizeGuide);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchInput);
+      setSearchHighlightIdx(-1);
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   // Keep synced with Server Component props on route changes
   useEffect(() => {
@@ -90,7 +118,11 @@ export default function ShopCatalogueClient({
     setDraftCarat([initialParams.minCarat, initialParams.maxCarat]);
     setSearchInput(initialParams.search);
     setLoadError(initialError);
-  }, [allProducts, initialParams, initialError]);
+    trackEvent("view_item_list", {
+      item_list_name: initialParams.category || "All",
+      item_count: initialProducts.length,
+    });
+  }, [allProducts, initialParams, initialError, initialProducts.length]);
 
   // Back-button safe URL sync via popstate
   useEffect(() => {
@@ -231,6 +263,7 @@ export default function ShopCatalogueClient({
   };
 
   const updateFilter = (key: keyof ShopFilterParams, value: string) => {
+    trackEvent("filter_used", { filter_key: String(key), filter_value: value });
     const next: ShopFilterParams = {
       ...activeParams,
       page: 1,
@@ -344,21 +377,18 @@ export default function ShopCatalogueClient({
   );
   const hasMore = visibleProducts.length < filteredProducts.length;
 
-  // Instant search suggestions
-  const searchSuggestions = useMemo(() => {
-    const q = searchInput.trim().toLowerCase();
+  // Instant search suggestions powered by WS2 Smart Search (<15ms debounced)
+  const smartSuggestions = useMemo(() => {
+    const q = debouncedSearch.trim();
     if (!q) return [];
-    return catalog
-      .filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q) ||
-          p.metal.toLowerCase().includes(q) ||
-          p.shape.toLowerCase().includes(q) ||
-          (p.sku && p.sku.toLowerCase().includes(q))
-      )
-      .slice(0, 6);
-  }, [catalog, searchInput]);
+    return buildInstantSuggestions(catalog, q);
+  }, [catalog, debouncedSearch]);
+
+  // Honest popular picks for zero-match filter / search combinations (no dead ends)
+  const zeroMatchFallback = useMemo(() => {
+    if (filteredProducts.length > 0) return [];
+    return selectFallbackPopularPicks(catalog, new Set(), 4).picks;
+  }, [catalog, filteredProducts.length]);
 
   const heroMeta = useMemo(
     () => getCategoryHeroMeta(activeParams.category, catalog.length || totalCatalogCount),
@@ -663,8 +693,47 @@ export default function ShopCatalogueClient({
           </p>
         </div>
 
-        {/* 3. Compact Interactive Trust Strip */}
+        {/* 3. Compact Interactive Trust Strip + Consultation & Finder Actions */}
         <TrustStrip compact />
+
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#FAF7F2] border border-[#DDD8D0] rounded-xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setQuizOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E382B] hover:bg-[#144636] text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <Sparkles size={13} />
+              <span>Find Your Ring Quiz</span>
+            </button>
+            <button
+              type="button"
+              onClick={openSizeGuide}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD8D0] bg-white hover:border-[#0E382B] text-[#111111] text-xs font-medium transition-colors cursor-pointer"
+            >
+              <Ruler size={13} className="text-[#8E5B42]" />
+              <span>Ring Size Guide</span>
+            </button>
+            <Link
+              href="/verify-certificate"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD8D0] bg-white hover:border-[#0E382B] text-[#111111] text-xs font-medium transition-colors"
+            >
+              <Award size={13} className="text-[#0E382B]" />
+              <span>Verify IGI Certificate</span>
+            </Link>
+          </div>
+          <a
+            href={getWhatsAppUrl(
+              `Hello AYOR team, I would like to book a live WhatsApp Video Consultation while browsing ${canonicalCategory}.`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#25D366]/60 bg-white hover:bg-[#0E382B] hover:border-[#0E382B] hover:text-white text-[#0E382B] text-xs font-semibold transition-colors"
+          >
+            <Video size={13} />
+            <span>Book Video Consultation</span>
+          </a>
+        </div>
 
         {/* 4. Instant Search Box + Result Count + Desktop Sort */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 py-3 border-y border-border-subtle">
@@ -673,8 +742,29 @@ export default function ShopCatalogueClient({
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                if (searchHighlightIdx >= 0 && smartSuggestions[searchHighlightIdx]) {
+                  saveScrollState();
+                  setSearchFocused(false);
+                  router.push(smartSuggestions[searchHighlightIdx].href);
+                  return;
+                }
                 setSearchFocused(false);
-                updateFilter("search", searchInput.trim());
+                const q = searchInput.trim();
+                const budget = parseBudgetIntent(q);
+                const smart = runSmartSearch(catalog, q);
+                // Natural-language, budget, typo, or unmatched queries route cleanly to SSR /search
+                if (
+                  q &&
+                  (budget.maxPrice !== undefined ||
+                    budget.minPrice !== undefined ||
+                    smart.matchKind === "fuzzy" ||
+                    smart.matchKind === "synonym" ||
+                    smart.matchKind === "no_match")
+                ) {
+                  router.push(`/search?q=${encodeURIComponent(q)}`);
+                  return;
+                }
+                updateFilter("search", q);
               }}
               className="relative flex items-center"
             >
@@ -689,6 +779,12 @@ export default function ShopCatalogueClient({
               <input
                 id="shop-inline-search"
                 type="search"
+                role="combobox"
+                aria-expanded={searchFocused && smartSuggestions.length > 0}
+                aria-controls="shop-inline-listbox"
+                aria-activedescendant={
+                  searchHighlightIdx >= 0 ? `shop-inline-opt-${searchHighlightIdx}` : undefined
+                }
                 value={searchInput}
                 onFocus={() => setSearchFocused(true)}
                 onChange={(e) => {
@@ -696,9 +792,21 @@ export default function ShopCatalogueClient({
                   setSearchFocused(true);
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === "Escape") setSearchFocused(false);
+                  if (e.key === "Escape") {
+                    setSearchFocused(false);
+                  } else if (e.key === "ArrowDown" && smartSuggestions.length > 0) {
+                    e.preventDefault();
+                    setSearchFocused(true);
+                    setSearchHighlightIdx((prev) => (prev + 1) % smartSuggestions.length);
+                  } else if (e.key === "ArrowUp" && smartSuggestions.length > 0) {
+                    e.preventDefault();
+                    setSearchFocused(true);
+                    setSearchHighlightIdx((prev) =>
+                      prev <= 0 ? smartSuggestions.length - 1 : prev - 1
+                    );
+                  }
                 }}
-                placeholder="Search rings, solitaires, 18K gold, oval..."
+                placeholder="Search rings, anguthi, diamond studs, under 15000..."
                 className="w-full h-10 pl-9 pr-9 rounded-xl border border-[#DDD8D0] bg-white text-xs text-[#111111] placeholder:text-[#7B7B7B] focus:outline-none focus:border-[#0E382B] [&::-webkit-search-cancel-button]:appearance-none"
               />
               {searchInput && (
@@ -706,6 +814,7 @@ export default function ShopCatalogueClient({
                   type="button"
                   onClick={() => {
                     setSearchInput("");
+                    setSearchHighlightIdx(-1);
                     if (activeParams.search) updateFilter("search", "");
                   }}
                   aria-label="Clear search"
@@ -719,62 +828,68 @@ export default function ShopCatalogueClient({
             {/* Instant suggestions dropdown */}
             {searchFocused && searchInput.trim().length > 0 && (
               <div
+                id="shop-inline-listbox"
                 role="listbox"
                 aria-label="Instant search suggestions"
                 className="absolute left-0 right-0 top-full mt-1.5 z-40 bg-white border border-[#DDD8D0] rounded-xl shadow-xl overflow-hidden"
               >
-                {searchSuggestions.length === 0 ? (
-                  <div className="p-4 text-xs text-[#666666]">
-                    No direct matches for &ldquo;{searchInput}&rdquo;. Press Enter to filter catalogue.
-                  </div>
-                ) : (
-                  <>
-                    <div className="divide-y divide-[#F0EBE1] max-h-80 overflow-y-auto">
-                      {searchSuggestions.map((item) => (
-                        <Link
-                          key={item.id}
-                          href={`/product/${item.slug}`}
-                          onClick={() => {
-                            saveScrollState();
-                            setSearchFocused(false);
-                          }}
-                          className="flex items-center gap-3 p-2.5 hover:bg-[#FAF7F2] transition-colors"
-                        >
+                <div className="divide-y divide-[#F0EBE1] max-h-80 overflow-y-auto">
+                  {smartSuggestions.map((item, idx) => {
+                    const active = idx === searchHighlightIdx;
+                    return (
+                      <Link
+                        id={`shop-inline-opt-${idx}`}
+                        role="option"
+                        aria-selected={active}
+                        key={`${item.type}-${item.href}-${idx}`}
+                        href={item.href}
+                        onClick={() => {
+                          saveScrollState();
+                          setSearchFocused(false);
+                        }}
+                        className={`flex items-center gap-3 p-2.5 transition-colors ${
+                          active ? "bg-[#FAF7F2]" : "hover:bg-[#FAF7F2]"
+                        }`}
+                      >
+                        {item.image ? (
                           <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#FAF7F2] border border-[#EAE5DE] flex-shrink-0">
                             <Image
-                              src={item.images?.[0] || "/products/ring-01-a.jpg"}
-                              alt={item.name}
+                              src={item.image}
+                              alt={item.label}
                               fill
                               sizes="40px"
                               className="object-cover"
                             />
                           </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="font-serif text-xs font-medium text-[#111111] truncate">
-                              {item.name}
-                            </p>
-                            <p className="text-[10px] text-[#666666] truncate">
-                              {item.category} · {item.metal}
-                            </p>
+                        ) : (
+                          <div className="w-10 h-10 rounded-lg bg-[#FAF7F2] border border-[#EAE5DE] flex items-center justify-center flex-shrink-0 text-[#0E382B]">
+                            <Sparkles size={15} />
                           </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="font-serif text-xs font-medium text-[#111111] truncate">
+                            {item.label}
+                          </p>
+                          <p className="text-[10px] text-[#666666] truncate">
+                            {item.subtitle || "Smart Suggestion"}
+                          </p>
+                        </div>
+                        {item.price !== undefined && (
                           <span className="text-xs font-semibold text-[#0E382B] flex-shrink-0">
-                            From {formatPriceINR(getEffectivePrice(item))}
+                            From {formatPriceINR(item.price)}
                           </span>
-                        </Link>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchFocused(false);
-                        updateFilter("search", searchInput.trim());
-                      }}
-                      className="w-full py-2.5 px-3 bg-[#FAF7F2] border-t border-[#DDD8D0] text-[11px] font-semibold text-[#8E5B42] hover:text-[#111111] text-center"
-                    >
-                      Filter catalogue by &ldquo;{searchInput.trim()}&rdquo; →
-                    </button>
-                  </>
-                )}
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+                <Link
+                  href={`/search?q=${encodeURIComponent(searchInput.trim())}`}
+                  onClick={() => setSearchFocused(false)}
+                  className="block w-full py-2.5 px-3 bg-[#FAF7F2] border-t border-[#DDD8D0] text-[11px] font-semibold text-[#8E5B42] hover:text-[#111111] text-center"
+                >
+                  Open Smart Search for &ldquo;{searchInput.trim()}&rdquo; →
+                </Link>
               </div>
             )}
           </div>
@@ -914,18 +1029,60 @@ export default function ShopCatalogueClient({
                 </button>
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="bg-ivory-pure border border-border-subtle rounded-xl p-12 text-center space-y-4">
-                <p className="font-serif text-2xl text-ink">No creations match your filters</p>
-                <p className="text-xs text-ink-muted max-w-sm mx-auto">
-                  Try widening your price or carat range, or reset filters to explore all {catalog.length || totalCatalogCount} creations.
-                </p>
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="btn-primary text-xs font-semibold px-6 py-3"
-                >
-                  Clear All Filters
-                </button>
+              <div className="space-y-6">
+                <div className="bg-ivory-pure border border-border-subtle rounded-2xl p-8 sm:p-10 text-center space-y-4">
+                  <p className="font-serif text-2xl text-ink">
+                    {activeParams.search
+                      ? `We couldn't find an exact filter match for "${activeParams.search}". Here are our most-loved pieces.`
+                      : "Your current filter combination returned no exact matches — here are popular creations you may love."}
+                  </p>
+                  <p className="text-xs text-ink-muted max-w-md mx-auto">
+                    You can reset filters, try smart intent search, custom design your own solitaire, or chat directly with an Ayor specialist.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={clearAllFilters}
+                      className="btn-primary text-xs font-semibold px-6 py-3 rounded-xl"
+                    >
+                      Browse All Jewellery
+                    </button>
+                    <Link
+                      href="/customize"
+                      className="px-5 py-3 rounded-xl border border-[#0E382B] text-[#0E382B] hover:bg-[#0E382B] hover:text-white text-xs font-semibold transition-colors"
+                    >
+                      Design Your Own Ring
+                    </Link>
+                    <a
+                      href={getWhatsAppUrl("Hello Ayor, I'd like help finding a piece matching my preferences.")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-5 py-3 rounded-xl border border-[#25D366] text-[#0E382B] hover:bg-[#25D366] hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <MessageCircle size={14} />
+                      <span>Chat on WhatsApp</span>
+                    </a>
+                  </div>
+                </div>
+
+                {zeroMatchFallback.length > 0 && (
+                  <div className="space-y-3">
+                    <h2 className="font-serif text-xl text-ink font-light">
+                      Popular Picks You May Love
+                    </h2>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-5">
+                      {zeroMatchFallback.map((product) => (
+                        <ProductCard
+                          key={`zero-fb-${product.slug}`}
+                          product={product}
+                          onQuickView={(p) => setQuickViewProduct(p)}
+                          onNavigate={saveScrollState}
+                          onCompareLimit={handleCompareLimit}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <>
@@ -961,6 +1118,19 @@ export default function ShopCatalogueClient({
             )}
           </div>
         </div>
+
+        {/* Category SEO Editorial Context */}
+        <section
+          aria-label="Collection craftsmanship overview"
+          className="mt-8 border-t border-border-subtle pt-8 max-w-4xl space-y-2"
+        >
+          <h2 className="font-serif text-xl sm:text-2xl text-ink font-light">
+            {getCategorySeoCopy(activeParams.category).heading}
+          </h2>
+          <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
+            {getCategorySeoCopy(activeParams.category).body}
+          </p>
+        </section>
 
         {/* 8. Recently Viewed Creations Strip */}
         <RecentlyViewedStrip allProducts={catalog} onNavigate={saveScrollState} />
@@ -1033,6 +1203,13 @@ export default function ShopCatalogueClient({
 
       {/* COMPARE BAR & MODAL */}
       <CompareBar allProducts={catalog} />
+
+      {/* GUIDED RING & JEWELLERY FINDER QUIZ */}
+      <JewelleryFinderQuiz
+        isOpen={quizOpen}
+        onClose={() => setQuizOpen(false)}
+        allProducts={catalog}
+      />
 
       {/* Compare Max-3 Notice Toast */}
       {compareNotice && (

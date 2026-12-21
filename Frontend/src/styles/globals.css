@@ -10,33 +10,34 @@
     /* Miss Jo Inspired Brand Design Tokens */
     --mj-cream: #F5F0EA;
     --mj-page-bg: #FDFBF9;
-    --mj-black: #1A1A1A;
-    --mj-charcoal: #353535;
-    --mj-mid: #4A4A4A;
-    --mj-light: #9A9A9A;
+    --mj-black: #111111;
+    --mj-charcoal: #222222;
+    --mj-mid: #2E2E2E;
+    --mj-light: #525252;
     --mj-border: #DDD8D0;
-    --mj-rose-gold: #C09981;
+    --mj-rose-gold: #A97B63;
     --mj-emerald: #108474;
 
     /* Theme Tokens */
     --bg-ivory: #FDFBF9;
-    --text-ink: #1A1A1A;
-    --accent-champagne: #C09981;
+    --text-ink: #111111;
+    --accent-champagne: #A97B63;
     --border-subtle: #DDD8D0;
   }
 
   html {
     scroll-behavior: smooth;
     background-color: #FDFBF9;
-    color: #1A1A1A;
+    color: #111111;
     font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow-x: clip;
   }
 
   body {
     background-color: #FDFBF9;
-    color: #1A1A1A;
+    color: #111111;
     font-size: 16px;
+    font-weight: 400;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -48,7 +49,7 @@
 
   /* Accessible focus ring in Miss Jo signature rose gold */
   *:focus-visible {
-    outline: 2px solid #C09981;
+    outline: 2px solid #A97B63;
     outline-offset: 3px;
     border-radius: 2px;
   }
@@ -56,9 +57,9 @@
   /* Headings use Cormorant Garamond / Playfair aesthetic */
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-cormorant), Georgia, serif;
-    font-weight: 400;
+    font-weight: 500;
     letter-spacing: -0.01em;
-    color: #1A1A1A;
+    color: #111111;
   }
 }
 
@@ -69,7 +70,7 @@
   text-transform: uppercase;
   letter-spacing: 0.22em;
   font-weight: 600;
-  color: #C09981; /* Miss Jo Signature Rose Gold / Terracotta */
+  color: #7A4B33;
 }
 
 /* Primary Button: Solid dark slate, minimal, 48px standard touch target */
@@ -86,7 +87,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   border: 1px solid #1A1A1A;
-  transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
   min-height: 48px;
   border-radius: 0;
 }
@@ -116,7 +117,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   border: 1px solid #1A1A1A;
-  transition: all 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
   min-height: 48px;
   border-radius: 0;
 }
@@ -292,4 +293,17 @@ body.ayor-protected-storefront [data-allow-copy="true"] {
 .ayor-range-thumb:focus-visible::-webkit-slider-thumb {
   outline: 2px solid #C09981;
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

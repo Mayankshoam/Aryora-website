@@ -6,7 +6,8 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductCard from "@/components/ProductCard";
 import { getAllProducts, Product } from "@/lib/data";
-import { POLICY_CONFIG, SITE_CONFIG, getWhatsAppUrl } from "@/lib/config/site";
+import { BUYBACK_POLICY, POLICY_CONFIG } from "@/config/policies";
+import { SITE_CONFIG, getWhatsAppUrl } from "@/lib/config/site";
 import {
   ShieldCheck,
   Calendar,
@@ -71,8 +72,8 @@ const BRIDAL_FAQS = [
     a: "Yes. Over 60% of our bespoke bridal patrons consult with us virtually from Delhi, Mumbai, Bengaluru, the Middle East, and the USA. We conduct private video styling sessions with live camera showcases of gemstones, sample pieces, and CAD models.",
   },
   {
-    q: "What is your exchange, moneyback and lifetime buyback policy on bridal jewellery?",
-    a: `Standard unworn bridal pieces carry our ${POLICY_CONFIG.returnFullTitle} (${POLICY_CONFIG.returnSummary}). All Ayor fine jewellery is protected by our transparent lifetime buyback and exchange policy based on prevailing market gold valuations and 100% diamond exchange credit.`,
+    q: "What is your resizing and lifetime buyback policy on bridal jewellery?",
+    a: `We provide 30-day complimentary ring and choker adjustments. ${BUYBACK_POLICY.bridalFaqDetail} Standard catalogue items also carry our ${POLICY_CONFIG.returnFullTitle}.`,
   },
 ];
 
@@ -368,8 +369,7 @@ export default function BridalPage() {
               <li className="flex items-start gap-2">
                 <Check size={16} className="text-champagne-accessible mt-0.5 flex-shrink-0" />
                 <span>
-                  <strong>Lifetime Buyback & Exchange:</strong> Guaranteed upgrade policy on all
-                  Ayor diamond and gold components at prevailing market values.
+                  <strong>{BUYBACK_POLICY.bridalBenefitTitle}</strong> {BUYBACK_POLICY.bridalBenefitSummary}
                 </span>
               </li>
             </ul>

@@ -458,16 +458,16 @@ export function filterAndSortProducts(
   });
 
   const sorted = [...filtered];
-  if (params.sort === "price-low") {
+  if (params.sort === "price-low" || params.sort === "price-asc") {
     return sorted.sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b));
   }
-  if (params.sort === "price-high") {
+  if (params.sort === "price-high" || params.sort === "price-desc") {
     return sorted.sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a));
   }
   if (params.sort === "newest") {
     return sorted.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
   }
-  if (params.sort === "bestseller") {
+  if (params.sort === "bestseller" || params.sort === "bestsellers") {
     return sorted.sort((a, b) => (b.isBestseller ? 1 : 0) - (a.isBestseller ? 1 : 0));
   }
   return sorted;
@@ -494,4 +494,48 @@ export function getCategoryHeroMeta(category: string, totalCount: number) {
     description: `Explore our curated ${canonical.toLowerCase()} in IGI-certified lab-grown diamonds, BIS-hallmarked 18K gold, 925 sterling silver, and waterproof everyday luxury.`,
     nounPlural: canonical.toLowerCase(),
   };
+}
+
+export function getCategorySeoCopy(category: string): {
+  heading: string;
+  body: string;
+} {
+  const canonical =
+    category && category !== "All"
+      ? findCanonicalLabel(CATEGORY_OPTIONS, category)
+      : "All";
+
+  const map: Record<string, { heading: string; body: string }> = {
+    Rings: {
+      heading: "Lab-Grown Diamond & Fine Rings in Lucknow, India",
+      body: "Crafted in Lucknow, India, Ayor's ring collection pairs IGI-certified lab-grown solitaire diamonds with 18K BIS hallmarked gold and 925 sterling silver. Every ring includes transparent metal, stone, and making charge breakdowns, insured pan-India delivery, and 7-day easy exchange.",
+    },
+    Solitaires: {
+      heading: "IGI-Certified Lab-Grown Solitaires — Ethically Grown in India",
+      body: "Each Ayor solitaire features Type IIa lab-grown diamonds independently graded by the International Gemological Institute (IGI) with laser girdle inscription. Configure your ring online in our 3D studio or verify your diamond dossier directly on IGI.org.",
+    },
+    Earrings: {
+      heading: "Lab-Grown Diamond Studs, Drops & Everyday Earrings",
+      body: "Explore lightweight 18K gold diamond studs, 925 sterling silver hoops, and anti-tarnish everyday earrings designed in Lucknow for comfortable all-day radiance across India.",
+    },
+    Necklaces: {
+      heading: "Tennis Necklaces, Pendants & Layered Bridal Silhouettes",
+      body: "From graduated lab-grown diamond tennis necklaces to delicate pendant solitaires, Ayor pieces combine modern Indian minimalism with transparent pricing and certified quality.",
+    },
+    Bracelets: {
+      heading: "Diamond Tennis Bracelets & Everyday Bangles",
+      body: "Securely clasped tennis bracelets and daily-wear bangles in 18K gold, 925 sterling silver, and waterproof 316L PVD finishes — delivered pan-India with insured transit.",
+    },
+    Bridal: {
+      heading: "Awadhi Heritage Bridal Jewellery & Trousseau Suites",
+      body: "Inspired by the architectural grace of Lucknow, Ayor Bridal brings conflict-free IGI-certified diamonds to modern Indian weddings, backed by private video consultations and lifetime buyback assurance.",
+    },
+  };
+
+  return (
+    map[canonical] || {
+      heading: "Fine Lab-Grown Diamond, 18K Gold & 925 Silver Jewellery — India",
+      body: "Headquartered in Lucknow, India, Ayor crafts IGI-certified lab-grown diamond jewellery, BIS-hallmarked 18K gold settings, 925 sterling silver classics, and waterproof anti-tarnish pieces with transparent price breakups and insured nationwide delivery.",
+    }
+  );
 }

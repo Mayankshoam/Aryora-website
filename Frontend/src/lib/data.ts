@@ -35,6 +35,10 @@ export interface Product {
   isComingSoon?: boolean;
   availabilityNote?: string;
   makingCharges?: number;
+  metalCost?: number;
+  diamondCost?: number;
+  certificateNumber?: string;
+  videoUrl?: string;
   mrp?: number;
   image_source?: string;
   isAntiTarnish?: boolean;
@@ -200,14 +204,48 @@ export function calculatePriceBreakup(product: Product, overridePrice?: number) 
   let metalLabel = isSilver ? "925 Sterling Silver" : "18K Gold";
   let stoneLabel = isSilver ? "AAA+ Swiss Cubic Zirconia" : "IGI Lab Diamond";
 
-  // Silver breakdown: silver weight ~35%, stone ~30%, artisan making ~35%
-  // Gold breakdown: 18kt ~52%, diamond ~36%, making ~12%
+  // Honor explicit component breakdown fields from the product model when present & unscaled
+  const hasExplicitFields =
+    (!overridePrice || overridePrice === product.price) &&
+    typeof product.metalCost === "number" &&
+    typeof product.diamondCost === "number";
+
+  if (hasExplicitFields) {
+    const metalValue = Math.round(product.metalCost!);
+    const stoneValue = Math.round(product.diamondCost!);
+    const makingCharges =
+      typeof product.makingCharges === "number"
+        ? Math.round(product.makingCharges)
+        : Math.max(0, baseBeforeGst - metalValue - stoneValue);
+
+    return {
+      metalLabel,
+      metalValue,
+      metalWeight: product.weightGrams,
+      stoneLabel,
+      stoneValue,
+      stoneCarat: product.carat,
+      goldValue: metalValue,
+      goldWeight: product.weightGrams,
+      goldRatePerGram: Math.round(metalValue / (product.weightGrams || 1)),
+      diamondValue: stoneValue,
+      diamondCarat: product.carat,
+      makingCharges,
+      gst,
+      total,
+    };
+  }
+
+  // Fallback component split when explicit fields are omitted
   const metalRatio = isSilver ? 0.35 : 0.52;
   const stoneRatio = isSilver ? 0.32 : 0.36;
 
   const metalValue = Math.round(baseBeforeGst * metalRatio);
   const stoneValue = Math.round(baseBeforeGst * stoneRatio);
-  const makingCharges = baseBeforeGst - metalValue - stoneValue;
+  const makingCharges =
+    typeof product.makingCharges === "number" && (!overridePrice || overridePrice === product.price)
+      ? Math.min(baseBeforeGst - metalValue, Math.round(product.makingCharges))
+      : baseBeforeGst - metalValue - stoneValue;
 
   return {
     metalLabel,

@@ -9,12 +9,33 @@ export interface CartItem {
   quantity: number;
   size?: string;
   selectedMetal?: string;
+  engraving?: string;
 }
+
+export interface GiftOptions {
+  isGift: boolean;
+  recipientName: string;
+  message: string;
+  giftWrap: boolean;
+}
+
+const DEFAULT_GIFT_OPTIONS: GiftOptions = {
+  isGift: false,
+  recipientName: "",
+  message: "",
+  giftWrap: true,
+};
 
 interface AyorStore {
   // Cart
   cart: CartItem[];
-  addToCart: (product: Product, quantity?: number, size?: string, selectedMetal?: string) => void;
+  addToCart: (
+    product: Product,
+    quantity?: number,
+    size?: string,
+    selectedMetal?: string,
+    engraving?: string
+  ) => void;
   removeFromCart: (productId: string, size?: string) => void;
   updateQuantity: (productId: string, quantity: number, size?: string) => void;
   clearCart: () => void;
@@ -53,6 +74,11 @@ interface AyorStore {
   isStoreLocatorOpen: boolean;
   openStoreLocator: () => void;
   closeStoreLocator: () => void;
+
+  // Gifting & Gift Note
+  giftOptions: GiftOptions;
+  setGiftOptions: (next: Partial<GiftOptions>) => void;
+  clearGiftOptions: () => void;
 }
 
 export const useAryoraStore = create<AyorStore>()(
@@ -66,12 +92,18 @@ export const useAryoraStore = create<AyorStore>()(
       isSearchOpen: false,
       isSizeGuideOpen: false,
       isStoreLocatorOpen: false,
+      giftOptions: DEFAULT_GIFT_OPTIONS,
 
-      addToCart: (product, quantity = 1, size, selectedMetal) => {
+      addToCart: (product, quantity = 1, size, selectedMetal, engraving) => {
         set((state) => {
           const metal = selectedMetal || product.metal;
+          const cleanEngraving = engraving?.trim() || undefined;
           const existingIndex = state.cart.findIndex(
-            (item) => item.product.id === product.id && item.size === size && item.selectedMetal === metal
+            (item) =>
+              item.product.id === product.id &&
+              item.size === size &&
+              item.selectedMetal === metal &&
+              (item.engraving || undefined) === cleanEngraving
           );
           if (existingIndex > -1) {
             const nextCart = [...state.cart];
@@ -79,7 +111,16 @@ export const useAryoraStore = create<AyorStore>()(
             return { cart: nextCart, isCartOpen: true };
           }
           return {
-            cart: [...state.cart, { product, quantity, size, selectedMetal: metal }],
+            cart: [
+              ...state.cart,
+              {
+                product,
+                quantity,
+                size,
+                selectedMetal: metal,
+                ...(cleanEngraving ? { engraving: cleanEngraving } : {}),
+              },
+            ],
             isCartOpen: true,
           };
         });
@@ -178,6 +219,12 @@ export const useAryoraStore = create<AyorStore>()(
 
       openStoreLocator: () => set({ isStoreLocatorOpen: true }),
       closeStoreLocator: () => set({ isStoreLocatorOpen: false }),
+
+      setGiftOptions: (next) =>
+        set((state) => ({
+          giftOptions: { ...state.giftOptions, ...next },
+        })),
+      clearGiftOptions: () => set({ giftOptions: DEFAULT_GIFT_OPTIONS }),
     }),
     {
       name: "aryora_store_v3",
@@ -186,6 +233,7 @@ export const useAryoraStore = create<AyorStore>()(
         wishlist: state.wishlist,
         recentlyViewed: state.recentlyViewed,
         compareSlugs: state.compareSlugs,
+        giftOptions: state.giftOptions,
       }),
     }
   )

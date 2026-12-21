@@ -1,5 +1,21 @@
 import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, Inter } from "next/font/google";
 import "@/styles/globals.css";
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
+  display: "swap",
+});
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
@@ -11,6 +27,7 @@ import AntiScrapeFirewall from "@/components/AntiScrapeFirewall";
 import NamasteWelcome from "@/components/NamasteWelcome";
 import AntiTarnishPromoPopup from "@/components/AntiTarnishPromoPopup";
 import SiteInsightsTracker from "@/components/SiteInsightsTracker";
+import AbandonmentTracker from "@/components/AbandonmentTracker";
 import { SITE_CONFIG, SITE_URL, getAbsoluteUrl } from "@/lib/config/site";
 
 export const viewport: Viewport = {
@@ -32,12 +49,10 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   keywords: [
-    "lab grown diamond jewellery Lucknow",
-    "IGI certified lab diamonds",
-    "custom engagement rings India",
-    "ethical gold jewellery",
-    "92.5 sterling silver diamond jewellery",
-    "Ayor legacy",
+    "Ayor fine jewellery",
+    "IGI lab-grown diamonds",
+    "18K BIS gold",
+    "925 Sterling Silver",
   ],
   authors: [{ name: SITE_CONFIG.brandLegalName }],
   creator: SITE_CONFIG.brandName,
@@ -92,14 +107,22 @@ export default function RootLayout({
 }) {
   const organizationJsonLd = {
     "@context": "https://schema.org",
-    "@type": "JewelryStore",
-    name: SITE_CONFIG.brandName,
+    "@type": "Organization",
+    name: SITE_CONFIG.brandLegalName,
+    alternateName: SITE_CONFIG.brandName,
     url: SITE_URL,
     logo: getAbsoluteUrl("/site/ayor-logo.png"),
     description:
-      "Lucknow-based fine jewellery house crafting IGI-certified lab-grown diamond, 18K gold and 92.5 silver pieces.",
-    telephone: SITE_CONFIG.phoneDisplay,
+      "Lucknow-based fine jewellery house crafting IGI-certified lab-grown diamond, 18K gold and 925 Sterling Silver pieces.",
     email: SITE_CONFIG.contactEmail,
+    telephone: SITE_CONFIG.phoneDisplay,
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: SITE_CONFIG.phoneDisplay,
+      contactType: "customer service",
+      areaServed: "IN",
+      availableLanguage: ["English", "Hindi"],
+    },
     address: {
       "@type": "PostalAddress",
       addressLocality: "Lucknow",
@@ -107,35 +130,36 @@ export default function RootLayout({
       addressCountry: "IN",
     },
     sameAs: [SITE_CONFIG.instagramUrl],
-    priceRange: "₹₹₹",
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-      ],
-      opens: "11:00",
-      closes: "20:00",
+  };
+
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_CONFIG.brandName,
+    url: SITE_URL,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
     },
   };
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${cormorant.variable} ${inter.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
-          rel="stylesheet"
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(organizationJsonLd),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteJsonLd),
           }}
         />
       </head>
@@ -162,6 +186,7 @@ export default function RootLayout({
         <WhatsAppButton />
         <AntiScrapeFirewall />
         <SiteInsightsTracker />
+        <AbandonmentTracker />
         <NamasteWelcome />
         <AntiTarnishPromoPopup />
       </body>

@@ -5,6 +5,7 @@ import {
   getAggregatedInsights,
   recordAgeGroupSubmission,
   recordProductInteraction,
+  recordSearchNoMatch,
   recordSiteOpen,
 } from "@/lib/analytics/insightsStore";
 
@@ -43,7 +44,10 @@ export async function POST(req: NextRequest) {
   });
 
   if (!rate.success) {
-    return NextResponse.json({ success: false, error: "Rate limit exceeded." }, { status: 429 });
+    return NextResponse.json(
+      { success: false, error: "Rate limit exceeded." },
+      { status: 429 }
+    );
   }
 
   try {
@@ -82,6 +86,11 @@ export async function POST(req: NextRequest) {
         name: body.productName ? String(body.productName) : undefined,
         category: body.category ? String(body.category) : undefined,
       });
+      return NextResponse.json({ success: true });
+    }
+
+    if (eventType === "search_no_match" && body.query) {
+      recordSearchNoMatch(String(body.query));
       return NextResponse.json({ success: true });
     }
 
