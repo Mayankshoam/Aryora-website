@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Play, Pause, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 interface HeroProps {
   eyebrow?: string;
@@ -44,22 +44,6 @@ export default function Hero({
       playPromise.then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
     }
   }, [enableVideo]);
-
-  const togglePlay = () => {
-    if (!enableVideo) {
-      setEnableVideo(true);
-      return;
-    }
-    const video = videoRef.current;
-    if (!video) return;
-    if (isPlaying) {
-      video.pause();
-      setIsPlaying(false);
-    } else {
-      video.muted = true;
-      video.play().then(() => setIsPlaying(true)).catch(() => null);
-    }
-  };
 
   return (
     <section
@@ -128,22 +112,11 @@ export default function Hero({
               href="/customize"
               className="px-6 py-3.5 rounded-xl border border-white/80 bg-[#071A13]/40 hover:bg-white hover:text-[#111111] text-white text-xs uppercase tracking-wider font-semibold inline-flex items-center gap-2 backdrop-blur-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <Sparkles size={14} />
               <span>Design Your Ring</span>
             </Link>
           </div>
         </div>
       </div>
-
-      {/* Subtle Ambient Film Toggle */}
-      <button
-        type="button"
-        onClick={togglePlay}
-        aria-label={isPlaying ? "Pause background showcase video" : "Play background showcase video"}
-        className="hidden sm:flex absolute bottom-5 right-5 z-20 w-10 h-10 rounded-full bg-[#071A13]/75 hover:bg-[#071A13] text-[#FDFBF9] items-center justify-center backdrop-blur-sm transition-colors border border-white/25"
-      >
-        {isPlaying ? <Pause size={14} /> : <Play size={14} className="ml-0.5" />}
-      </button>
     </section>
   );
 }
