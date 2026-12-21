@@ -59,9 +59,4 @@ export function decryptPlanSecret(ciphertext: string): string {
   return decrypted.toString("utf8");
 }
 
-export function maskLast4(value: string): string {
-  const clean = String(value || "").replace(/\s+/g, "");
-  if (!clean) return "****";
-  if (clean.length <= 4) return `****${clean}`;
-  return `${"•".repeat(Math.min(8, clean.length - 4))}${clean.slice(-4)}`;
-}
+export { maskLast4 } from "@/lib/planValidation";

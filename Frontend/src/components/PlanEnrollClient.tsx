@@ -17,12 +17,12 @@ import {
   ID_TYPE_LABELS,
   IdType,
   PlanEnrollmentFormInput,
+  maskLast4,
   validateConsents,
   validateStepA,
   validateStepB,
   validateStepC,
 } from "@/lib/planValidation";
-import { maskLast4 } from "@/lib/plansCrypto";
 import { trackEvent } from "@/lib/analytics/events";
 
 interface PlanEnrollClientProps {

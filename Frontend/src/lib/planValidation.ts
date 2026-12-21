@@ -210,3 +210,10 @@ export function detectAllowedFileKind(bytes: Uint8Array): { ext: "jpg" | "png" |
   }
   return null;
 }
+
+export function maskLast4(value: string): string {
+  const clean = String(value || "").replace(/\s+/g, "");
+  if (!clean) return "****";
+  if (clean.length <= 4) return `****${clean}`;
+  return `${"•".repeat(Math.min(8, clean.length - 4))}${clean.slice(-4)}`;
+}
