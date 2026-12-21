@@ -80,6 +80,29 @@ export default function HomePageClient({
         {/* 1. LCP-OPTIMIZED HERO (Poster + Lazy Video, 1 H1, 1 Subtitle, 2 Distinct CTAs) */}
         <Hero />
 
+        {/* 1B. SLIM ADVANCE-PURCHASE PLANS ENTRY BAND */}
+        <section
+          aria-label="Ayor Glow Plan and Heirloom Gift"
+          className="max-w-content mx-auto px-4 md:px-8"
+        >
+          <div className="bg-[#FAF7F2] border border-[#DDD8D0] rounded-2xl px-6 py-5 sm:px-8 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1 max-w-[70ch]">
+              <p className="font-serif text-2xl sm:text-[26px] text-[#111111] font-medium leading-tight">
+                Start small. Sparkle forever.
+              </p>
+              <p className="text-xs sm:text-sm text-[#2E2E2E]">
+                Join the Ayor Glow Plan or gift an Heirloom Gift
+              </p>
+            </div>
+            <Link
+              href="/plans"
+              className="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl bg-[#0E382B] hover:bg-[#144636] text-white text-xs uppercase tracking-wider font-semibold transition-colors duration-200 whitespace-nowrap shrink-0"
+            >
+              Explore Ayor Plans
+            </Link>
+          </div>
+        </section>
+
         {/* 2. SINGLE COMPACT TRUST STRIP (Consumes /config/policies.ts) */}
         <TrustStrip compact />
 

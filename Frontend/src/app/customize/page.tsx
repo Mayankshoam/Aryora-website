@@ -1324,6 +1324,14 @@ export default function CustomizePage() {
                     </div>
                     <span className="text-[10px] text-[#666666]">Ready in 10-14 days</span>
                   </div>
+                  <div className="pt-1 border-t border-[#F0ECE6]">
+                    <Link
+                      href="/plans"
+                      className="text-[11px] text-[#404040] hover:text-[#0E382B] underline underline-offset-2 transition-colors"
+                    >
+                      Save for this ring with the Glow Plan
+                    </Link>
+                  </div>
                 </div>
 
                 {/* Back to Metal */}

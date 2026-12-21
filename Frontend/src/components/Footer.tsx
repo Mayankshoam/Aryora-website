@@ -265,6 +265,11 @@ export default function Footer() {
                   Jewellery Purchase Plan
                 </Link>
               </li>
+              <li>
+                <Link href="/plans" className="hover:text-ink transition-colors">
+                  Glow Plan and Heirloom Gift
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -357,7 +362,7 @@ export default function Footer() {
 
         {/* 5. Payment Methods & Copyright (extra bottom padding clears floating WhatsApp button) */}
         <div className="mt-10 pt-6 pb-14 sm:pb-6 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between text-xs text-ink-light gap-4 sm:pr-40">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <div className="relative h-5 w-20 flex items-center">
               <Image
                 src="/site/ayor-logo.svg"
@@ -368,6 +373,14 @@ export default function Footer() {
               />
             </div>
             <p>© {new Date().getFullYear()} Ayor Fine Jewellery. All rights reserved.</p>
+            <span aria-hidden="true">·</span>
+            <Link href="/plans/terms" className="hover:text-ink underline underline-offset-2">
+              Plan Terms
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/plans/faq" className="hover:text-ink underline underline-offset-2">
+              Plan FAQ
+            </Link>
           </div>
           <p className="font-serif italic tracking-wider text-sm text-ink-muted">
             Light. Legacy. You.
