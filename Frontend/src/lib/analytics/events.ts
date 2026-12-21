@@ -5,7 +5,21 @@ export type AnalyticsEventName =
   | "select_item"
   | "add_to_wishlist"
   | "whatsapp_click"
-  | "filter_used";
+  | "filter_used"
+  | "plan_page_view"
+  | "plan_card_click"
+  | "plan_calculator_use"
+  | "plan_enroll_start"
+  | "plan_enroll_step_completed"
+  | "plan_enroll_success";
+
+const BLOCKED_PII_KEYS = new Set([
+  "idnumber",
+  "bankaccountnumber",
+  "confirmbankaccountnumber",
+  "ifsc",
+  "iddocument",
+]);
 
 export interface AnalyticsEventPayload {
   [key: string]: string | number | boolean | undefined;
@@ -62,9 +76,16 @@ export function trackEvent(
     return false;
   }
 
+  const safePayload: AnalyticsEventPayload = {};
+  for (const [k, v] of Object.entries(payload)) {
+    if (!BLOCKED_PII_KEYS.has(k.toLowerCase())) {
+      safePayload[k] = v;
+    }
+  }
+
   providers.forEach((provider) => {
     try {
-      provider(event, payload);
+      provider(event, safePayload);
     } catch {
       // keep storefront resilient if third-party provider throws
     }
@@ -76,9 +97,9 @@ export function trackEvent(
   };
 
   if (typeof w.gtag === "function") {
-    w.gtag("event", event, payload);
+    w.gtag("event", event, safePayload);
   } else if (Array.isArray(w.dataLayer)) {
-    w.dataLayer.push({ event, ...payload });
+    w.dataLayer.push({ event, ...safePayload });
   }
 
   return true;

@@ -23,6 +23,7 @@ import {
   validateStepC,
 } from "@/lib/planValidation";
 import { maskLast4 } from "@/lib/plansCrypto";
+import { trackEvent } from "@/lib/analytics/events";
 
 interface PlanEnrollClientProps {
   initialPlan: PlanId;
@@ -78,6 +79,13 @@ export default function PlanEnrollClient({
   const [successData, setSuccessData] = useState<SuccessResult | null>(null);
 
   const summary = calculatePlanSummary(form.planId, form.monthlyAmount);
+
+  useEffect(() => {
+    trackEvent("plan_enroll_start", {
+      plan_id: initialPlan,
+      monthly_amount: clampPlanMonthlyAmount(initialAmount),
+    });
+  }, [initialPlan, initialAmount]);
 
   useEffect(() => {
     setErrors({});
@@ -152,6 +160,10 @@ export default function PlanEnrollClient({
     }
 
     setErrors({});
+    trackEvent("plan_enroll_step_completed", {
+      step: STEPS[step]?.label || String(step),
+      plan_id: form.planId,
+    });
     setStep((s) => Math.min(3, s + 1));
   };
 
@@ -214,6 +226,11 @@ export default function PlanEnrollClient({
         return;
       }
 
+      trackEvent("plan_enroll_success", {
+        plan_id: form.planId,
+        monthly_amount: form.monthlyAmount,
+        reference: String(json.reference || ""),
+      });
       setSuccessData(json as SuccessResult);
     } catch {
       setServerError("Network error while booking your plan. Please try again.");

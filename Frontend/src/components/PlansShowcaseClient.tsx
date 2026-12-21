@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import PlanCalculator from "@/components/PlanCalculator";
+import { trackEvent } from "@/lib/analytics/events";
 import {
   AYOR_PLANS,
   PLAN_FAQ_ITEMS,
@@ -69,7 +70,7 @@ export default function PlansShowcaseClient() {
   const heirloomExample = calculatePlanSummary("heirloom", 5000);
 
   useEffect(() => {
-    // Analytics hook point wired in Step 5
+    trackEvent("plan_page_view", { page: "/plans" });
   }, []);
 
   const scrollToPlans = () => {
@@ -165,6 +166,7 @@ export default function PlansShowcaseClient() {
 
                 <Link
                   href={plan.ctaHref}
+                  onClick={() => trackEvent("plan_card_click", { plan_id: plan.id })}
                   className={`inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-xl text-xs uppercase tracking-[0.16em] font-semibold transition-colors duration-200 ${
                     isGlow
                       ? "bg-[#0E382B] hover:bg-[#144636] text-white"
@@ -190,7 +192,14 @@ export default function PlansShowcaseClient() {
           </h2>
         </div>
 
-        <PlanCalculator />
+        <PlanCalculator
+          onInteract={(planId, monthlyAmount) =>
+            trackEvent("plan_calculator_use", {
+              plan_id: planId,
+              monthly_amount: monthlyAmount,
+            })
+          }
+        />
       </section>
 
       {/* 4. How It Works */}
